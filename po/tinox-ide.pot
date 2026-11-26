@@ -18,27 +18,27 @@ msgstr ""
 msgid "%1 started"
 msgstr ""
 
-#: src/tinox/ide/build/BuildService.tnx:560
+#: src/tinox/ide/build/BuildService.tnx:577
 msgid "%1 stopped"
 msgstr ""
 
-#: src/tinox/ide/build/BuildService.tnx:568
+#: src/tinox/ide/build/BuildService.tnx:593
 msgid "%1 succeeded"
 msgstr ""
 
-#: src/tinox/ide/build/BuildService.tnx:565
+#: src/tinox/ide/build/BuildService.tnx:583
 msgid "%1 test found"
 msgid_plural "%1 tests found"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/tinox/ide/build/BuildService.tnx:564
+#: src/tinox/ide/build/BuildService.tnx:582
 msgid "%1 test found in %2"
 msgid_plural "%1 tests found in %2"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/tinox/ide/build/BuildService.tnx:567
+#: src/tinox/ide/build/BuildService.tnx:592
 msgid "%2 failed: %1 error"
 msgid_plural "%2 failed: %1 errors"
 msgstr[0] ""
@@ -64,7 +64,7 @@ msgstr ""
 msgid "&Debug"
 msgstr ""
 
-#: src/tinox/ide/workspace/Workspace.tnx:132
+#: src/tinox/ide/workspace/Workspace.tnx:133
 #, no-c-format
 msgid "&Delete…"
 msgstr ""
@@ -89,7 +89,7 @@ msgstr ""
 msgid "&File"
 msgstr ""
 
-#: src/tinox/ide/search/FindInFiles.tnx:102
+#: src/tinox/ide/search/FindInFiles.tnx:103
 #, no-c-format
 msgid "&Find in Files…"
 msgstr ""
@@ -109,7 +109,7 @@ msgstr ""
 msgid "&Next Problem"
 msgstr ""
 
-#: src/tinox/ide/editor/Documents.tnx:103
+#: src/tinox/ide/editor/Documents.tnx:104
 #, no-c-format
 msgid "&Next Tab"
 msgstr ""
@@ -129,17 +129,17 @@ msgstr ""
 msgid "&Previous Problem"
 msgstr ""
 
-#: src/tinox/ide/editor/Documents.tnx:104
+#: src/tinox/ide/editor/Documents.tnx:105
 #, no-c-format
 msgid "&Previous Tab"
 msgstr ""
 
-#: src/tinox/ide/editor/Documents.tnx:99
+#: src/tinox/ide/editor/Documents.tnx:100
 #, no-c-format
 msgid "&Reload from Disk"
 msgstr ""
 
-#: src/tinox/ide/editor/Documents.tnx:102
+#: src/tinox/ide/editor/Documents.tnx:103
 #, no-c-format
 msgid "&Remove Split"
 msgstr ""
@@ -149,7 +149,7 @@ msgstr ""
 msgid "&Rename Symbol…"
 msgstr ""
 
-#: src/tinox/ide/workspace/Workspace.tnx:131
+#: src/tinox/ide/workspace/Workspace.tnx:132
 #, no-c-format
 msgid "&Rename…"
 msgstr ""
@@ -169,12 +169,12 @@ msgstr ""
 msgid "&Stop"
 msgstr ""
 
-#: src/tinox/ide/workspace/Workspace.tnx:133
+#: src/tinox/ide/workspace/Workspace.tnx:134
 #, no-c-format
 msgid "&Undo File Operation"
 msgstr ""
 
-#: src/tinox/ide/search/FindInFiles.tnx:105
+#: src/tinox/ide/search/FindInFiles.tnx:106
 #, no-c-format
 msgid "&Undo Replace in Files"
 msgstr ""
@@ -196,7 +196,7 @@ msgstr ""
 msgid "A task is already running"
 msgstr ""
 
-#: src/tinox/ide/search/FindInFiles.tnx:141
+#: src/tinox/ide/search/FindInFiles.tnx:142
 msgid "Aa"
 msgstr ""
 
@@ -232,7 +232,7 @@ msgstr ""
 msgid "Call Stack"
 msgstr ""
 
-#: src/tinox/ide/navigation/NavigationService.tnx:117 src/tinox/ide/search/FindInFiles.tnx:144
+#: src/tinox/ide/navigation/NavigationService.tnx:117 src/tinox/ide/search/FindInFiles.tnx:145
 msgid "Cancel"
 msgstr ""
 
@@ -240,15 +240,15 @@ msgstr ""
 msgid "Cancel Rename"
 msgstr ""
 
-#: src/tinox/ide/search/FindInFiles.tnx:104
+#: src/tinox/ide/search/FindInFiles.tnx:105
 msgid "Cancel Search"
 msgstr ""
 
-#: src/tinox/ide/editor/Documents.tnx:303 src/tinox/ide/editor/Documents.tnx:320
+#: src/tinox/ide/editor/Documents.tnx:304 src/tinox/ide/editor/Documents.tnx:321
 msgid "Cannot open %1:\n%2"
 msgstr ""
 
-#: src/tinox/ide/build/BuildService.tnx:662 src/tinox/ide/editor/Documents.tnx:608 src/tinox/ide/editor/Documents.tnx:680
+#: src/tinox/ide/build/BuildService.tnx:702 src/tinox/ide/editor/Documents.tnx:609 src/tinox/ide/editor/Documents.tnx:681
 msgid "Cannot save %1:\n%2"
 msgstr ""
 
@@ -260,17 +260,17 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
-#: src/tinox/ide/editor/Documents.tnx:98
+#: src/tinox/ide/editor/Documents.tnx:99
 #, no-c-format
 msgid "Close All &Files"
 msgstr ""
 
-#: src/tinox/ide/workspace/Workspace.tnx:128
+#: src/tinox/ide/workspace/Workspace.tnx:129
 #, no-c-format
 msgid "Close Fol&der"
 msgstr ""
 
-#: src/tinox/ide/workspace/Workspace.tnx:309
+#: src/tinox/ide/workspace/Workspace.tnx:310
 msgid "Closed the project"
 msgstr ""
 
@@ -324,11 +324,11 @@ msgstr ""
 msgid "Debug console output"
 msgstr ""
 
-#: src/tinox/ide/build/BuildService.tnx:563
+#: src/tinox/ide/build/BuildService.tnx:580
 msgid "Debugger started"
 msgstr ""
 
-#: src/tinox/ide/workspace/Workspace.tnx:491 src/tinox/ide/workspace/Workspace.tnx:519
+#: src/tinox/ide/workspace/Workspace.tnx:492 src/tinox/ide/workspace/Workspace.tnx:520
 msgid "Delete"
 msgstr ""
 
@@ -374,11 +374,11 @@ msgstr ""
 msgid "Extra arguments for tinox"
 msgstr ""
 
-#: src/tinox/ide/editor/Documents.tnx:97 src/tinox/ide/editor/Documents.tnx:98 src/tinox/ide/editor/Documents.tnx:99 src/tinox/ide/navigation/NavigationService.tnx:77
+#: src/tinox/ide/editor/Documents.tnx:100 src/tinox/ide/editor/Documents.tnx:98 src/tinox/ide/editor/Documents.tnx:99 src/tinox/ide/navigation/NavigationService.tnx:77
 msgid "File"
 msgstr ""
 
-#: src/tinox/ide/editor/Documents.tnx:866
+#: src/tinox/ide/editor/Documents.tnx:867
 msgid "File Changed"
 msgstr ""
 
@@ -391,21 +391,21 @@ msgstr ""
 msgid "Find &References"
 msgstr ""
 
-#: src/tinox/ide/search/FindInFiles.tnx:140
+#: src/tinox/ide/search/FindInFiles.tnx:141
 msgid "Find in files"
 msgstr ""
 
-#: src/tinox/ide/IdeApp.tnx:179
+#: src/tinox/ide/IdeApp.tnx:181
 #, no-c-format
 msgid "Focus &Editor"
 msgstr ""
 
-#: src/tinox/ide/IdeApp.tnx:178
+#: src/tinox/ide/IdeApp.tnx:180
 #, no-c-format
 msgid "Focus Pro&blems and Output"
 msgstr ""
 
-#: src/tinox/ide/IdeApp.tnx:177
+#: src/tinox/ide/IdeApp.tnx:179
 #, no-c-format
 msgid "Focus Pro&ject Tree"
 msgstr ""
@@ -446,7 +446,7 @@ msgstr ""
 msgid "Go to Workspace &Symbol…"
 msgstr ""
 
-#: src/tinox/ide/editing/EditService.tnx:320
+#: src/tinox/ide/editing/EditService.tnx:335
 msgid "Imports are already organized"
 msgstr ""
 
@@ -470,11 +470,11 @@ msgstr ""
 msgid "Main"
 msgstr ""
 
-#: src/tinox/ide/search/FindInFiles.tnx:89
+#: src/tinox/ide/search/FindInFiles.tnx:90
 msgid "Match"
 msgstr ""
 
-#: src/tinox/ide/search/FindInFiles.tnx:141
+#: src/tinox/ide/search/FindInFiles.tnx:142
 msgid "Match case"
 msgstr ""
 
@@ -482,11 +482,11 @@ msgstr ""
 msgid "Message"
 msgstr ""
 
-#: src/tinox/ide/workspace/Workspace.tnx:575
+#: src/tinox/ide/workspace/Workspace.tnx:576
 msgid "Move"
 msgstr ""
 
-#: src/tinox/ide/workspace/Workspace.tnx:491
+#: src/tinox/ide/workspace/Workspace.tnx:492
 msgid "Move %1 to the trash?"
 msgstr ""
 
@@ -508,25 +508,25 @@ msgstr ""
 msgid "Navigate &Forward"
 msgstr ""
 
-#: src/tinox/ide/workspace/Workspace.tnx:129
+#: src/tinox/ide/workspace/Workspace.tnx:130
 #, no-c-format
 msgid "New &File…"
 msgstr ""
 
-#: src/tinox/ide/workspace/Workspace.tnx:411
+#: src/tinox/ide/workspace/Workspace.tnx:412
 msgid "New File"
 msgstr ""
 
-#: src/tinox/ide/workspace/Workspace.tnx:130
+#: src/tinox/ide/workspace/Workspace.tnx:131
 #, no-c-format
 msgid "New Fo&lder…"
 msgstr ""
 
-#: src/tinox/ide/workspace/Workspace.tnx:436
+#: src/tinox/ide/workspace/Workspace.tnx:437
 msgid "New Folder"
 msgstr ""
 
-#: src/tinox/ide/editing/EditService.tnx:323
+#: src/tinox/ide/editing/EditService.tnx:338
 msgid "No code actions at this position"
 msgstr ""
 
@@ -534,7 +534,7 @@ msgstr ""
 msgid "No folder open"
 msgstr ""
 
-#: src/tinox/ide/workspace/Workspace.tnx:126
+#: src/tinox/ide/workspace/Workspace.tnx:127
 #, no-c-format
 msgid "Open &Folder…"
 msgstr ""
@@ -552,7 +552,7 @@ msgstr ""
 msgid "Open a folder or a file to start"
 msgstr ""
 
-#: src/tinox/ide/editor/Documents.tnx:303 src/tinox/ide/editor/Documents.tnx:320
+#: src/tinox/ide/editor/Documents.tnx:304 src/tinox/ide/editor/Documents.tnx:321
 msgid "Open File"
 msgstr ""
 
@@ -560,7 +560,7 @@ msgstr ""
 msgid "Open files"
 msgstr ""
 
-#: src/tinox/ide/workspace/Workspace.tnx:212
+#: src/tinox/ide/workspace/Workspace.tnx:213
 msgid "Open Folder"
 msgstr ""
 
@@ -576,7 +576,7 @@ msgstr ""
 msgid "Open Terminal"
 msgstr ""
 
-#: src/tinox/ide/workspace/Workspace.tnx:270
+#: src/tinox/ide/workspace/Workspace.tnx:271
 msgid "Opened %1"
 msgstr ""
 
@@ -608,7 +608,7 @@ msgstr ""
 msgid "Problems and output panels"
 msgstr ""
 
-#: src/tinox/ide/build/BuildService.tnx:562
+#: src/tinox/ide/build/BuildService.tnx:579
 msgid "Program exited with status %1"
 msgstr ""
 
@@ -616,12 +616,12 @@ msgstr ""
 msgid "Project files"
 msgstr ""
 
-#: src/tinox/ide/workspace/Workspace.tnx:134
+#: src/tinox/ide/workspace/Workspace.tnx:135
 #, no-c-format
 msgid "Re&fresh Project"
 msgstr ""
 
-#: src/tinox/ide/IdeApp.tnx:166
+#: src/tinox/ide/IdeApp.tnx:168
 msgid "Ready"
 msgstr ""
 
@@ -633,11 +633,11 @@ msgstr ""
 msgid "References and rename preview"
 msgstr ""
 
-#: src/tinox/ide/search/FindInFiles.tnx:142
+#: src/tinox/ide/search/FindInFiles.tnx:143
 msgid "Regular expression"
 msgstr ""
 
-#: src/tinox/ide/editor/Documents.tnx:908
+#: src/tinox/ide/editor/Documents.tnx:909
 msgid "Reload"
 msgstr ""
 
@@ -646,11 +646,11 @@ msgstr ""
 msgid "Remove &All Breakpoints"
 msgstr ""
 
-#: src/tinox/ide/workspace/Workspace.tnx:474
+#: src/tinox/ide/workspace/Workspace.tnx:475
 msgid "Rename"
 msgstr ""
 
-#: src/tinox/ide/navigation/NavigationService.tnx:574
+#: src/tinox/ide/navigation/NavigationService.tnx:601
 msgid "Rename applied to buffers; save when ready. Undo Rename Across Files: Ctrl+Alt+Z"
 msgstr ""
 
@@ -658,20 +658,20 @@ msgstr ""
 msgid "Reopen the last project on start"
 msgstr ""
 
-#: src/tinox/ide/search/FindInFiles.tnx:103
+#: src/tinox/ide/search/FindInFiles.tnx:104
 #, no-c-format
 msgid "Rep&lace in Files…"
 msgstr ""
 
-#: src/tinox/ide/search/FindInFiles.tnx:147
+#: src/tinox/ide/search/FindInFiles.tnx:148
 msgid "Replace All"
 msgstr ""
 
-#: src/tinox/ide/search/FindInFiles.tnx:344
+#: src/tinox/ide/search/FindInFiles.tnx:345
 msgid "Replace in Files"
 msgstr ""
 
-#: src/tinox/ide/search/FindInFiles.tnx:146
+#: src/tinox/ide/search/FindInFiles.tnx:147
 msgid "Replace with"
 msgstr ""
 
@@ -711,15 +711,15 @@ msgstr ""
 msgid "Run &Failed Tests"
 msgstr ""
 
-#: src/tinox/ide/build/BuildService.tnx:645
+#: src/tinox/ide/build/BuildService.tnx:685
 msgid "Run Configuration"
 msgstr ""
 
-#: src/tinox/ide/build/BuildService.tnx:654
+#: src/tinox/ide/build/BuildService.tnx:694
 msgid "Run configuration: %1"
 msgstr ""
 
-#: src/tinox/ide/build/BuildService.tnx:662
+#: src/tinox/ide/build/BuildService.tnx:702
 msgid "Run Configurations"
 msgstr ""
 
@@ -747,11 +747,11 @@ msgstr ""
 msgid "S&top Debugging"
 msgstr ""
 
-#: src/tinox/ide/editor/Documents.tnx:608
+#: src/tinox/ide/editor/Documents.tnx:609
 msgid "Save"
 msgstr ""
 
-#: src/tinox/ide/editor/Documents.tnx:97
+#: src/tinox/ide/editor/Documents.tnx:98
 #, no-c-format
 msgid "Save A&ll"
 msgstr ""
@@ -760,7 +760,7 @@ msgstr ""
 msgid "Save all files before building"
 msgstr ""
 
-#: src/tinox/ide/editor/Documents.tnx:655 src/tinox/ide/editor/Documents.tnx:665 src/tinox/ide/editor/Documents.tnx:680
+#: src/tinox/ide/editor/Documents.tnx:656 src/tinox/ide/editor/Documents.tnx:666 src/tinox/ide/editor/Documents.tnx:681
 msgid "Save As"
 msgstr ""
 
@@ -768,11 +768,11 @@ msgstr ""
 msgid "Save modified files automatically"
 msgstr ""
 
-#: src/tinox/ide/search/FindInFiles.tnx:102 src/tinox/ide/search/FindInFiles.tnx:103 src/tinox/ide/search/FindInFiles.tnx:104 src/tinox/ide/search/FindInFiles.tnx:105
+#: src/tinox/ide/search/FindInFiles.tnx:103 src/tinox/ide/search/FindInFiles.tnx:104 src/tinox/ide/search/FindInFiles.tnx:105 src/tinox/ide/search/FindInFiles.tnx:106
 msgid "Search"
 msgstr ""
 
-#: src/tinox/ide/search/FindInFiles.tnx:149
+#: src/tinox/ide/search/FindInFiles.tnx:150
 msgid "Search results"
 msgstr ""
 
@@ -781,7 +781,7 @@ msgstr ""
 msgid "Select Run &Configuration…"
 msgstr ""
 
-#: src/tinox/ide/build/BuildService.tnx:645
+#: src/tinox/ide/build/BuildService.tnx:685
 msgid "Selected: %1"
 msgstr ""
 
@@ -807,12 +807,12 @@ msgstr ""
 msgid "Show &Problems"
 msgstr ""
 
-#: src/tinox/ide/IdeApp.tnx:176
+#: src/tinox/ide/IdeApp.tnx:178
 #, no-c-format
 msgid "Show &Problems and Output"
 msgstr ""
 
-#: src/tinox/ide/IdeApp.tnx:175
+#: src/tinox/ide/IdeApp.tnx:177
 #, no-c-format
 msgid "Show &Project"
 msgstr ""
@@ -833,12 +833,12 @@ msgstr ""
 msgid "Source"
 msgstr ""
 
-#: src/tinox/ide/editor/Documents.tnx:101
+#: src/tinox/ide/editor/Documents.tnx:102
 #, no-c-format
 msgid "Split &Down"
 msgstr ""
 
-#: src/tinox/ide/editor/Documents.tnx:100
+#: src/tinox/ide/editor/Documents.tnx:101
 #, no-c-format
 msgid "Split &Right"
 msgstr ""
@@ -883,7 +883,7 @@ msgstr ""
 msgid "Test"
 msgstr ""
 
-#: src/tinox/ide/build/BuildService.tnx:561
+#: src/tinox/ide/build/BuildService.tnx:578
 msgid "Test discovery failed; the earlier tests are kept"
 msgstr ""
 
@@ -920,7 +920,7 @@ msgstr ""
 msgid "Type"
 msgstr ""
 
-#: src/tinox/ide/workspace/Workspace.tnx:540
+#: src/tinox/ide/workspace/Workspace.tnx:541
 msgid "Undo"
 msgstr ""
 
@@ -928,7 +928,7 @@ msgstr ""
 msgid "Undo Rename Across Files"
 msgstr ""
 
-#: src/tinox/ide/editor/Documents.tnx:1087 src/tinox/ide/editor/Documents.tnx:718
+#: src/tinox/ide/editor/Documents.tnx:1090 src/tinox/ide/editor/Documents.tnx:719
 msgid "Unsaved Changes"
 msgstr ""
 
@@ -940,7 +940,7 @@ msgstr ""
 msgid "Variables"
 msgstr ""
 
-#: src/tinox/ide/IdeApp.tnx:175 src/tinox/ide/IdeApp.tnx:176 src/tinox/ide/IdeApp.tnx:177 src/tinox/ide/IdeApp.tnx:178
+#: src/tinox/ide/IdeApp.tnx:177 src/tinox/ide/IdeApp.tnx:178 src/tinox/ide/IdeApp.tnx:179 src/tinox/ide/IdeApp.tnx:180
 msgid "View"
 msgstr ""
 

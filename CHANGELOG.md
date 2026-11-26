@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.5
+
+Built with Tinox 2.9.9: the manifest, the manual's example and the fixtures of the tests that build real projects name
+compiler 2.9.9, the `tinox.core.json` dependency is 1.1.11, the Flatpak builds the 2.9.9 toolchain, and the environment check and
+the documentation require Tinox 2.9.9. The Tinox garbage collector is now the compiler default. No functional changes.
+
 ## 0.1.4
 
 Fixes the build with Tinox 2.9.8: its compiler now enforces complexity limits by default, and 24 functions of the IDE exceed
