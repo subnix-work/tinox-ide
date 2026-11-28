@@ -79,21 +79,21 @@
         "cp -a . /app/share/tinox-build/source/",
         "cd /app/share/tinox-build/source && CARGO_HOME=$PWD/cargo CARGO_BUILD_JOBS=4 cargo build --offline --locked --release -p tinox",
         "install -Dm755 /app/share/tinox-build/source/target/release/tinox /app/bin/tinox-build",
-        "python3 prepare-json.py json-response.json /app/share/tinox-build/home/.tinox/repository/central/tinox.core/json/1.1.11"
+        "python3 prepare-json.py json-response.json /app/share/tinox-build/home/.tinox/repository/central/tinox.core/json/1.1.12"
       ],
       "sources": [
         {
           "type": "archive",
-          "url": "https://codeload.github.com/subnix-work/tinox/tar.gz/8bce5c3a9cccb239a9cc876093f59c96ff0b432a",
-          "sha256": "0121aa614cd7111b7e1761de3f23dd112cc43da8f3ae13d4627e09a8e10a9699",
+          "url": "https://codeload.github.com/subnix-work/tinox/tar.gz/39b27f6325edb9a7d22697368d950d36ff257f8e",
+          "sha256": "0edb5862c57b31101a6d67457a9a5fab827d278445ceb2f66b0deb67202942ef",
           "archive-type": "tar-gzip"
         },
         "cargo-sources.json",
         {
           "type": "file",
-          "url": "https://central.tinox-lang.de/api/v1/tinox.core/json/1.1.11",
+          "url": "https://central.tinox-lang.de/api/v1/tinox.core/json/1.1.12",
           "dest-filename": "json-response.json",
-          "sha256": "7853a30ffc2c56cea7eba280fea368d9cc154b8d2a3e1d5d5f84f7b65636dbe2"
+          "sha256": "28f5e8b2c1686f349bb05c01f9452b6c8aca140730f590abc874d657eaabab78"
         },
         {
           "type": "file",

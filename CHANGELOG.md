@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.6
+
+Built with Tinox 2.9.10: the manifest, the manual's example and the test fixtures name compiler 2.9.10, the `tinox.core.json` dependency is 1.1.12, the Flatpak builds the 2.9.10 toolchain, and the environment check and the documentation require Tinox 2.9.10. No functional changes.
+
 ## 0.1.5
 
 Built with Tinox 2.9.9: the manifest, the manual's example and the fixtures of the tests that build real projects name
