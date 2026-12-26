@@ -21,7 +21,7 @@ directory, [build.md](build.md#run-configurations)) is the one Run uses.
 
 ## Breakpoints
 
-A click on the gutter of an editor toggles a breakpoint (KTextEditor mark `BreakpointActive`); the
+A click on the gutter of an editor toggles a breakpoint (a mark of the text component); the
 mark follows the text through edits. The service keeps the breakpoints per file path
 (`BreakpointSet`), shows them again when a file is reopened, and sends them to a running adapter
 with `setBreakpoints` as soon as they change. Lines are zero-based in the IDE and one-based in DAP.

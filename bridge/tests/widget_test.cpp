@@ -262,6 +262,33 @@ static void testOrderedContainers()
     tkde_release(sid);
 }
 
+static void testFocusSurvivesUpdates()
+{
+    auto window = [](std::initializer_list<const char *> pages, const char *title) {
+        QJsonArray tabs;
+        for (const char *key : pages) {
+            tabs.append(tree("QLineEdit", key, {}, {}, Obj{{"tab", Obj{{"title", title}}}}));
+        }
+        return tree("QWidget", "focusRoot", {}, QJsonArray{tree("QLineEdit", "before"), tree("QTabWidget", "tabs", {}, tabs)});
+    };
+    Obj m = mountTree(window({"page"}, "Title"));
+    EXPECT(m.value(QStringLiteral("ok")).toBool());
+    const int64_t id = int64_t(m.value(QStringLiteral("id")).toDouble());
+    auto update = [&](const Obj &t) {
+        return query(cmd("widget.update", Obj{{"target", double(id)}, {"tree", t}})).value(QStringLiteral("ok")).toBool();
+    };
+    auto focused = [] { return query(cmd("widget.debug.focus")).value(QStringLiteral("objectName")).toString(); };
+    query(cmd("widget.show", Obj{{"target", double(id)}}));
+    query(cmd("widget.focus", Obj{{"target", double(nodeId(m, "page"))}}));
+    EXPECT_EQ(focused(), QStringLiteral("page"));
+    EXPECT(update(window({"page"}, "Title *")));
+    EXPECT_EQ(focused(), QStringLiteral("page"));
+    // a second tab takes the first page out of the tab widget and puts it back
+    EXPECT(update(window({"page", "other"}, "Title")));
+    EXPECT_EQ(focused(), QStringLiteral("page"));
+    tkde_release(id);
+}
+
 static void testErrorsAreAtomic()
 {
     const int before = objectCount();
@@ -560,6 +587,7 @@ static void driver(QString dir)
     testStateRoundTrip(dir);
     testLog();
     testLifecycle();
+    testFocusSurvivesUpdates(); // last: releasing its window ends the application
     tkde_post("{\"cmd\":\"core.quit\"}");
 }
 

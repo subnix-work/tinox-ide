@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "id": "yaml",
+  "name": "YAML",
+  "files": ["*.yaml", "*.yml"],
+  "indentAfter": ":\\s*$",
+  "comments": ["#"],
+  "commentNeedsSpace": true,
+  "quotes": "\"'",
+  "keywords": "true false null yes no on off",
+  "rules": [
+    ["^\\s*(- +)*[\\w./ -]+(?=:(\\s|$))", "key"],
+    ["[&*][\\w-]+", "type"]
+  ]
+}

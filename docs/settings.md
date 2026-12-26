@@ -15,8 +15,8 @@
 * A path preference left empty means "look in the usual places"; the field then says which file is used or that the program was not
   found. `Preferences.toolPath("Tools.lspPath")` gives modules the program to run. A stored path that stops working is kept
   and flagged in the dialog.
-* Two pages hold buttons instead of fields because KDE already has the dialogs: **Configure Editor…** (KTextEditor's own
-  fonts, indentation, ... pages: `editor.showConfigDialog`, needs an open file) and **Configure Shortcuts…** (`KShortcutsDialog`).
+* Two pages hold buttons instead of fields because their dialogs belong to the bridge: **Configure Editor…** (font size,
+  indentation, wrapping, line numbers, folding, brackets: `editor.showConfigDialog`; the page asks for an open file) and **Configure Shortcuts…** (`KShortcutsDialog`).
 
 ## The preferences
 

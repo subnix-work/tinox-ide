@@ -800,6 +800,14 @@ QWidget *widgetOf(const std::unique_ptr<Node> &c)
     return c->widget.data();
 }
 
+void describeTab(QTabWidget *tabs, int index, const QJsonObject &place)
+{
+    const QJsonObject tab = place.value(QStringLiteral("tab")).toObject();
+    tabs->setTabIcon(index, iconOf(tab.value(QStringLiteral("icon"))));
+    tabs->setTabText(index, tr(tab.value(QStringLiteral("title")).toString()));
+    tabs->setTabToolTip(index, tr(tab.value(QStringLiteral("toolTip")).toString()));
+}
+
 void place(Node &parent, Node &child, int index)
 {
     QWidget *pw = parent.widget;
@@ -825,9 +833,8 @@ void place(Node &parent, Node &child, int index)
             splitter->setStretchFactor(index, child.place.value(QStringLiteral("stretch")).toInt());
         }
     } else if (auto *tabs = qobject_cast<QTabWidget *>(pw)) {
-        const QJsonObject tab = child.place.value(QStringLiteral("tab")).toObject();
-        tabs->insertTab(index, w, iconOf(tab.value(QStringLiteral("icon"))), tr(tab.value(QStringLiteral("title")).toString()));
-        tabs->setTabToolTip(index, tr(tab.value(QStringLiteral("toolTip")).toString()));
+        tabs->insertTab(index, w, QString());
+        describeTab(tabs, index, child.place);
     } else if (auto *stack = qobject_cast<QStackedWidget *>(pw)) {
         stack->insertWidget(index, w);
     } else if (auto *toolbar = qobject_cast<QToolBar *>(pw)) {
@@ -1066,13 +1073,19 @@ void reconcile(Bridge &bridge, Node &parent, const QJsonArray &jsonChildren)
     std::vector<bool> moved;                 // must be (re)placed into the parent
     std::vector<bool> kept(parent.children.size(), false);
     bool anyChange = false;
+    // A tab's title and icon change in place: taking the page out would resize it and drop its focus.
+    auto *tabs = qobject_cast<QTabWidget *>(parent.widget);
     for (const QJsonValue &cv : jsonChildren) {
         const QJsonObject cj = cv.toObject();
         const auto it = oldIndex.find(cj.value(QStringLiteral("key")).toString());
         if (it != oldIndex.end() && sameShape(*parent.children[it->second], cj)) {
             Node &old = *parent.children[it->second];
-            const bool placeChanged = old.place != cj.value(QStringLiteral("place")).toObject();
+            const QJsonObject newPlace = cj.value(QStringLiteral("place")).toObject();
+            const bool placeChanged = !tabs && old.place != newPlace;
             const bool reordered = it->second != next.size();
+            if (tabs && old.place != newPlace && old.widget) {
+                describeTab(tabs, tabs->indexOf(old.widget), newPlace);
+            }
             update(bridge, old, cj);
             kept[it->second] = true;
             moved.push_back(placeChanged || reordered);
@@ -1358,7 +1371,13 @@ Reply updateTree(Bridge &b, const QJsonObject &cmd)
         return Reply::failure(TKDE_E_INVALID_ARG,
                               QStringLiteral("the root node keeps its key, type and layout kind: mount a new tree instead"));
     }
+    // Reordering takes widgets out for a moment, and Qt then passes the focus on to another one.
+    const QPointer<QWidget> focused = QApplication::focusWidget();
     update(b, *m->root, tree);
+    if (focused && focused != QApplication::focusWidget() && focused->isVisible() && m->root->widget &&
+        (m->root->widget == focused || m->root->widget->isAncestorOf(focused))) {
+        focused->setFocus();
+    }
     return treeReply(*m);
 }
 
@@ -1554,12 +1573,12 @@ Reply accessibilityAudit(Bridge &b, const QJsonObject &cmd)
             qobject_cast<QScrollBar *>(w)) {
             continue;
         }
-        // the bars and messages inside KTextEditor's view and the drop-down list of a combo box belong to KDE and Qt
-        bool insideEditor = false;
-        for (QWidget *p = w->parentWidget(); p && !insideEditor; p = p->parentWidget()) {
-            insideEditor = p->inherits("KTextEditor::ViewPrivate") || p->inherits("QComboBoxPrivateContainer");
+        // the drop-down list of a combo box belongs to Qt
+        bool insideList = false;
+        for (QWidget *p = w->parentWidget(); p && !insideList; p = p->parentWidget()) {
+            insideList = p->inherits("QComboBoxPrivateContainer");
         }
-        if (insideEditor) {
+        if (insideList) {
             continue;
         }
         ++focusable;

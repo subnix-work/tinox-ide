@@ -1,433 +1,205 @@
 #include "editor.h"
 
 #include "../bridge.h"
-#include "breakpoints.h"
-#include "diagnostics.h"
+#include "annotations.h"
+#include "assistance.h"
 #include "positions.h"
-#include "semantics.h"
+#include "textview.h"
 #include "tinoxkde.h"
-#include "viewfeatures.h"
 
-#include <KLocalizedString>
-#include <KTextEditor/Document>
-#include <KTextEditor/Editor>
-#include <KTextEditor/Message>
-#include <KTextEditor/View>
-
-#include <KSyntaxHighlighting/Repository>
-#include <KSyntaxHighlighting/Theme>
-
-#include <QAction>
-#include <QApplication>
 #include <QCoreApplication>
 #include <QFile>
-#include <QJsonArray>
+#include <QHash>
 #include <QKeyEvent>
 #include <QMainWindow>
-#include <QSet>
-#include <QTimer>
+#include <QQuickWindow>
+#include <QSGRendererInterface>
+#include <QStandardPaths>
 #include <QUrl>
 
 #include <algorithm>
-#include <memory>
+#include <vector>
 
-using namespace KTextEditor;
+using namespace Qt::StringLiterals;
 
 namespace tkde::editor
 {
 namespace
 {
-QString qs(const char *s)
+/// The object with the id in `target`; null with `fail` set if it is none of this kind.
+template <typename T>
+T *targetOf(Bridge &b, const QJsonValue &target, const QString &kind, Reply &fail)
 {
-    return QString::fromUtf8(s);
-}
-
-// -------------------------------------------------------------------- state
-
-/// Per-document bookkeeping. A child of the Document, so it lives and dies with it.
-class DocState : public QObject
-{
-    Q_OBJECT
-public:
-    DocState(Bridge &bridge, Document *doc, int64_t id) : QObject(doc), m_bridge(bridge), m_doc(doc), m_id(id)
-    {
-        for (int line = 0; line < doc->lines(); ++line) {
-            m_lineLengths.append(doc->lineLength(line));
-        }
-        // One notification per editing transaction, carrying every change in order.
-        // Each change's range refers to the text AFTER the previous one (LSP didChange).
-        connect(doc, &Document::editingStarted, this, [this] { m_changes = QJsonArray(); });
-        connect(doc, &Document::textInserted, this, [this](Document *, Cursor position, const QString &text) {
-            if (m_silent) {
-                return;
-            }
-            m_lineLengths[position.line()] += text.size();
-            QJsonObject c;
-            c.insert(QStringLiteral("range"), toJson(Range(position, position)));
-            c.insert(QStringLiteral("text"), text);
-            m_changes.append(c);
-        });
-        connect(doc, &Document::textRemoved, this, [this](Document *, Range range, const QString &) {
-            if (m_silent) {
-                return;
-            }
-            m_lineLengths[range.start().line()] -= range.columnWidth();
-            QJsonObject c;
-            c.insert(QStringLiteral("range"), toJson(range));
-            c.insert(QStringLiteral("text"), QString());
-            m_changes.append(c);
-        });
-        // KTextEditor reports newline edits separately from textInserted/textRemoved.
-        connect(doc, &Document::lineWrapped, this, [this](Document *, Cursor position) {
-            if (m_silent) {
-                return;
-            }
-            const int tail = m_lineLengths[position.line()] - position.column();
-            m_lineLengths[position.line()] = position.column();
-            m_lineLengths.insert(position.line() + 1, tail);
-            m_changes.append(
-                QJsonObject{{QStringLiteral("range"), toJson(Range(position, position))}, {QStringLiteral("text"), QStringLiteral("\n")}});
-        });
-        connect(doc, &Document::lineUnwrapped, this, [this](Document *, int line) {
-            if (m_silent) {
-                return;
-            }
-            const int column = m_lineLengths[line - 1];
-            m_lineLengths[line - 1] += m_lineLengths[line];
-            m_lineLengths.removeAt(line);
-            m_changes.append(
-                QJsonObject{{QStringLiteral("range"), toJson(Range(line - 1, column, line, 0))}, {QStringLiteral("text"), QString()}});
-        });
-        connect(doc, &Document::editingFinished, this, [this] {
-            if (m_changes.isEmpty() || m_silent) {
-                m_changes = QJsonArray();
-                return;
-            }
-            ++m_version;
-            QJsonObject f;
-            f.insert(QStringLiteral("version"), double(m_version));
-            f.insert(QStringLiteral("origin"), m_apiDepth > 0 ? QStringLiteral("command") : QStringLiteral("user"));
-            f.insert(QStringLiteral("changes"), m_changes);
-            m_changes = QJsonArray();
-            m_bridge.emitEvent(QStringLiteral("editor.changed"), f, m_id);
-        });
-        connect(doc, &Document::modifiedChanged, this, [this] {
-            QJsonObject f;
-            f.insert(QStringLiteral("modified"), m_doc->isModified());
-            m_bridge.emitEvent(QStringLiteral("editor.modifiedChanged"), f, m_id);
-        });
-        connect(doc, &Document::documentUrlChanged, this, [this] {
-            QJsonObject f;
-            f.insert(QStringLiteral("url"), m_doc->url().toString());
-            m_bridge.emitEvent(QStringLiteral("editor.urlChanged"), f, m_id);
-        });
-        connect(doc, &Document::documentSavedOrUploaded, this, [this](Document *, bool saveAs) {
-            QJsonObject f;
-            f.insert(QStringLiteral("url"), m_doc->url().toString());
-            f.insert(QStringLiteral("saveAs"), saveAs);
-            m_bridge.emitEvent(QStringLiteral("editor.saved"), f, m_id);
-        });
-        connect(doc, &Document::modifiedOnDisk, this, [this](Document *, bool isModified, Document::ModifiedOnDiskReason reason) {
-            static const char *const names[] = {"unmodified", "modified", "created", "deleted"};
-            QJsonObject f;
-            f.insert(QStringLiteral("modified"), isModified);
-            f.insert(QStringLiteral("reason"), qs(names[std::clamp(int(reason), 0, 3)]));
-            m_bridge.emitEvent(QStringLiteral("editor.externallyModified"), f, m_id);
-        });
-        connect(doc, &Document::highlightingModeChanged, this, [this] {
-            QJsonObject f;
-            f.insert(QStringLiteral("mode"), m_doc->highlightingMode());
-            m_bridge.emitEvent(QStringLiteral("editor.highlightingModeChanged"), f, m_id);
-        });
-        connect(doc, &Document::aboutToClose, this, [this] { m_bridge.emitEvent(QStringLiteral("editor.closing"), {}, m_id); });
-
-        m_diagnostics = new Diagnostics(doc, this);
-        new Semantics(doc);
-    }
-
-    static DocState *of(Document *d) { return d->findChild<DocState *>(QString(), Qt::FindDirectChildrenOnly); }
-    Document *document() const { return m_doc; }
-    int64_t id() const { return m_id; }
-    int64_t version() const { return m_version; }
-    Diagnostics &diagnostics() { return *m_diagnostics; }
-
-    /// Initial content (a new document's text) is not a change: no event, no version.
-    void setSilent(bool silent)
-    {
-        m_silent = silent;
-        if (!silent) {
-            m_lineLengths.clear();
-            for (int line = 0; line < m_doc->lines(); ++line) {
-                m_lineLengths.append(m_doc->lineLength(line));
-            }
-        }
-    }
-
-    /// The text was replaced wholesale from a file: one event, and a new version.
-    void reloaded()
-    {
-        ++m_version;
-        QJsonObject f;
-        f.insert(QStringLiteral("version"), double(m_version));
-        f.insert(QStringLiteral("url"), m_doc->url().toString());
-        m_bridge.emitEvent(QStringLiteral("editor.reloaded"), f, m_id);
-    }
-
-    /// While alive, document changes are reported with origin "command".
-    struct ApiScope {
-        explicit ApiScope(DocState *s) : state(s) { ++state->m_apiDepth; }
-        ~ApiScope() { --state->m_apiDepth; }
-        DocState *state;
-    };
-
-private:
-    Bridge &m_bridge;
-    Document *m_doc;
-    int64_t m_id;
-    int64_t m_version = 0;
-    int m_apiDepth = 0;
-    bool m_silent = false;
-    QJsonArray m_changes;
-    QList<int> m_lineLengths;
-    Diagnostics *m_diagnostics = nullptr;
-};
-
-// -------------------------------------------------------------------- lookup
-
-Document *documentOf(Bridge &b, const QJsonObject &cmd, Reply &fail)
-{
-    const QJsonValue t = cmd.value(QStringLiteral("target"));
-    if (!t.isDouble()) {
-        fail = Reply::failure(TKDE_E_INVALID_ARG, QStringLiteral("this command needs the \"target\" id of a document"));
+    if (!target.isDouble()) {
+        fail = Reply::failure(TKDE_E_INVALID_ARG, u"this command needs the \"target\" id of a %1"_s.arg(kind));
         return nullptr;
     }
-    QObject *o = b.object(int64_t(t.toDouble()));
-    if (!o) {
-        fail = Reply::failure(TKDE_E_NOT_FOUND, QStringLiteral("no object with id %1").arg(int64_t(t.toDouble())));
+    const int64_t id = target.toInteger();
+    QObject *object = b.object(id);
+    if (!object) {
+        fail = Reply::failure(TKDE_E_NOT_FOUND, u"no object with id %1"_s.arg(id));
         return nullptr;
     }
-    auto *doc = qobject_cast<Document *>(o);
-    if (!doc) {
-        fail = Reply::failure(TKDE_E_INVALID_ARG, QStringLiteral("object %1 is not a document").arg(int64_t(t.toDouble())));
+    auto *found = qobject_cast<T *>(object);
+    if (!found) {
+        fail = Reply::failure(TKDE_E_INVALID_ARG, u"object %1 is not a %2"_s.arg(id).arg(kind));
     }
-    return doc;
+    return found;
 }
 
-View *viewOf(Bridge &b, const QJsonObject &cmd, Reply &fail)
+/// The path of a local file; "" if the URL is another one.
+QString pathOf(const QString &text)
 {
-    const QJsonValue t = cmd.value(QStringLiteral("target"));
-    if (!t.isDouble()) {
-        fail = Reply::failure(TKDE_E_INVALID_ARG, QStringLiteral("this command needs the \"target\" id of a view"));
-        return nullptr;
-    }
-    QObject *o = b.object(int64_t(t.toDouble()));
-    if (!o) {
-        fail = Reply::failure(TKDE_E_NOT_FOUND, QStringLiteral("no object with id %1").arg(int64_t(t.toDouble())));
-        return nullptr;
-    }
-    auto *view = qobject_cast<View *>(o);
-    if (!view) {
-        fail = Reply::failure(TKDE_E_INVALID_ARG, QStringLiteral("object %1 is not a view").arg(int64_t(t.toDouble())));
-    }
-    return view;
+    const QUrl url(text);
+    return url.scheme().size() <= 1 ? text : url.toLocalFile();
 }
 
-Document *newDocument(Bridge &b, int64_t &idOut)
+Reply notLocal(const QString &url)
 {
-    Document *doc = Editor::instance()->createDocument(nullptr);
-    idOut = b.registerObject(doc);
-    new DocState(b, doc, idOut);
-    installMarkDefaults(doc);
-    installBreakpointDefaults(doc);
-    return doc;
+    return Reply::failure(TKDE_E_FAILED, u"only local files can be edited: %1"_s.arg(url));
 }
 
-QUrl urlFrom(const QString &text)
-{
-    const QUrl u(text);
-    return (u.scheme().isEmpty() || u.scheme().length() == 1) ? QUrl::fromLocalFile(text) : u;
-}
-
-// -------------------------------------------------------------------- commands
+// -------------------------------------------------------------------- documents
 
 Reply createDocument(Bridge &b, const QJsonObject &cmd)
 {
-    int64_t id = 0;
-    Document *doc = newDocument(b, id);
-    if (cmd.contains(QStringLiteral("text"))) {
-        DocState *state = DocState::of(doc);
-        state->setSilent(true);
-        doc->setText(cmd.value(QStringLiteral("text")).toString());
-        state->setSilent(false);
-        doc->setModified(false);
+    auto *document = new TextDocument(b);
+    if (cmd.contains("text"_L1)) {
+        document->setInitialText(cmd.value("text"_L1).toString());
     }
-    QJsonObject f;
-    f.insert(QStringLiteral("id"), double(id));
-    return Reply::success(f);
+    return Reply::success({{u"id"_s, double(document->id())}});
 }
 
 Reply openDocument(Bridge &b, const QJsonObject &cmd)
 {
-    const QString url = cmd.value(QStringLiteral("url")).toString();
+    const QString url = cmd.value("url"_L1).toString();
     if (url.isEmpty()) {
-        return Reply::failure(TKDE_E_INVALID_ARG, QStringLiteral("editor.openDocument needs a \"url\""));
+        return Reply::failure(TKDE_E_INVALID_ARG, u"editor.openDocument needs a \"url\""_s);
     }
-    const QUrl u = urlFrom(url);
-    if (u.isLocalFile() && !QFile::exists(u.toLocalFile())) {
-        return Reply::failure(TKDE_E_NOT_FOUND, QStringLiteral("no such file: %1").arg(u.toLocalFile()));
+    const QString path = pathOf(url);
+    if (path.isEmpty()) {
+        return notLocal(url);
     }
-    int64_t id = 0;
-    Document *doc = newDocument(b, id);
-    const QString encoding = cmd.value(QStringLiteral("encoding")).toString();
-    if (!encoding.isEmpty() && !doc->setEncoding(encoding)) {
-        b.release(id);
-        return Reply::failure(TKDE_E_INVALID_ARG, QStringLiteral("unknown encoding: %1").arg(encoding));
+    if (!QFile::exists(path)) {
+        return Reply::failure(TKDE_E_NOT_FOUND, u"no such file: %1"_s.arg(path));
     }
-    DocState::of(doc)->setSilent(true);
-    const bool opened = doc->openUrl(u);
-    DocState::of(doc)->setSilent(false);
-    if (!opened || doc->openingError()) {
-        b.release(id);
-        return Reply::failure(TKDE_E_FAILED, QStringLiteral("cannot open %1 (the file could not be read or decoded)").arg(u.toString()));
+    const QString encoding = cmd.value("encoding"_L1).toString();
+    if (!encoding.isEmpty() && !TextDocument::knowsEncoding(encoding)) {
+        return Reply::failure(TKDE_E_INVALID_ARG, u"unknown encoding: %1"_s.arg(encoding));
     }
-    QJsonObject f;
-    f.insert(QStringLiteral("id"), double(id));
-    f.insert(QStringLiteral("url"), doc->url().toString());
-    f.insert(QStringLiteral("encoding"), doc->encoding());
-    return Reply::success(f);
+    auto *document = new TextDocument(b);
+    QString error;
+    if (!document->load(path, encoding, error)) {
+        b.release(document->id());
+        return Reply::failure(TKDE_E_FAILED, error);
+    }
+    return Reply::success(
+        {{u"id"_s, double(document->id())}, {u"url"_s, document->url().toString()}, {u"encoding"_s, document->encoding()}});
 }
 
 /// Reads the document again from its file, or from another one (`url`: the document now belongs to that
 /// file, e.g. after a rename). Unsaved changes are replaced. Raises `editor.reloaded` (not `editor.changed`):
 /// whoever tracks the text must take the whole text again.
-Reply loadDocument(Bridge &b, const QJsonObject &cmd)
+Reply loadDocument(Bridge &, TextDocument *document, const QJsonObject &cmd)
 {
-    Reply fail;
-    Document *doc = documentOf(b, cmd, fail);
-    if (!doc) {
-        return fail;
+    const QString url = cmd.value("url"_L1).toString();
+    const QString path = url.isEmpty() ? document->path() : pathOf(url);
+    if (path.isEmpty()) {
+        return url.isEmpty() ? Reply::failure(TKDE_E_INVALID_ARG, u"the document has no file to read: pass \"url\""_s) : notLocal(url);
     }
-    const QString url = cmd.value(QStringLiteral("url")).toString();
-    const QUrl target = url.isEmpty() ? doc->url() : urlFrom(url);
-    if (target.isEmpty()) {
-        return Reply::failure(TKDE_E_INVALID_ARG, QStringLiteral("the document has no file to read: pass \"url\""));
+    if (!QFile::exists(path)) {
+        return Reply::failure(TKDE_E_NOT_FOUND, u"no such file: %1"_s.arg(path));
     }
-    if (target.isLocalFile() && !QFile::exists(target.toLocalFile())) {
-        return Reply::failure(TKDE_E_NOT_FOUND, QStringLiteral("no such file: %1").arg(target.toLocalFile()));
+    QString error;
+    if (!document->load(path, {}, error)) {
+        return Reply::failure(TKDE_E_FAILED, error);
     }
-    DocState *state = DocState::of(doc);
-    state->setSilent(true);
-    doc->setModified(false); // openUrl would otherwise ask what to do with the changes
-    const bool ok = url.isEmpty() ? doc->documentReload() : doc->openUrl(target);
-    state->setSilent(false);
-    if (!ok || doc->openingError()) {
-        return Reply::failure(TKDE_E_FAILED, QStringLiteral("cannot read %1").arg(target.toString()));
-    }
-    state->reloaded();
-    QJsonObject f;
-    f.insert(QStringLiteral("url"), doc->url().toString());
-    return Reply::success(f);
+    document->reloaded();
+    return Reply::success({{u"url"_s, document->url().toString()}});
 }
 
-Reply saveDocument(Bridge &b, const QJsonObject &cmd)
+Reply saveDocument(Bridge &, TextDocument *document, const QJsonObject &cmd)
 {
-    Reply fail;
-    Document *doc = documentOf(b, cmd, fail);
-    if (!doc) {
-        return fail;
+    const QString url = cmd.value("url"_L1).toString();
+    if (url.isEmpty() && document->path().isEmpty()) {
+        return Reply::failure(TKDE_E_INVALID_ARG, u"the document has no URL: pass \"url\""_s);
     }
-    const QString url = cmd.value(QStringLiteral("url")).toString();
-    bool ok;
-    if (!url.isEmpty()) {
-        ok = doc->saveAs(urlFrom(url));
-    } else if (doc->url().isEmpty()) {
-        // documentSave() would open a file dialog on an untitled document
-        return Reply::failure(TKDE_E_INVALID_ARG, QStringLiteral("the document has no URL: pass \"url\""));
-    } else {
-        ok = doc->documentSave();
+    const QString path = pathOf(url);
+    if (path.isEmpty() && !url.isEmpty()) {
+        return notLocal(url);
     }
-    if (!ok) {
-        return Reply::failure(TKDE_E_FAILED, QStringLiteral("saving %1 failed").arg(doc->url().toString()));
+    QString error;
+    if (!document->save(path, error)) {
+        return Reply::failure(TKDE_E_FAILED, error);
     }
-    QJsonObject f;
-    f.insert(QStringLiteral("url"), doc->url().toString());
-    return Reply::success(f);
+    return Reply::success({{u"url"_s, document->url().toString()}});
 }
 
-Reply closeDocument(Bridge &b, const QJsonObject &cmd)
+Reply closeDocument(Bridge &b, TextDocument *document, const QJsonObject &)
 {
-    Reply fail;
-    Document *doc = documentOf(b, cmd, fail);
-    if (!doc) {
-        return fail;
-    }
-    const int64_t id = int64_t(cmd.value(QStringLiteral("target")).toDouble());
-    doc->closeUrl(false);
-    const int64_t status = b.release(id);
+    document->emitEvent(u"editor.closing"_s);
+    const int64_t status = b.release(document->id());
     return status == TKDE_OK ? Reply::success() : Reply::failure(status, QString::fromStdString(lastError()));
 }
 
-Reply createView(Bridge &b, const QJsonObject &cmd)
+Reply info(Bridge &, TextDocument *document, const QJsonObject &)
 {
-    Reply fail;
-    Document *doc = documentOf(b, QJsonObject{{QStringLiteral("target"), cmd.value(QStringLiteral("document"))}}, fail);
-    if (!doc) {
-        return fail;
-    }
-    View *view = doc->createView(nullptr);
-    // a screen reader announces the file the view shows, also after a rename or save as
-    const QPointer<View> guarded(view);
-    const auto name = [doc, guarded] {
-        if (guarded) {
-            guarded->setAccessibleName(i18nc("accessible name of the text editor, %1 is the file name", "Editor: %1", doc->documentName()));
-        }
-    };
-    name();
-    QObject::connect(doc, &Document::documentNameChanged, view, name);
-    const int64_t id = b.registerObject(view);
-    installViewFeatures(b, view, id);
-    QJsonObject f;
-    f.insert(QStringLiteral("id"), double(id));
-    return Reply::success(f);
+    return Reply::success({{u"url"_s, document->url().toString()},
+                           {u"modified"_s, document->isModified()},
+                           {u"encoding"_s, document->encoding()},
+                           {u"endOfLine"_s, document->endOfLine()},
+                           {u"lines"_s, qint64(document->buffer().lineCount())},
+                           {u"version"_s, double(document->version())},
+                           {u"highlightingMode"_s, document->mode()},
+                           {u"readOnly"_s, document->isReadOnly()}});
 }
 
-Reply setText(Bridge &b, const QJsonObject &cmd)
+Reply setEndOfLine(Bridge &, TextDocument *document, const QJsonObject &cmd)
 {
-    Reply fail;
-    Document *doc = documentOf(b, cmd, fail);
-    if (!doc) {
-        return fail;
+    const QString kind = cmd.value("eol"_L1).toString();
+    if (kind != "lf"_L1 && kind != "crlf"_L1 && kind != "cr"_L1) {
+        return Reply::failure(TKDE_E_INVALID_ARG, u"\"eol\" must be lf, crlf or cr"_s);
     }
-    DocState::ApiScope scope(DocState::of(doc));
-    // One transaction (replace the whole range) so a single undo restores the old text exactly.
-    Document::EditingTransaction transaction(doc);
-    doc->removeText(doc->documentRange());
-    doc->insertText(Cursor(0, 0), cmd.value(QStringLiteral("text")).toString());
+    document->setEndOfLine(kind);
     return Reply::success();
 }
 
-Reply getText(Bridge &b, const QJsonObject &cmd)
+Reply setEncoding(Bridge &, TextDocument *document, const QJsonObject &cmd)
 {
-    Reply fail;
-    Document *doc = documentOf(b, cmd, fail);
-    if (!doc) {
-        return fail;
+    const QString encoding = cmd.value("encoding"_L1).toString();
+    return document->setEncoding(encoding) ? Reply::success() : Reply::failure(TKDE_E_INVALID_ARG, u"unknown encoding: %1"_s.arg(encoding));
+}
+
+Reply setHighlightingMode(Bridge &, TextDocument *document, const QJsonObject &cmd)
+{
+    const QString mode = cmd.value("mode"_L1).toString();
+    return document->setMode(mode) ? Reply::success() : Reply::failure(TKDE_E_NOT_FOUND, u"unknown highlighting mode: %1"_s.arg(mode));
+}
+
+Reply highlightingModes(Bridge &, TextDocument *document, const QJsonObject &)
+{
+    return Reply::success({{u"modes"_s, QJsonArray::fromStringList(TextDocument::modes())}, {u"current"_s, document->mode()}});
+}
+
+// -------------------------------------------------------------------- text
+
+Reply setText(Bridge &, TextDocument *document, const QJsonObject &cmd)
+{
+    const TextDocument::CommandScope scope(document);
+    document->begin(Position{});
+    document->end(document->replace({}, document->buffer().end(), tdxtext::oneKindOfLineEnd(cmd.value("text"_L1).toString())));
+    return Reply::success();
+}
+
+Reply getText(Bridge &, TextDocument *document, const QJsonObject &cmd)
+{
+    const tdxtext::Buffer &buffer = document->buffer();
+    Range range{{}, buffer.end()};
+    QString error;
+    if (cmd.contains("range"_L1) && !readRange(cmd.value("range"_L1), buffer, range, error)) {
+        return Reply::failure(TKDE_E_INVALID_ARG, error);
     }
-    QString text;
-    if (cmd.contains(QStringLiteral("range"))) {
-        Range r;
-        QString error;
-        if (!readRange(cmd.value(QStringLiteral("range")), doc, r, error)) {
-            return Reply::failure(TKDE_E_INVALID_ARG, error);
-        }
-        text = doc->text(r);
-    } else {
-        text = doc->text();
-    }
-    QJsonObject f;
-    f.insert(QStringLiteral("text"), text);
-    f.insert(QStringLiteral("version"), double(DocState::of(doc)->version()));
-    return Reply::success(f);
+    return Reply::success({{u"text"_s, buffer.text(range.from, range.to)}, {u"version"_s, double(document->version())}});
 }
 
 struct Edit {
@@ -436,443 +208,308 @@ struct Edit {
     int order;
 };
 
-// Applies every edit or none: the whole list is validated first, then applied inside
-// one editing transaction, i.e. one undo step. Ranges refer to the ORIGINAL text.
-Reply applyEdits(Bridge &b, const QJsonObject &cmd)
+/// Reads a list of {range, newText} whose ranges refer to the text as it is now. All or nothing.
+bool readEdits(const QJsonValue &list, const tdxtext::Buffer &text, std::vector<Edit> &edits, QString &error)
 {
-    Reply fail;
-    Document *doc = documentOf(b, cmd, fail);
-    if (!doc) {
-        return fail;
-    }
-    const QJsonValue list = cmd.value(QStringLiteral("edits"));
     if (!list.isArray()) {
-        return Reply::failure(TKDE_E_INVALID_ARG, QStringLiteral("editor.edit needs an \"edits\" array of {range, newText}"));
+        error = u"editor.edit needs an \"edits\" array of {range, newText}"_s;
+        return false;
     }
-    std::vector<Edit> edits;
     int order = 0;
-    for (const QJsonValue &v : list.toArray()) {
-        const QJsonObject o = v.toObject();
-        Range r;
-        QString error;
-        if (!readRange(o.value(QStringLiteral("range")), doc, r, error)) {
-            return Reply::failure(TKDE_E_INVALID_ARG, QStringLiteral("edit %1: %2").arg(order).arg(error));
+    for (const QJsonValue &value : list.toArray()) {
+        Range range;
+        if (!readRange(value["range"_L1], text, range, error)) {
+            error = u"edit %1: %2"_s.arg(order).arg(error);
+            return false;
         }
-        if (!o.value(QStringLiteral("newText")).isString()) {
-            return Reply::failure(TKDE_E_INVALID_ARG, QStringLiteral("edit %1 has no string \"newText\"").arg(order));
+        if (!value["newText"_L1].isString()) {
+            error = u"edit %1 has no string \"newText\""_s.arg(order);
+            return false;
         }
-        edits.push_back({r, o.value(QStringLiteral("newText")).toString(), order++});
+        edits.push_back({range, tdxtext::oneKindOfLineEnd(value["newText"_L1].toString()), order++});
     }
-    std::stable_sort(edits.begin(), edits.end(), [](const Edit &x, const Edit &y) { return x.range.start() < y.range.start(); });
+    std::stable_sort(edits.begin(), edits.end(), [](const Edit &x, const Edit &y) { return x.range.from < y.range.from; });
     for (size_t i = 1; i < edits.size(); ++i) {
-        if (edits[i].range.start() < edits[i - 1].range.end()) {
-            return Reply::failure(TKDE_E_INVALID_ARG,
-                                  QStringLiteral("edits %1 and %2 overlap").arg(edits[i - 1].order).arg(edits[i].order));
+        if (edits[i].range.from < edits[i - 1].range.to) {
+            error = u"edits %1 and %2 overlap"_s.arg(edits[i - 1].order).arg(edits[i].order);
+            return false;
         }
     }
-    if (cmd.value(QStringLiteral("validateOnly")).toBool()) {
+    return true;
+}
+
+/// One undo step.
+void applyStep(TextDocument *document, const std::vector<Edit> &edits)
+{
+    const TextDocument::CommandScope scope(document);
+    const Position cursor = document->views.isEmpty() ? Position() : document->views.first()->text()->carets().first().cursor;
+    Position after = cursor;
+    document->begin(cursor);
+    // back to front, so that earlier ranges are not moved by later edits; inserts at one position end up in array order
+    for (auto it = edits.rbegin(); it != edits.rend(); ++it) {
+        const Position end = document->replace(it->range.from, it->range.to, it->text);
+        after = tdxtext::moved(after, it->range.from, it->range.to, end, false);
+    }
+    document->end(after);
+}
+
+Reply applyEdits(Bridge &, TextDocument *document, const QJsonObject &cmd)
+{
+    std::vector<Edit> edits;
+    QString error;
+    if (!readEdits(cmd.value("edits"_L1), document->buffer(), edits, error)) {
+        return Reply::failure(TKDE_E_INVALID_ARG, error);
+    }
+    if (cmd.value("validateOnly"_L1).toBool()) {
         return Reply::success();
     }
-    if (!doc->isReadWrite()) {
-        return Reply::failure(TKDE_E_FAILED, QStringLiteral("document is read-only"));
+    if (document->isReadOnly()) {
+        return Reply::failure(TKDE_E_FAILED, u"document is read-only"_s);
     }
-    {
-        DocState::ApiScope scope(DocState::of(doc));
-        Document::EditingTransaction transaction(doc);
-        // back to front, so earlier ranges are not moved by later edits; inserts at one
-        // position end up in array order
-        for (auto it = edits.rbegin(); it != edits.rend(); ++it) {
-            doc->replaceText(it->range, it->text);
-        }
-    }
-    QJsonObject f;
-    f.insert(QStringLiteral("edits"), int(edits.size()));
-    return Reply::success(f);
+    applyStep(document, edits);
+    return Reply::success({{u"edits"_s, int(edits.size())}});
 }
 
 // Validates the complete WorkspaceEdit before any buffer changes. Qt dispatch cannot
 // interleave user input between validation and application of this synchronous command.
 Reply workspaceEdit(Bridge &b, const QJsonObject &cmd)
 {
-    if (!cmd.value(QStringLiteral("documents")).isArray()) {
-        return Reply::failure(TKDE_E_INVALID_ARG, QStringLiteral("documents must be an array"));
+    if (!cmd.value("documents"_L1).isArray()) {
+        return Reply::failure(TKDE_E_INVALID_ARG, u"documents must be an array"_s);
     }
-    QSet<Document *> seen;
-    std::vector<QJsonObject> commands;
-    QHash<Document *, QString> original;
-    for (const auto &entry : cmd.value(QStringLiteral("documents")).toArray()) {
-        QJsonObject edit = entry.toObject();
+    struct Work {
+        TextDocument *document;
+        std::vector<Edit> edits;
+    };
+    std::vector<Work> all;
+    for (const QJsonValue &entry : cmd.value("documents"_L1).toArray()) {
         Reply fail;
-        Document *doc = documentOf(b, edit, fail);
-        if (!doc) {
+        auto *document = targetOf<TextDocument>(b, entry["target"_L1], u"document"_s, fail);
+        if (!document) {
             return fail;
         }
-        if (seen.contains(doc)) {
-            return Reply::failure(TKDE_E_INVALID_ARG, QStringLiteral("duplicate document"));
+        if (std::any_of(all.begin(), all.end(), [document](const Work &work) { return work.document == document; })) {
+            return Reply::failure(TKDE_E_INVALID_ARG, u"duplicate document"_s);
         }
-        seen.insert(doc);
-        original.insert(doc, doc->text());
-        const auto version = edit.value(QStringLiteral("version"));
-        if (!version.isDouble() || version.toDouble() != double(DocState::of(doc)->version())) {
-            return Reply::failure(TKDE_E_FAILED, QStringLiteral("workspace edit is stale"));
+        const QJsonValue version = entry["version"_L1];
+        if (!version.isDouble() || version.toDouble() != double(document->version())) {
+            return Reply::failure(TKDE_E_FAILED, u"workspace edit is stale"_s);
         }
-        if (!doc->isReadWrite()) {
-            return Reply::failure(TKDE_E_FAILED, QStringLiteral("document is read-only"));
+        if (document->isReadOnly()) {
+            return Reply::failure(TKDE_E_FAILED, u"document is read-only"_s);
         }
-        edit.insert(QStringLiteral("validateOnly"), true);
-        const Reply checked = applyEdits(b, edit);
-        if (!checked.ok) {
-            return checked;
+        Work work{document, {}};
+        QString error;
+        if (!readEdits(entry["edits"_L1], document->buffer(), work.edits, error)) {
+            return Reply::failure(TKDE_E_INVALID_ARG, error);
         }
-        edit.remove(QStringLiteral("validateOnly"));
-        commands.push_back(edit);
-    }
-    for (const auto &edit : commands) {
-        const Reply applied = applyEdits(b, edit);
-        if (!applied.ok) {
-            return applied;
-        }
+        all.push_back(std::move(work));
     }
     QJsonArray inverse;
-    for (const auto &edit : commands) {
-        Reply fail;
-        Document *doc = documentOf(b, edit, fail);
-        inverse.append(QJsonObject{{QStringLiteral("target"), edit.value(QStringLiteral("target"))},
-                                   {QStringLiteral("version"), double(DocState::of(doc)->version())},
-                                   {QStringLiteral("edits"), QJsonArray{QJsonObject{{QStringLiteral("range"), toJson(doc->documentRange())},
-                                                                                    {QStringLiteral("newText"), original.value(doc)}}}}});
+    for (const Work &work : all) {
+        const tdxtext::Buffer before = work.document->buffer();
+        applyStep(work.document, work.edits);
+        inverse.append(QJsonObject{{u"target"_s, double(work.document->id())},
+                                   {u"version"_s, double(work.document->version())},
+                                   {u"edits"_s, QJsonArray{QJsonObject{{u"range"_s, toJson({}, work.document->buffer().end())},
+                                                                       {u"newText"_s, before.text({}, before.end())}}}}});
     }
-    return Reply::success({{QStringLiteral("inverse"), inverse}});
+    return Reply::success({{u"inverse"_s, inverse}});
 }
 
-Reply undoRedo(Bridge &b, const QJsonObject &cmd, const char *action)
+// -------------------------------------------------------------------- views
+
+Reply createView(Bridge &b, const QJsonObject &cmd)
 {
     Reply fail;
-    View *view = viewOf(b, cmd, fail);
-    if (!view) {
+    auto *document = targetOf<TextDocument>(b, cmd.value("document"_L1), u"document"_s, fail);
+    if (!document) {
         return fail;
     }
-    QAction *a = view->action(QString::fromLatin1(action));
-    if (!a || !a->isEnabled()) {
-        return Reply::failure(TKDE_E_FAILED, QStringLiteral("nothing to %1").arg(qs(action).mid(5)));
+    return Reply::success({{u"id"_s, double((new TextView(b, document))->id())}});
+}
+
+Reply undo(Bridge &, TextView *view, const QJsonObject &)
+{
+    if (!view->text()->canUndo() || view->document()->isReadOnly()) {
+        return Reply::failure(TKDE_E_FAILED, u"nothing to undo"_s);
     }
-    DocState::ApiScope scope(DocState::of(view->document()));
-    a->trigger();
+    const TextDocument::CommandScope scope(view->document());
+    view->text()->undo();
     return Reply::success();
 }
 
-Reply setCursor(Bridge &b, const QJsonObject &cmd)
+Reply redo(Bridge &, TextView *view, const QJsonObject &)
 {
-    Reply fail;
-    View *view = viewOf(b, cmd, fail);
-    if (!view) {
-        return fail;
+    if (!view->text()->canRedo() || view->document()->isReadOnly()) {
+        return Reply::failure(TKDE_E_FAILED, u"nothing to redo"_s);
     }
-    Cursor c;
+    const TextDocument::CommandScope scope(view->document());
+    view->text()->redo();
+    return Reply::success();
+}
+
+Reply setCursor(Bridge &, TextView *view, const QJsonObject &cmd)
+{
+    Position position;
     QString error;
-    if (!readPosition(cmd.value(QStringLiteral("position")), view->document(), c, error)) {
+    if (!readPosition(cmd.value("position"_L1), view->document()->buffer(), position, error)) {
         return Reply::failure(TKDE_E_INVALID_ARG, error);
     }
-    view->setCursorPosition(c);
+    view->text()->setCarets({{position, position}});
     return Reply::success();
 }
 
-Reply getCursor(Bridge &b, const QJsonObject &cmd)
+Reply getCursor(Bridge &, TextView *view, const QJsonObject &)
 {
-    Reply fail;
-    View *view = viewOf(b, cmd, fail);
-    if (!view) {
-        return fail;
-    }
-    QJsonObject f;
-    f.insert(QStringLiteral("position"), toJson(view->cursorPosition()));
-    return Reply::success(f);
+    return Reply::success({{u"position"_s, toJson(view->text()->carets().first().cursor)}});
 }
 
-Reply setSelection(Bridge &b, const QJsonObject &cmd)
+Reply setSelection(Bridge &, TextView *view, const QJsonObject &cmd)
 {
-    Reply fail;
-    View *view = viewOf(b, cmd, fail);
-    if (!view) {
-        return fail;
-    }
-    const QJsonValue r = cmd.value(QStringLiteral("range"));
-    if (r.isNull() || r.isUndefined()) {
-        view->removeSelection();
+    const QJsonValue wanted = cmd.value("range"_L1);
+    if (wanted.isNull() || wanted.isUndefined()) {
+        const Position cursor = view->text()->carets().first().cursor;
+        view->text()->setCarets({{cursor, cursor}}, false);
         return Reply::success();
     }
     Range range;
     QString error;
-    if (!readRange(r, view->document(), range, error)) {
+    if (!readRange(wanted, view->document()->buffer(), range, error)) {
         return Reply::failure(TKDE_E_INVALID_ARG, error);
     }
-    view->setSelection(range);
+    view->text()->setCarets({{range.to, range.from}});
     return Reply::success();
 }
 
-Reply getSelection(Bridge &b, const QJsonObject &cmd)
+Reply getSelection(Bridge &, TextView *view, const QJsonObject &)
 {
-    Reply fail;
-    View *view = viewOf(b, cmd, fail);
-    if (!view) {
-        return fail;
-    }
-    QJsonObject f;
-    f.insert(QStringLiteral("range"), view->selection() ? QJsonValue(toJson(view->selectionRange())) : QJsonValue(QJsonValue::Null));
-    f.insert(QStringLiteral("text"), view->selectionText());
-    return Reply::success(f);
+    const tdxtext::Caret caret = view->text()->carets().first();
+    return Reply::success({{u"range"_s, caret.empty() ? QJsonValue() : toJson(caret.first(), caret.last())},
+                           {u"text"_s, view->document()->buffer().text(caret.first(), caret.last())}});
 }
 
-Reply setHighlightingMode(Bridge &b, const QJsonObject &cmd)
+Reply setTheme(Bridge &, TextView *view, const QJsonObject &cmd)
 {
-    Reply fail;
-    Document *doc = documentOf(b, cmd, fail);
-    if (!doc) {
-        return fail;
-    }
-    const QString mode = cmd.value(QStringLiteral("mode")).toString();
-    if (!doc->setHighlightingMode(mode)) {
-        return Reply::failure(TKDE_E_NOT_FOUND,
-                              QStringLiteral("unknown highlighting mode: %1 (is its syntax definition installed?)").arg(mode));
-    }
-    return Reply::success();
+    const QString theme = cmd.value("theme"_L1).toString();
+    return view->setTheme(theme) ? Reply::success() : Reply::failure(TKDE_E_NOT_FOUND, u"unknown theme: %1"_s.arg(theme));
 }
 
-Reply highlightingModes(Bridge &b, const QJsonObject &cmd)
+Reply themes(Bridge &b, const QJsonObject &cmd)
 {
-    Reply fail;
-    Document *doc = documentOf(b, cmd, fail);
-    if (!doc) {
-        return fail;
-    }
-    QJsonObject f;
-    f.insert(QStringLiteral("modes"), QJsonArray::fromStringList(doc->highlightingModes()));
-    f.insert(QStringLiteral("current"), doc->highlightingMode());
-    return Reply::success(f);
-}
-
-Reply setTheme(Bridge &b, const QJsonObject &cmd)
-{
-    Reply fail;
-    View *view = viewOf(b, cmd, fail);
-    if (!view) {
-        return fail;
-    }
-    const QString theme = cmd.value(QStringLiteral("theme")).toString();
-    if (!theme.isEmpty() && !Editor::instance()->repository().theme(theme).isValid()) {
-        return Reply::failure(TKDE_E_NOT_FOUND, QStringLiteral("unknown theme: %1").arg(theme));
-    }
-    // empty = follow the Plasma colour scheme (KTextEditor's automatic theme)
-    view->setConfigValue(QStringLiteral("theme"), theme);
-    return Reply::success();
-}
-
-Reply themes(Bridge &, const QJsonObject &)
-{
-    QJsonArray names;
-    for (const auto &t : Editor::instance()->repository().themes()) {
-        names.append(t.name());
-    }
-    QJsonObject f;
-    f.insert(QStringLiteral("themes"), names);
-    f.insert(QStringLiteral("current"), Editor::instance()->theme().name());
-    return Reply::success(f);
-}
-
-/// 0 lf, 1 crlf, 2 cr: asked from a view (the document has no public accessor).
-int eolOf(Document *doc)
-{
-    View *view = doc->views().isEmpty() ? nullptr : doc->views().first();
-    std::unique_ptr<View> temporary;
-    if (!view) {
-        temporary.reset(doc->createView(nullptr));
-        view = temporary.get();
-    }
-    // set_eol is a KSelectAction (0 unix, 1 dos, 2 mac) that follows the document
-    QAction *action = view->action(QStringLiteral("set_eol"));
-    const int value = action ? action->property("currentItem").toInt() : 0;
-    return value;
-}
-
-Reply setEndOfLine(Bridge &b, const QJsonObject &cmd)
-{
-    Reply fail;
-    Document *doc = documentOf(b, cmd, fail);
-    if (!doc) {
-        return fail;
-    }
-    const QString eol = cmd.value(QStringLiteral("eol")).toString();
-    int value;
-    if (eol == QLatin1String("lf")) {
-        value = 0;
-    } else if (eol == QLatin1String("crlf")) {
-        value = 1;
-    } else if (eol == QLatin1String("cr")) {
-        value = 2;
-    } else {
-        return Reply::failure(TKDE_E_INVALID_ARG, QStringLiteral("\"eol\" must be lf, crlf or cr"));
-    }
-    // Not a public config key: the view's slot setEol(int) is the way (it applies to the document).
-    View *view = doc->views().isEmpty() ? nullptr : doc->views().first();
-    std::unique_ptr<View> temporary;
-    if (!view) {
-        temporary.reset(doc->createView(nullptr));
-        view = temporary.get();
-    }
-    if (!QMetaObject::invokeMethod(view, "setEol", Qt::DirectConnection, Q_ARG(int, value))) {
-        return Reply::failure(TKDE_E_FAILED, QStringLiteral("this KTextEditor does not offer setEol"));
-    }
-    return Reply::success();
-}
-
-Reply setEncoding(Bridge &b, const QJsonObject &cmd)
-{
-    Reply fail;
-    Document *doc = documentOf(b, cmd, fail);
-    if (!doc) {
-        return fail;
-    }
-    const QString encoding = cmd.value(QStringLiteral("encoding")).toString();
-    if (!doc->setEncoding(encoding)) {
-        return Reply::failure(TKDE_E_INVALID_ARG, QStringLiteral("unknown encoding: %1").arg(encoding));
-    }
-    return Reply::success();
-}
-
-Reply info(Bridge &b, const QJsonObject &cmd)
-{
-    Reply fail;
-    Document *doc = documentOf(b, cmd, fail);
-    if (!doc) {
-        return fail;
-    }
-    static const char *const eols[] = {"lf", "crlf", "cr"};
-    QJsonObject f;
-    f.insert(QStringLiteral("url"), doc->url().toString());
-    f.insert(QStringLiteral("modified"), doc->isModified());
-    f.insert(QStringLiteral("encoding"), doc->encoding());
-    f.insert(QStringLiteral("endOfLine"), qs(eols[std::clamp(eolOf(doc), 0, 2)]));
-    f.insert(QStringLiteral("lines"), doc->lines());
-    f.insert(QStringLiteral("version"), double(DocState::of(doc)->version()));
-    f.insert(QStringLiteral("highlightingMode"), doc->highlightingMode());
-    f.insert(QStringLiteral("readOnly"), !doc->isReadWrite());
-    return Reply::success(f);
+    auto *view = qobject_cast<TextView *>(b.object(cmd.value("target"_L1).toInteger()));
+    return Reply::success(
+        {{u"themes"_s, QJsonArray::fromStringList(TextView::themes())}, {u"current"_s, view ? view->theme() : QString()}});
 }
 
 Reply showConfigDialog(Bridge &, const QJsonObject &)
 {
-    Editor::instance()->configDialog(QApplication::activeWindow());
+    TextView::openOptions();
     return Reply::success();
 }
 
 // A plain top-level window around a view: for development and for hosts that have not
 // built their widget tree yet. The real IDE embeds views through the `widget` namespace.
-Reply showViewWindow(Bridge &b, const QJsonObject &cmd)
+Reply showViewWindow(Bridge &b, TextView *view, const QJsonObject &cmd)
 {
-    Reply fail;
-    View *view = viewOf(b, cmd, fail);
-    if (!view) {
-        return fail;
-    }
     auto *window = new QMainWindow;
     window->setAttribute(Qt::WA_DeleteOnClose);
-    window->setWindowTitle(cmd.value(QStringLiteral("title")).toString(QStringLiteral("Tinox IDE")));
+    window->setWindowTitle(cmd.value("title"_L1).toString(u"Tinox IDE"_s));
     window->setCentralWidget(view);
-    window->resize(cmd.value(QStringLiteral("width")).toInt(900), cmd.value(QStringLiteral("height")).toInt(600));
+    window->resize(cmd.value("width"_L1).toInt(900), cmd.value("height"_L1).toInt(600));
     window->show();
-    QJsonObject f;
-    f.insert(QStringLiteral("id"), double(b.registerObject(window)));
-    return Reply::success(f);
+    return Reply::success({{u"id"_s, double(b.registerObject(window))}});
 }
 
 // Test hook: feeds key events to a view as if the user typed (printable text, \n, \b).
-Reply debugType(Bridge &b, const QJsonObject &cmd)
+Reply debugType(Bridge &, TextView *view, const QJsonObject &cmd)
 {
-    Reply fail;
-    View *view = viewOf(b, cmd, fail);
-    if (!view) {
-        return fail;
-    }
-    QWidget *target = view->focusProxy() ? view->focusProxy() : view;
-    const QString text = cmd.value(QStringLiteral("text")).toString();
-    for (const QChar ch : text) {
-        int key = Qt::Key_unknown;
-        QString typed = QString(ch);
-        if (ch == QLatin1Char('\n')) {
-            key = Qt::Key_Return;
-            typed = QStringLiteral("\r");
-        } else if (ch == QLatin1Char('\b')) {
-            key = Qt::Key_Backspace;
-            typed = QString(QChar(8));
+    for (const QChar c : cmd.value("text"_L1).toString()) {
+        const bool enter = c == u'\n';
+        const int key = enter ? Qt::Key_Return : c == u'\b' ? Qt::Key_Backspace : Qt::Key_unknown;
+        for (const QEvent::Type type : {QEvent::KeyPress, QEvent::KeyRelease}) {
+            QKeyEvent event(type, key, Qt::NoModifier, enter ? u"\r"_s : QString(c));
+            QCoreApplication::sendEvent(view->text(), &event);
         }
-        if (ch == QLatin1Char('\b')) {
-            // ViewPrivate::backspace(): key presses reach it only through the real input path
-            if (QMetaObject::invokeMethod(view, "backspace", Qt::DirectConnection)) {
-                continue;
-            }
-        }
-        QKeyEvent press(QEvent::KeyPress, key, Qt::NoModifier, typed);
-        QKeyEvent release(QEvent::KeyRelease, key, Qt::NoModifier, typed);
-        QCoreApplication::sendEvent(target, &press);
-        QCoreApplication::sendEvent(target, &release);
     }
     return Reply::success();
 }
 } // namespace
 
-int64_t documentVersion(KTextEditor::Document *document)
+TextDocument *documentOf(Bridge &bridge, const QJsonObject &cmd, Reply &fail)
 {
-    return DocState::of(document)->version();
+    return targetOf<TextDocument>(bridge, cmd.value("target"_L1), u"document"_s, fail);
+}
+
+TextView *viewOf(Bridge &bridge, const QJsonObject &cmd, Reply &fail)
+{
+    return targetOf<TextView>(bridge, cmd.value("target"_L1), u"view"_s, fail);
+}
+
+void registerCommand(Bridge &bridge, const char *name, Reply (*run)(Bridge &, TextDocument *, const QJsonObject &))
+{
+    bridge.registerCommand(QString::fromLatin1(name), [&bridge, run](const QJsonObject &cmd) {
+        Reply fail;
+        TextDocument *document = documentOf(bridge, cmd, fail);
+        return document ? run(bridge, document, cmd) : fail;
+    });
+}
+
+void registerCommand(Bridge &bridge, const char *name, Reply (*run)(Bridge &, TextView *, const QJsonObject &))
+{
+    bridge.registerCommand(QString::fromLatin1(name), [&bridge, run](const QJsonObject &cmd) {
+        Reply fail;
+        TextView *view = viewOf(bridge, cmd, fail);
+        return view ? run(bridge, view, cmd) : fail;
+    });
 }
 
 void registerCommands(Bridge &bridge)
 {
-    bridge.addNamespace(QStringLiteral("editor"));
-    // MovingRanges belong to their creator (KF 6.9+) and must go while the document is alive.
-    bridge.addReleaseHook([](QObject *o) {
-        if (auto *d = qobject_cast<Document *>(o)) {
-            if (DocState *state = DocState::of(d)) {
-                state->diagnostics().clearAll();
-                d->findChild<Semantics *>(QStringLiteral("semanticOverlay"))->clear();
-            }
-        }
-    });
-    auto doc = [&bridge](const char *name, Reply (*fn)(Bridge &, const QJsonObject &)) {
-        bridge.registerCommand(qs(name), [&bridge, fn](const QJsonObject &cmd) { return fn(bridge, cmd); });
+    // The text draws itself with QPainter, so a graphics driver would only be another thing that can fail.
+    if (qEnvironmentVariableIsEmpty("QT_QUICK_BACKEND")) {
+        QQuickWindow::setGraphicsApi(QSGRendererInterface::Software);
+    }
+    // Languages of the user replace those that come with the IDE (tinox-tdx, docs/SYNTAX.md).
+    const auto wrong = tdxtext::Language::loadPlugins(
+        {u":/tinoxide/syntax"_s, QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + "/tinox-ide/syntax"_L1});
+    for (auto it = wrong.begin(); it != wrong.end(); ++it) {
+        qCWarning(lcBridge, "language %s cannot be used: %s", qPrintable(it.key()), qPrintable(it.value()));
+    }
+
+    bridge.addNamespace(u"editor"_s);
+    const auto plain = [&bridge](const char *name, Reply (*run)(Bridge &, const QJsonObject &)) {
+        bridge.registerCommand(QString::fromLatin1(name), [&bridge, run](const QJsonObject &cmd) { return run(bridge, cmd); });
     };
-    doc("editor.createDocument", createDocument);
-    doc("editor.openDocument", openDocument);
-    doc("editor.saveDocument", saveDocument);
-    doc("editor.loadDocument", loadDocument);
-    doc("editor.closeDocument", closeDocument);
-    doc("editor.createView", createView);
-    doc("editor.setText", setText);
-    doc("editor.getText", getText);
-    doc("editor.edit", applyEdits);
-    doc("editor.workspaceEdit", workspaceEdit);
-    bridge.registerCommand(QStringLiteral("editor.undo"), [&bridge](const QJsonObject &cmd) { return undoRedo(bridge, cmd, "edit_undo"); });
-    bridge.registerCommand(QStringLiteral("editor.redo"), [&bridge](const QJsonObject &cmd) { return undoRedo(bridge, cmd, "edit_redo"); });
-    doc("editor.setCursor", setCursor);
-    doc("editor.getCursor", getCursor);
-    doc("editor.setSelection", setSelection);
-    doc("editor.getSelection", getSelection);
-    doc("editor.setHighlightingMode", setHighlightingMode);
-    doc("editor.highlightingModes", highlightingModes);
-    doc("editor.setTheme", setTheme);
-    doc("editor.themes", themes);
-    doc("editor.setEndOfLine", setEndOfLine);
-    doc("editor.setEncoding", setEncoding);
-    doc("editor.info", info);
-    doc("editor.showConfigDialog", showConfigDialog);
-    doc("editor.showViewWindow", showViewWindow);
-    registerDiagnosticCommands(bridge);
-    registerBreakpointCommands(bridge);
-    registerSemanticCommands(bridge);
-    registerViewFeatureCommands(bridge);
+    plain("editor.createDocument", createDocument);
+    plain("editor.openDocument", openDocument);
+    plain("editor.workspaceEdit", workspaceEdit);
+    plain("editor.createView", createView);
+    plain("editor.themes", themes);
+    plain("editor.showConfigDialog", showConfigDialog);
+    registerCommand(bridge, "editor.saveDocument", saveDocument);
+    registerCommand(bridge, "editor.loadDocument", loadDocument);
+    registerCommand(bridge, "editor.closeDocument", closeDocument);
+    registerCommand(bridge, "editor.info", info);
+    registerCommand(bridge, "editor.setEndOfLine", setEndOfLine);
+    registerCommand(bridge, "editor.setEncoding", setEncoding);
+    registerCommand(bridge, "editor.setHighlightingMode", setHighlightingMode);
+    registerCommand(bridge, "editor.highlightingModes", highlightingModes);
+    registerCommand(bridge, "editor.setText", setText);
+    registerCommand(bridge, "editor.getText", getText);
+    registerCommand(bridge, "editor.edit", applyEdits);
+    registerCommand(bridge, "editor.undo", undo);
+    registerCommand(bridge, "editor.redo", redo);
+    registerCommand(bridge, "editor.setCursor", setCursor);
+    registerCommand(bridge, "editor.getCursor", getCursor);
+    registerCommand(bridge, "editor.setSelection", setSelection);
+    registerCommand(bridge, "editor.getSelection", getSelection);
+    registerCommand(bridge, "editor.setTheme", setTheme);
+    registerCommand(bridge, "editor.showViewWindow", showViewWindow);
+    registerAnnotationCommands(bridge);
+    registerAssistanceCommands(bridge);
     if (bridge.debugCommandsEnabled()) {
-        doc("editor.debug.type", debugType);
+        registerCommand(bridge, "editor.debug.type", debugType);
     }
 }
 } // namespace tkde::editor
-
-#include "editor.moc"

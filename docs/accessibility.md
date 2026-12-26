@@ -24,8 +24,7 @@ closed without it); the manual procedure stays valid for anyone who wants to run
 - [x] **Every keyboard-focusable widget has an accessible name** in the main window (with a project and a file
   open), in quick open and in the settings window. `widget.debug.accessibility` (needs `TKDE_DEBUG_COMMANDS=1`)
   walks a mount and reports the focusable widgets whose `QAccessible` name is empty; the smoke fails on any.
-  Not covered: the bars and messages inside KTextEditor's view and the drop-down lists of combo boxes (KDE and Qt
-  own those).
+  Not covered: the drop-down lists of combo boxes (Qt owns those).
 - [x] Each editor view is named `Editor: <file>` and follows renames (`editor.createView`).
 - [x] The real accessibility tree can be read over AT-SPI: `make test-atspi` starts the IDE, reads the tree like a
   screen reader would and checks for the window, `Open files`, `Editor: Main.tnx` and the panels. It needs a

@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "id": "json",
+  "name": "JSON",
+  "files": ["*.json", "*.jsonc", "*.webmanifest"],
+  "comments": ["//"],
+  "blocks": [
+    ["/*", "*/", "comment"]
+  ],
+  "quotes": "\"",
+  "keywords": "true false null",
+  "rules": [
+    ["\"(\\\\.|[^\"\\\\])*\"(?=\\s*:)", "key"]
+  ]
+}

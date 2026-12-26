@@ -54,6 +54,19 @@ Use Find in Files from the Search menu or command palette for project-wide text 
 Review replacement previews before applying them. The exact search and supported
 ignore/regex behaviour are described in [search.md](../search.md).
 
-KTextEditor's own configuration dialog controls fonts, indentation and editor
-behaviour. Configure Shortcuts changes command bindings. See
+Within a file:
+
+| Command | Shortcut |
+|---|---|
+| Find / Replace | `Ctrl+F` / `Ctrl+R` or `Ctrl+H` |
+| Next / previous match | `F3` / `Shift+F3` |
+| Go to line | `Ctrl+G` |
+| Comment lines in or out | `Ctrl+/` |
+| Larger / smaller / standard text | `Ctrl++` / `Ctrl+-` / `Ctrl+0` |
+
+Files are read and written as UTF-8, UTF-16 or ISO-8859-1. The editor has no Vi mode,
+spell checking or printing.
+
+Configure Editor… on the Editor page of the preferences controls font size, indentation
+and editor behaviour. Configure Shortcuts changes command bindings. See
 [preferences](settings.md) for the IDE's settings.

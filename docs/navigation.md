@@ -47,7 +47,7 @@ invalid LLVM IR. This compiler issue is tracked in
 `NavigationTest` covers URI validation, precise history, stale replies, rename
 preview/inverse transactions and nested outline/breadcrumbs. Bridge editor tests
 verify all-or-none mutation for invalid/stale/duplicate target batches and normal
-undo. `scripts/test-navigation.sh` drives real Qt/KTextEditor and tinox-lsp through
+undo. `scripts/test-navigation.sh` drives the real Qt editor and tinox-lsp through
 cross-file definitions, history, references, outline, workspace symbol palette,
 and a multi-file method rename with preview, apply and batch undo.
 

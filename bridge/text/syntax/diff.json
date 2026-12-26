@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "id": "diff",
+  "name": "Diff",
+  "files": ["*.diff", "*.patch"],
+  "words": false,
+  "rules": [
+    ["^(\\+\\+\\+|---|diff |index ).*", "heading"],
+    ["^@@.*", "key"],
+    ["^\\+.*", "added"],
+    ["^-.*", "removed"]
+  ]
+}

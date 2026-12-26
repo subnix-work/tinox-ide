@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "id": "css",
+  "name": "CSS",
+  "files": ["*.css", "*.scss", "*.less"],
+  "blocks": [
+    ["/*", "*/", "comment"]
+  ],
+  "quotes": "\"'",
+  "rules": [
+    ["@[\\w-]+|!important", "keyword"],
+    ["#[0-9a-fA-F]{3,8}\\b|-?[\\d.]+[a-z%]*", "number"],
+    ["[\\w-]+(?=\\s*:[^:]*[;}]|\\s*:\\s*[^{]*$)", "key"],
+    ["[.#][\\w-]+", "type"]
+  ]
+}

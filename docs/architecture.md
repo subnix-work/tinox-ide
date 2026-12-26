@@ -11,12 +11,12 @@ app: commands → store → declarative UI; bus between modules
                      ↓
 ui + kde: typed widgets, documents, commands and event loop
                      ↓  additive C ABI / JSON command and event queues
-bridge: Qt 6 / KDE Frameworks 6 / KTextEditor on the main thread
+bridge: Qt 6 / KDE Frameworks 6 / TDX text component on the main thread
 ```
 
 | Layer | Read | Source / generated API entry points |
 |---|---|---|
-| Decisions | [ADR 0001](adr/0001-architecture.md), [spike findings](adr/0001-spike-findings.md) | Threading and go/no-go evidence |
+| Decisions | [ADR 0001](adr/0001-architecture.md), [spike findings](adr/0001-spike-findings.md), [ADR 0002](adr/0002-text-component.md) | Threading and go/no-go evidence |
 | Bridge | [C ABI](abi.md), [bridge core](bridge-core.md), [editor protocol](editor.md) | `bridge/include/tinoxkde.h`, `bridge/src/`; ABI v1 is additive-only |
 | Bindings | [Tinox bindings](bindings.md), [typed UI](ui-api.md), [mock](mock.md) | `Bridge`, `Command`, `EventLoop`, `Document`, `EditorView`, `Mount` |
 | Core | [IDE core](ide-core.md), [documents](documents.md), [workspace](workspace.md) | `IdeApp`, `MainWindow`, `Store`, `EventBus`, `CommandRegistry`, `Documents` |

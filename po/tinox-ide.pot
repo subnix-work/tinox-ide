@@ -6,6 +6,11 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+#: bridge/src/editor/options.cpp:82
+msgctxt "pixels, after a number"
+msgid " px"
+msgstr ""
+
 #: src/tinox/ide/build/TestExplorer.tnx:268
 msgid " · %1 not collected"
 msgstr ""
@@ -59,6 +64,11 @@ msgstr ""
 msgid "&Continue"
 msgstr ""
 
+#: bridge/src/editor/textview.cpp:258
+#, no-c-format
+msgid "&Copy"
+msgstr ""
+
 #: src/tinox/ide/app/MainWindow.tnx:250
 #, no-c-format
 msgid "&Debug"
@@ -94,6 +104,17 @@ msgstr ""
 msgid "&Find in Files…"
 msgstr ""
 
+#: bridge/src/editor/textview.cpp:229
+#, no-c-format
+msgctxt "search in the text"
+msgid "&Find…"
+msgstr ""
+
+#: bridge/src/editor/options.cpp:84
+#, no-c-format
+msgid "&Font size:"
+msgstr ""
+
 #: src/tinox/ide/editing/EditService.tnx:52
 #, no-c-format
 msgid "&Format Document"
@@ -102,6 +123,11 @@ msgstr ""
 #: src/tinox/ide/app/MainWindow.tnx:250
 #, no-c-format
 msgid "&Go"
+msgstr ""
+
+#: bridge/src/editor/options.cpp:88
+#, no-c-format
+msgid "&Indentation width:"
 msgstr ""
 
 #: src/tinox/ide/diagnostics/Problems.tnx:40
@@ -117,6 +143,11 @@ msgstr ""
 #: src/tinox/ide/editing/EditService.tnx:55
 #, no-c-format
 msgid "&Organize Imports"
+msgstr ""
+
+#: bridge/src/editor/textview.cpp:259
+#, no-c-format
+msgid "&Paste"
 msgstr ""
 
 #: src/tinox/ide/debug/DebugService.tnx:134
@@ -154,6 +185,12 @@ msgstr ""
 msgid "&Rename…"
 msgstr ""
 
+#: bridge/src/editor/textview.cpp:231
+#, no-c-format
+msgctxt "search and replace in the text"
+msgid "&Replace…"
+msgstr ""
+
 #: src/tinox/ide/build/BuildService.tnx:123
 #, no-c-format
 msgid "&Run"
@@ -167,6 +204,11 @@ msgstr ""
 #: src/tinox/ide/build/BuildService.tnx:124
 #, no-c-format
 msgid "&Stop"
+msgstr ""
+
+#: bridge/src/editor/textview.cpp:254
+#, no-c-format
+msgid "&Undo"
 msgstr ""
 
 #: src/tinox/ide/workspace/Workspace.tnx:134
@@ -184,9 +226,26 @@ msgstr ""
 msgid "&View"
 msgstr ""
 
+#: bridge/src/editor/options.cpp:96
+#, no-c-format
+msgid "&Wrap long lines"
+msgstr ""
+
 #: bridge/src/bridge.cpp:144
 msgid "(c) 2026 Tino Gohl"
 msgstr ""
+
+#: bridge/src/editor/searchbar.cpp:145
+msgid "1 match"
+msgid_plural "%1 matches"
+msgstr[0] ""
+msgstr[1] ""
+
+#: bridge/src/editor/searchbar.cpp:83
+msgid "1 replacement"
+msgid_plural "%1 replacements"
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/tinox/ide/debug/DebugService.tnx:237
 msgid "A debug session is already running"
@@ -202,6 +261,11 @@ msgstr ""
 
 #: src/tinox/ide/navigation/NavigationService.tnx:117 src/tinox/ide/navigation/NavigationService.tnx:83
 msgid "Apply Rename"
+msgstr ""
+
+#: bridge/src/editor/options.cpp:81
+msgctxt "font size"
+msgid "As in the system"
 msgstr ""
 
 #: src/tinox/ide/settings/Preferences.tnx:50
@@ -260,6 +324,15 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
+#: bridge/src/editor/options.cpp:99
+#, no-c-format
+msgid "Close &brackets and quotes while typing"
+msgstr ""
+
+#: bridge/src/editor/searchbar.cpp:51
+msgid "Close (Esc)"
+msgstr ""
+
 #: src/tinox/ide/editor/Documents.tnx:99
 #, no-c-format
 msgid "Close All &Files"
@@ -268,6 +341,10 @@ msgstr ""
 #: src/tinox/ide/workspace/Workspace.tnx:129
 #, no-c-format
 msgid "Close Fol&der"
+msgstr ""
+
+#: bridge/src/editor/searchbar.cpp:51
+msgid "Close the search bar"
 msgstr ""
 
 #: src/tinox/ide/workspace/Workspace.tnx:310
@@ -300,12 +377,21 @@ msgstr ""
 msgid "Command &Palette…"
 msgstr ""
 
+#: bridge/src/editor/options.cpp:75
+msgid "Configure Editor"
+msgstr ""
+
 #: src/tinox/ide/settings/SettingsDialog.tnx:243
 msgid "Configure Editor…"
 msgstr ""
 
 #: src/tinox/ide/settings/SettingsDialog.tnx:247
 msgid "Configure Shortcuts…"
+msgstr ""
+
+#: bridge/src/editor/textview.cpp:257
+#, no-c-format
+msgid "Cu&t"
 msgstr ""
 
 #: src/tinox/ide/debug/DebugService.tnx:132 src/tinox/ide/debug/DebugService.tnx:133 src/tinox/ide/debug/DebugService.tnx:134 src/tinox/ide/debug/DebugService.tnx:135
@@ -353,9 +439,14 @@ msgstr ""
 msgid "Edit"
 msgstr ""
 
-#: bridge/src/editor/editor.cpp:382
+#: bridge/src/editor/textview.cpp:81
 msgctxt "accessible name of the text editor, %1 is the file name"
 msgid "Editor: %1"
+msgstr ""
+
+#: bridge/src/editor/textview.cpp:53
+msgctxt "a problem in the code"
+msgid "error"
 msgstr ""
 
 #: src/tinox/ide/app/ErrorReporter.tnx:58
@@ -386,6 +477,10 @@ msgstr ""
 msgid "Files"
 msgstr ""
 
+#: bridge/src/editor/searchbar.cpp:54 bridge/src/editor/searchbar.cpp:55
+msgid "Find"
+msgstr ""
+
 #: src/tinox/ide/navigation/NavigationService.tnx:81
 #, no-c-format
 msgid "Find &References"
@@ -408,6 +503,10 @@ msgstr ""
 #: src/tinox/ide/IdeApp.tnx:179
 #, no-c-format
 msgid "Focus Pro&ject Tree"
+msgstr ""
+
+#: bridge/src/editor/textview.cpp:267
+msgid "Fold All"
 msgstr ""
 
 #: src/tinox/ide/settings/SettingsDialog.tnx:243
@@ -441,13 +540,37 @@ msgstr ""
 msgid "Go to &File…"
 msgstr ""
 
+#: bridge/src/editor/textview.cpp:236
+#, no-c-format
+msgid "Go to &Line…"
+msgstr ""
+
+#: bridge/src/editor/textview.cpp:277
+msgid "Go to Line"
+msgstr ""
+
 #: src/tinox/ide/navigation/NavigationService.tnx:88
 #, no-c-format
 msgid "Go to Workspace &Symbol…"
 msgstr ""
 
+#: bridge/src/editor/textview.cpp:54
+msgctxt "a problem in the code"
+msgid "hint"
+msgstr ""
+
 #: src/tinox/ide/editing/EditService.tnx:335
 msgid "Imports are already organized"
+msgstr ""
+
+#: bridge/src/editor/options.cpp:95
+#, no-c-format
+msgid "Indent with &spaces instead of tabs"
+msgstr ""
+
+#: bridge/src/editor/textview.cpp:54
+msgctxt "a problem in the code"
+msgid "information"
 msgstr ""
 
 #: src/tinox/ide/settings/Preferences.tnx:51
@@ -462,6 +585,19 @@ msgstr ""
 msgid "Language server (tinox-lsp)"
 msgstr ""
 
+#: bridge/src/editor/textview.cpp:237
+msgid "Larger Text"
+msgstr ""
+
+#: bridge/src/editor/textview.cpp:278
+msgid "Line (1 to %1):"
+msgstr ""
+
+#: bridge/src/editor/options.cpp:98
+#, no-c-format
+msgid "Lines can be f&olded"
+msgstr ""
+
 #: src/tinox/ide/build/BuildService.tnx:90 src/tinox/ide/debug/DebugService.tnx:96 src/tinox/ide/diagnostics/Problems.tnx:37
 msgid "Location"
 msgstr ""
@@ -474,7 +610,7 @@ msgstr ""
 msgid "Match"
 msgstr ""
 
-#: src/tinox/ide/search/FindInFiles.tnx:142
+#: bridge/src/editor/searchbar.cpp:35 src/tinox/ide/search/FindInFiles.tnx:142
 msgid "Match case"
 msgstr ""
 
@@ -526,12 +662,24 @@ msgstr ""
 msgid "New Folder"
 msgstr ""
 
+#: bridge/src/editor/searchbar.cpp:50 bridge/src/editor/textview.cpp:233
+msgid "Next match"
+msgstr ""
+
+#: bridge/src/editor/searchbar.cpp:50
+msgid "Next match (F3)"
+msgstr ""
+
 #: src/tinox/ide/editing/EditService.tnx:338
 msgid "No code actions at this position"
 msgstr ""
 
 #: src/tinox/ide/app/MainWindow.tnx:199
 msgid "No folder open"
+msgstr ""
+
+#: bridge/src/editor/searchbar.cpp:144
+msgid "Not found"
 msgstr ""
 
 #: src/tinox/ide/workspace/Workspace.tnx:127
@@ -596,6 +744,14 @@ msgstr ""
 msgid "Position"
 msgstr ""
 
+#: bridge/src/editor/searchbar.cpp:49 bridge/src/editor/textview.cpp:234
+msgid "Previous match"
+msgstr ""
+
+#: bridge/src/editor/searchbar.cpp:49
+msgid "Previous match (Shift+F3)"
+msgstr ""
+
 #: src/tinox/ide/app/MainWindow.tnx:215
 msgid "Problems"
 msgstr ""
@@ -616,6 +772,11 @@ msgstr ""
 msgid "Project files"
 msgstr ""
 
+#: bridge/src/editor/textview.cpp:255
+#, no-c-format
+msgid "Re&do"
+msgstr ""
+
 #: src/tinox/ide/workspace/Workspace.tnx:135
 #, no-c-format
 msgid "Re&fresh Project"
@@ -633,7 +794,7 @@ msgstr ""
 msgid "References and rename preview"
 msgstr ""
 
-#: src/tinox/ide/search/FindInFiles.tnx:143
+#: bridge/src/editor/searchbar.cpp:36 src/tinox/ide/search/FindInFiles.tnx:143
 msgid "Regular expression"
 msgstr ""
 
@@ -663,7 +824,11 @@ msgstr ""
 msgid "Rep&lace in Files…"
 msgstr ""
 
-#: src/tinox/ide/search/FindInFiles.tnx:148
+#: bridge/src/editor/searchbar.cpp:52
+msgid "Replace"
+msgstr ""
+
+#: bridge/src/editor/searchbar.cpp:53 src/tinox/ide/search/FindInFiles.tnx:148
 msgid "Replace All"
 msgstr ""
 
@@ -671,7 +836,7 @@ msgstr ""
 msgid "Replace in Files"
 msgstr ""
 
-#: src/tinox/ide/search/FindInFiles.tnx:147
+#: bridge/src/editor/searchbar.cpp:58 bridge/src/editor/searchbar.cpp:59 src/tinox/ide/search/FindInFiles.tnx:147
 msgid "Replace with"
 msgstr ""
 
@@ -776,6 +941,11 @@ msgstr ""
 msgid "Search results"
 msgstr ""
 
+#: bridge/src/editor/textview.cpp:260
+#, no-c-format
+msgid "Select &All"
+msgstr ""
+
 #: src/tinox/ide/build/BuildService.tnx:125
 #, no-c-format
 msgid "Select Run &Configuration…"
@@ -817,6 +987,11 @@ msgstr ""
 msgid "Show &Project"
 msgstr ""
 
+#: bridge/src/editor/options.cpp:97
+#, no-c-format
+msgid "Show line &numbers"
+msgstr ""
+
 #: src/tinox/ide/settings/Preferences.tnx:59
 msgid "Show the output panel when a build starts"
 msgstr ""
@@ -827,6 +1002,10 @@ msgstr ""
 
 #: src/tinox/ide/examples/ShellExample.tnx:58
 msgid "Size"
+msgstr ""
+
+#: bridge/src/editor/textview.cpp:239
+msgid "Smaller Text"
 msgstr ""
 
 #: src/tinox/ide/diagnostics/Problems.tnx:37
@@ -841,6 +1020,10 @@ msgstr ""
 #: src/tinox/ide/editor/Documents.tnx:101
 #, no-c-format
 msgid "Split &Right"
+msgstr ""
+
+#: bridge/src/editor/textview.cpp:240
+msgid "Standard Text Size"
 msgstr ""
 
 #: src/tinox/ide/debug/DebugService.tnx:132
@@ -912,6 +1095,11 @@ msgstr ""
 msgid "Toggle &Breakpoint"
 msgstr ""
 
+#: bridge/src/editor/textview.cpp:266
+#, no-c-format
+msgid "Toggle Co&mment"
+msgstr ""
+
 #: src/tinox/ide/lsp/LanguageService.tnx:62
 msgid "Tools"
 msgstr ""
@@ -928,8 +1116,17 @@ msgstr ""
 msgid "Undo Rename Across Files"
 msgstr ""
 
+#: bridge/src/editor/textview.cpp:268
+msgid "Unfold All"
+msgstr ""
+
 #: src/tinox/ide/editor/Documents.tnx:1090 src/tinox/ide/editor/Documents.tnx:719
 msgid "Unsaved Changes"
+msgstr ""
+
+#: bridge/src/editor/textdocument.cpp:217
+msgctxt "name of a document without a file"
+msgid "Untitled"
 msgstr ""
 
 #: src/tinox/ide/debug/DebugService.tnx:96
@@ -944,6 +1141,15 @@ msgstr ""
 msgid "View"
 msgstr ""
 
+#: bridge/src/editor/textview.cpp:53
+msgctxt "a problem in the code"
+msgid "warning"
+msgstr ""
+
 #: src/tinox/ide/app/MainWindow.tnx:73
 msgid "Welcome"
+msgstr ""
+
+#: bridge/src/editor/searchbar.cpp:35
+msgid "Whole words"
 msgstr ""

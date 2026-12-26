@@ -1,10 +1,12 @@
-# The `editor` namespace (KTextEditor)
+# The `editor` namespace
 
 Implemented by the real bridge (`bridge/src/editor/`, issue #12). Tests:
 `bridge/tests/editor_test.cpp` (offscreen; also under ASan/UBSan/LSan and TSan).
+Text, view and highlighting come from the text component of the Tinox Desktop
+([ADR 0002](adr/0002-text-component.md)), copied to `bridge/text` by `scripts/update-text.sh`.
 All ids are bridge object ids (`docs/abi.md`); a command's `target` is a document id or a
 view id as noted. Every position is LSP-shaped, `{"line":L,"character":C}`, where
-`character` counts UTF-16 code units (KTextEditor columns are the same unit), and ranges are
+`character` counts UTF-16 code units, and ranges are
 `{"start":P,"end":P}`. Invalid positions are rejected with `TKDE_E_INVALID_ARG`, never clamped.
 
 ## Documents and views
@@ -49,15 +51,14 @@ view id as noted. Every position is LSP-shaped, `{"line":L,"character":C}`, wher
 replaces the list of one owner (several owners coexist, e.g. `lsp` and `build`); all or
 nothing. An optional nonnegative integer `version` must match the document on the
 UI thread; stale results fail with `TKDE_E_FAILED`, changing nothing.
-Wavy underlines (dotted for hints) follow the text through edits, gutter marks use
-mark types 6..9 and the colours come from the application palette, so they are legible on a
+Wavy underlines (dotted for hints) follow the text through edits, gutter marks show the
+worst problem of a line, and the colours come from the application palette, so they are legible on a
 dark and a light scheme and follow a palette change. `editor.getDiagnostics` `{target, owner?}`
 returns the current (moved) ranges. Hover shows the messages (HTML-escaped).
 
 ## Breakpoints and the stop line
 
-Gutter marks for the debugger ([debugging.md](debugging.md)), KTextEditor mark types
-`BreakpointActive` and `Execution`; the user may toggle breakpoints with a click.
+Gutter marks for the debugger ([debugging.md](debugging.md)); the user may toggle breakpoints with a click.
 
 | Command | Fields | Result |
 |---|---|---|
@@ -87,10 +88,10 @@ including multiline replacement, undo and redo.
 
 ## Notes for maintainers
 
-* Moving ranges belong to their creator since KF 6.9. The bridge frees the diagnostics ranges in
-  a release hook (`Bridge::addReleaseHook`) while the document is still alive.
-* The end of line has no public config key: `setEol` and the `set_eol` select action of a view
-  are used.
+* `bridge/text` is a copy: change it in tinox-tdx, then run `scripts/update-text.sh`; `UPSTREAM` names the commit.
+* Only local files are opened. Encodings are UTF-8, UTF-16 and ISO-8859-1. Reading a file again empties the undo history.
+* The options of all views are in the group `Text View` of `tinoxiderc`; own languages go to
+  `~/.local/share/tinox-ide/syntax/*.json` (format: `docs/TEXT.md` in tinox-tdx).
 * `TKDE_DEBUG_COMMANDS=1` adds `editor.debug.*` test hooks (typing, palette, completion state).
 
 ### Workspace edits

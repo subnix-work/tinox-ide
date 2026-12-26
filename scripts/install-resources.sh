@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Installs the Tinox syntax definition, MIME types and notification events for the current user.
-# Kate, KDevelop, KTextEditor based editors and the IDE pick them up afterwards.
+# Kate, KDevelop and other editors based on KTextEditor pick them up afterwards.
 set -eu
 here=$(cd "$(dirname "$0")/.." && pwd)
 data=${XDG_DATA_HOME:-$HOME/.local/share}

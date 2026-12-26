@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "id": "tinox",
+  "name": "Tinox",
+  "files": ["*.tnx"],
+  "comments": ["//"],
+  "blocks": [
+    ["/*", "*/", "comment"]
+  ],
+  "quotes": "\"'",
+  "keywords": "if else while for loop return break continue match case throw try catch finally defer spawn await select send recv default class interface trait enum immutable extends implements fn fnc async throws var val let const mut module namespace import export extern unsafe channel new public private protected package static final abstract override readonly as in is where cast sizeof typeof ref this super self Self true false null",
+  "types": "Nothing Never Any Int8 Int16 Int32 Int64 UInt8 UInt16 UInt32 UInt64 Float32 Float64 Bool Char String List Map Set Array Option Result Task Channel",
+  "rules": [
+    ["@[A-Za-z]\\w*", "function"],
+    ["[A-Z]\\w*", "type"]
+  ]
+}

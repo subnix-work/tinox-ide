@@ -28,7 +28,7 @@ Constraints:
 Widgets plus KXmlGui, KTextEditor, KConfig, KIO, KNotifications and
 KSyntaxHighlighting. Reasons:
 
-* **KTextEditor is a QWidget component.** It is the editor engine of Kate and
+* **KTextEditor is a QWidget component.** (Replaced, see [ADR 0002](0002-text-component.md).) It is the editor engine of Kate and
   KDevelop (highlighting, folding, multi-cursor, vi mode, search, minimap,
   accessibility). Writing an editor is years of work; embedding it is a few
   lines (the spike does it).

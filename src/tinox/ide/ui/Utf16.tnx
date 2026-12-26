@@ -4,7 +4,7 @@ import tinox.core.bytes.Bytes
 
 namespace tinox.ide.ui
 {
-    /** UTF-8 byte offsets to the UTF-16 positions used by LSP and KTextEditor (positions.h). */
+    /** UTF-8 byte offsets to the UTF-16 positions used by LSP and the editor (positions.h). */
     class Utf16
     {
         /** Sequence length announced by a UTF-8 leading byte. */

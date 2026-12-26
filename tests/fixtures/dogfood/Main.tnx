@@ -71,7 +71,7 @@ class Main
             const saved: List<Bool> = []
             app.documents.saveWith(file, (ok: Bool) => saved.push(ok))
             Main::expect(Main::wait(app, (a: IdeApp) => saved.len() == 1, 10000), "save did not settle")
-            Main::expect(saved[0] && FileSystem::read(file.path) == file.doc.text(), "KTextEditor edit was not saved")
+            Main::expect(saved[0] && FileSystem::read(file.path) == file.doc.text(), "the edit was not saved")
             Main::expect(app.preferences.set("Appearance.toolbar", "false") == "", "preference was refused")
             Main::expect(!app.store.getBool("pref.Appearance.toolbar"), "preference did not apply")
             app.preferences.set("Appearance.toolbar", "true")

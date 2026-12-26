@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "id": "javascript",
+  "name": "JavaScript / TypeScript",
+  "files": ["*.js", "*.mjs", "*.cjs", "*.ts", "*.jsx", "*.tsx"],
+  "interpreters": ["node", "deno"],
+  "comments": ["//"],
+  "blocks": [
+    ["/*", "*/", "comment"],
+    ["`", "`", "string", "escapes"]
+  ],
+  "quotes": "\"'",
+  "keywords": "abstract as async await break case catch class const continue debugger declare default delete do else enum export extends finally for from function get if implements import in instanceof interface let namespace new null of private protected public readonly return set static super switch this throw true false try type typeof undefined var void while with yield",
+  "types": "any bigint boolean never number object string symbol unknown Array Map Object Promise Set"
+}

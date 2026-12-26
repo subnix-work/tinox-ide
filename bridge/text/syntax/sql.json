@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "id": "sql",
+  "name": "SQL",
+  "files": ["*.sql"],
+  "ignoreCase": true,
+  "comments": ["--"],
+  "blocks": [
+    ["/*", "*/", "comment"],
+    ["'", "'", "string"]
+  ],
+  "quotes": "\"`",
+  "keywords": "add all alter and as asc begin between by cascade case check column commit constraint create cross database default delete desc distinct drop else end exists foreign from full function grant group having if in index inner insert intersect into is join key left like limit not null offset on or order outer primary references returning revoke right rollback select sequence set table then transaction trigger union unique update using values view when where with true false",
+  "types": "bigint blob boolean bytea char date decimal double float int integer interval json jsonb numeric real serial smallint text time timestamp timestamptz uuid varchar"
+}

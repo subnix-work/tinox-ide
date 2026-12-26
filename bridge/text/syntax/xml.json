@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "id": "xml",
+  "name": "XML / HTML",
+  "files": ["*.xml", "*.html", "*.htm", "*.xhtml", "*.svg", "*.xsd", "*.xsl", "*.qrc", "*.ui", "*.plist"],
+  "words": false,
+  "blocks": [
+    ["<!--", "-->", "comment"],
+    ["<![CDATA[", "]]>", "string"]
+  ],
+  "rules": [
+    ["</?[\\w:.-]+|/?>|<[?!]\\w+|\\?>", "keyword"],
+    ["[\\w:.-]+(?=\\s*=\\s*[\"'])", "key"],
+    ["(?<==)\\s*(\"[^\"]*\"|'[^']*')", "string"],
+    ["&[#\\w]+;", "number"]
+  ]
+}

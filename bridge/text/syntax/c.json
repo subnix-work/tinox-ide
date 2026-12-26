@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "id": "c",
+  "name": "C / C++",
+  "files": ["*.c", "*.h", "*.cpp", "*.hpp", "*.cc", "*.hh", "*.cxx"],
+  "comments": ["//"],
+  "blocks": [
+    ["/*", "*/", "comment"]
+  ],
+  "quotes": "\"'",
+  "keywords": "if else for while do switch case default break continue return goto sizeof typedef struct union enum static extern const volatile inline register restrict auto class public private protected virtual override final namespace using template typename new delete this nullptr true false try catch throw noexcept constexpr consteval static_cast dynamic_cast reinterpret_cast const_cast operator friend explicit mutable decltype concept requires co_await co_return co_yield static_assert",
+  "types": "void bool char short int long float double signed unsigned size_t ssize_t int8_t int16_t int32_t int64_t uint8_t uint16_t uint32_t uint64_t wchar_t char16_t char32_t",
+  "rules": [
+    ["^\\s*#\\s*\\w+", "key"]
+  ]
+}

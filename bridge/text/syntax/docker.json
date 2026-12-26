@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "id": "docker",
+  "name": "Dockerfile",
+  "files": ["Dockerfile", "Containerfile", "*.dockerfile"],
+  "comments": ["#"],
+  "commentNeedsSpace": true,
+  "quotes": "\"'",
+  "words": false,
+  "rules": [
+    ["^\\s*(FROM|RUN|CMD|LABEL|EXPOSE|ENV|ADD|COPY|ENTRYPOINT|VOLUME|USER|WORKDIR|ARG|ONBUILD|STOPSIGNAL|HEALTHCHECK|SHELL)\\b", "keyword"],
+    ["\\$\\{[^}]*\\}|\\$\\w+", "type"]
+  ]
+}
