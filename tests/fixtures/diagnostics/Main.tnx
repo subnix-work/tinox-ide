@@ -51,7 +51,7 @@ class Main
         file.views[0].setCursor(Position::create(9, 12))
         app.events.pump(0)
         file.views[0].requestCompletion()
-        Main::expect(Main::wait(app, (a: IdeApp) => Main::hasCompletion(file.views[0].id(), "count"), 5000), "type-aware member completion did not reach KTextEditor: " + Json::stringify(Bridge::query(Command::named("editor.debug.completionState").target(file.views[0].id()).build())) + " pending=" + app.language.assistance.pending.len().toString())
+        Main::expect(Main::wait(app, (a: IdeApp) => Main::hasCompletion(file.views[0].id(), "count"), 5000), "type-aware member completion did not reach the editor: " + Json::stringify(Bridge::query(Command::named("editor.debug.completionState").target(file.views[0].id()).build())) + " pending=" + app.language.assistance.pending.len().toString())
         println("assistance: real tinox-lsp member completion reached the native model")
     }
 

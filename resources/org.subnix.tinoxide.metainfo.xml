@@ -7,7 +7,7 @@
   <summary>Develop Tinox applications with KDE</summary>
   <description>
     <p>Tinox IDE is a native KDE development environment for the Tinox language, written in Tinox with a Qt and KDE Frameworks bridge.</p>
-    <p>Edit projects with KTextEditor, navigate code with the Tinox language server,
+    <p>Edit projects, navigate code with the Tinox language server,
     and build, run and test applications from one window.</p>
   </description>
   <launchable type="desktop-id">org.subnix.tinoxide.desktop</launchable>

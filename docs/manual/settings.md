@@ -20,8 +20,8 @@ Reopen project/session are enabled by default. Autosave, backup copies and
 format-on-save are disabled by default. Autosave's interval defaults to 30 seconds
 and accepts 5–3600 seconds. Backups use the `name~` suffix.
 
-The Editor page also opens KTextEditor's own configuration dialog for font,
-indentation and other editor settings; open a file first. The IDE's theme choice
+The Editor page also opens a dialog for font size, indentation, line wrapping, line
+numbers, folding and closing brackets; open a file first. The IDE's theme choice
 applies to existing and new editor views. Semantic colours follow theme/palette
 changes unless explicitly overridden.
 

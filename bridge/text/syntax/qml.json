@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "id": "qml",
+  "name": "QML",
+  "files": ["*.qml"],
+  "comments": ["//"],
+  "blocks": [
+    ["/*", "*/", "comment"]
+  ],
+  "quotes": "\"'",
+  "keywords": "import pragma property alias readonly required signal function component default as if else for while do switch case break continue return var let const new this true false null undefined typeof in of on enum try catch finally throw",
+  "types": "bool color date double int real string url var font point rect size Item Rectangle Text",
+  "rules": [
+    ["[\\w.]+(?=\\s*:)", "key"]
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "id": "ruby",
+  "name": "Ruby",
+  "files": ["*.rb", "Rakefile", "Gemfile"],
+  "interpreters": ["ruby"],
+  "indentAfter": "(\\bdo(\\s*\\|[^|]*\\|)?|\\bthen|^\\s*(def|class|module|if|unless|while|until|case|begin|else|elsif|when|rescue|ensure)\\b[^;]*)\\s*$",
+  "comments": ["#"],
+  "quotes": "\"'",
+  "keywords": "alias and begin break case class def defined? do else elsif end ensure false for if in module next nil not or redo rescue retry return self super then true undef unless until when while yield require",
+  "rules": [
+    [":\\w+", "key"],
+    ["@@?\\w+", "type"]
+  ]
+}

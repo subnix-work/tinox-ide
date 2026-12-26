@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "id": "php",
+  "name": "PHP",
+  "files": ["*.php"],
+  "interpreters": ["php"],
+  "comments": ["//", "#"],
+  "blocks": [
+    ["/*", "*/", "comment"]
+  ],
+  "quotes": "\"'",
+  "keywords": "abstract and array as break case catch class clone const continue declare default do echo else elseif empty enum extends final finally fn for foreach function global if implements include include_once instanceof interface isset match namespace new null or print private protected public readonly require require_once return static switch throw trait true false try unset use var while xor yield",
+  "types": "bool float int iterable mixed object string void",
+  "rules": [
+    ["<\\?(php|=)?|\\?>", "key"],
+    ["\\$\\w+", "type"]
+  ]
+}

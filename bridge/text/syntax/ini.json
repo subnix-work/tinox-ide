@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "id": "ini",
+  "name": "INI / TOML / desktop entry",
+  "files": ["*.ini", "*.conf", "*.cfg", "*.toml", "*.desktop", "*.service", "*.target", "*.timer", "*.socket", "*.lock", ".gitconfig", ".editorconfig"],
+  "comments": ["#", ";"],
+  "commentNeedsSpace": true,
+  "blocks": [
+    ["\"\"\"", "\"\"\"", "string", "escapes"],
+    ["'''", "'''", "string"]
+  ],
+  "quotes": "\"",
+  "keywords": "true false yes no on off",
+  "rules": [
+    ["^\\s*\\[.*\\]", "heading"],
+    ["^\\s*[\\w.\\[\\]@-]+(?=\\s*=)", "key"]
+  ]
+}

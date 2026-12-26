@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "id": "make",
+  "name": "Makefile",
+  "files": ["Makefile", "makefile", "GNUmakefile", "*.mk"],
+  "comments": ["#"],
+  "quotes": "\"'",
+  "words": false,
+  "keywords": "ifeq ifneq ifdef ifndef else endif include define endef export unexport override",
+  "rules": [
+    ["\\$\\([^)]*\\)|\\$\\{[^}]*\\}|\\$.", "type"],
+    ["^[\\w./%$() -]+(?=:([^=]|$))", "heading"],
+    ["^\\s*[\\w.-]+(?=\\s*[:?+!]?=)", "key"]
+  ]
+}

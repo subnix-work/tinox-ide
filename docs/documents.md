@@ -23,7 +23,7 @@ The open files of the IDE: one tab per file in the editor area of the main windo
 
 ## Changes behind the editor's back
 
-`Document.onExternalChange` (KTextEditor's modified-on-disk detection) drives this:
+`Document.onExternalChange` (the bridge watches the files of open documents) drives this:
 
 | File on disk | Unmodified in the editor | Modified in the editor |
 |---|---|---|

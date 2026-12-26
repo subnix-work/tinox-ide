@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "id": "csharp",
+  "name": "C#",
+  "files": ["*.cs"],
+  "comments": ["//"],
+  "blocks": [
+    ["/*", "*/", "comment"]
+  ],
+  "quotes": "\"'",
+  "keywords": "abstract as async await base break case catch checked class const continue default delegate do else enum event explicit extern false finally fixed for foreach get goto if implicit in init interface internal is lock namespace new null operator out override params partial private protected public readonly record ref return sealed set sizeof static struct switch this throw true try typeof unchecked unsafe using var virtual void volatile while yield",
+  "types": "bool byte char decimal double dynamic float int long object sbyte short string uint ulong ushort"
+}

@@ -6,8 +6,8 @@ pkgdesc='Native KDE development environment for the Tinox language'
 arch=('x86_64')
 url='https://github.com/subnix-work/tinox-ide'
 license=('MIT' 'Apache-2.0')
-depends=('qt6-base' 'kparts' 'kcoreaddons' 'ki18n' 'kcrash' 'kdbusaddons'
-         'ktexteditor' 'syntax-highlighting' 'kconfig' 'kconfigwidgets'
+depends=('qt6-base' 'qt6-declarative' 'kparts' 'kcoreaddons' 'ki18n' 'kcrash' 'kdbusaddons'
+         'kconfig' 'kconfigwidgets'
          'kxmlgui' 'kwidgetsaddons' 'knotifications' 'gc')
 makedepends=('git' 'cmake' 'ninja' 'extra-cmake-modules' 'clang' 'patchelf' 'pkgconf')
 optdepends=('konsole: embedded interactive terminal' 'breeze: KDE widget style'

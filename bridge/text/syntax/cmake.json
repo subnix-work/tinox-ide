@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "id": "cmake",
+  "name": "CMake",
+  "files": ["CMakeLists.txt", "*.cmake"],
+  "ignoreCase": true,
+  "comments": ["#"],
+  "quotes": "\"",
+  "keywords": "if elseif else endif foreach endforeach while endwhile function endfunction macro endmacro return include on off true false",
+  "rules": [
+    ["\\$\\{[^}]*\\}", "type"]
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "id": "shell",
+  "name": "Shell",
+  "files": ["*.sh", "*.bash", "*.zsh", ".bashrc", ".bash_profile", ".zshrc", ".profile", "PKGBUILD", "*.install"],
+  "interpreters": ["sh", "bash", "zsh", "dash", "ksh"],
+  "indentAfter": "\\b(then|do|else|in)\\s*$",
+  "comments": ["#"],
+  "commentNeedsSpace": true,
+  "blocks": [
+    ["\"", "\"", "string", "escapes"],
+    ["'", "'", "string"]
+  ],
+  "keywords": "if then else elif fi case esac for while until do done in function select return exit break continue local export readonly declare typeset unset shift source alias eval exec set trap test true false",
+  "rules": [
+    ["\\\\.", "plain"],
+    ["\\$\\{[^}]*\\}|\\$[\\w@*#?$!-]", "type"],
+    ["^\\s*\\w+(?=\\+?=)", "key"]
+  ]
+}

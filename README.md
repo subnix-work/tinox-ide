@@ -1,8 +1,8 @@
 # Tinox IDE
 
 A native Linux IDE for the [Tinox](https://github.com/subnix-work/tinox) language
-with real KDE Plasma components (Qt 6 Widgets, KDE Frameworks 6, KTextEditor,
-Breeze) — and the IDE itself is written in Tinox.
+with real KDE Plasma components (Qt 6 Widgets, KDE Frameworks 6,
+Breeze) and the text editor of the Tinox Desktop — and the IDE itself is written in Tinox.
 
 Tinox can call C functions (`extern fn`) but not C++, so a thin C++ library,
 the **bridge** (`libtinoxkde`), exposes Qt and KDE through a small C ABI. The

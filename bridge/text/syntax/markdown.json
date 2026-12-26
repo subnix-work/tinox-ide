@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "id": "markdown",
+  "name": "Markdown",
+  "files": ["*.md", "*.markdown", "README"],
+  "words": false,
+  "blocks": [
+    ["```", "```", "string"],
+    ["<!--", "-->", "comment"]
+  ],
+  "rules": [
+    ["^#{1,6}\\s.*", "heading"],
+    ["^\\s*([-*+]|\\d+[.)])\\s", "keyword"],
+    ["^\\s*>.*", "comment"],
+    ["`[^`]+`", "string"],
+    ["\\*\\*[^*]+\\*\\*|__[^_]+__", "type"],
+    ["!?\\[[^\\]]*\\]\\([^)]*\\)|https?://\\S+", "function"]
+  ]
+}

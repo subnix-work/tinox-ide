@@ -9,7 +9,7 @@ import tinox.ide.kde.EventLoop
 namespace tinox.ide.ui
 {
     /**
-     * A KTextEditor view of a Document: a widget with a cursor, selection, line numbers,
+     * An editor view of a Document: a widget with a cursor, selection, line numbers,
      * code folding and completion. Put it into a window with `Ui::embed(key, view.id())`.
      * Several views can show one document.
      *
@@ -145,7 +145,7 @@ namespace tinox.ide.ui
             return Position::parse(Bridge::query(Command::named("editor.getCursor").target(this.viewId).build()).getField("position"))
         }
 
-        /** Opens KTextEditor's own configuration dialog (fonts, indentation, ...) over the active window. */
+        /** Opens the configuration dialog of the editor (font size, indentation, ...) over the active window. */
         fn showConfigDialog() -> Nothing
         {
             Bridge::query(Command::named("editor.showConfigDialog").build())

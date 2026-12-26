@@ -69,7 +69,7 @@ resolved only because an upstream issue was closed.
 make test-dogfood
 ```
 
-This runs the **real IDE and KTextEditor**, with isolated XDG settings and a temporary
+This runs the **real IDE and its editor**, with isolated XDG settings and a temporary
 copy of the current Tinox sources/tests/manifest. It opens the project and Quick
 Open, initializes the real LSP, edits and saves `src/Main.tnx` through the document
 API, applies a preference, checks the entry, rebuilds and runs the IDE's executable,

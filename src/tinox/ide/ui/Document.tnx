@@ -9,7 +9,7 @@ import tinox.ide.kde.EventLoop
 namespace tinox.ide.ui
 {
     /**
-     * The text of a file or a scratch buffer, kept by KTextEditor (docs/editor.md): undo
+     * The text of a file or a scratch buffer, kept by the bridge (docs/editor.md): undo
      * history, encoding, line endings, syntax highlighting. Show it with an EditorView.
      *
      *     const doc = Document::open(events, "/home/me/Main.tnx", "")

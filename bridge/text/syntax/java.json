@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "id": "java",
+  "name": "Java",
+  "files": ["*.java"],
+  "comments": ["//"],
+  "blocks": [
+    ["\"\"\"", "\"\"\"", "string", "escapes"],
+    ["/*", "*/", "comment"]
+  ],
+  "quotes": "\"'",
+  "keywords": "abstract assert break case catch class const continue default do else enum extends final finally for goto if implements import instanceof interface native new package private protected public record return sealed permits static strictfp super switch synchronized this throw throws transient try var void volatile while yield true false null",
+  "types": "boolean byte char double float int long short String Object Integer Long Double Boolean List Map Set",
+  "rules": [
+    ["@\\w+", "function"]
+  ]
+}

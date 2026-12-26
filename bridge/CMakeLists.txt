@@ -32,22 +32,29 @@ include(KDEInstallDirs)
 include(KDECMakeSettings)
 include(KDECompilerSettings NO_POLICY_SCOPE)
 
-find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS Core Widgets Xml DBus)
-find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS Parts CoreAddons I18n Crash DBusAddons TextEditor SyntaxHighlighting Config ConfigWidgets XmlGui WidgetsAddons Notifications)
+find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS Core Widgets Quick QuickWidgets Xml DBus)
+find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS Parts CoreAddons I18n Crash DBusAddons Config ConfigWidgets XmlGui WidgetsAddons Notifications)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(GC REQUIRED IMPORTED_TARGET bdw-gc)
 find_package(Threads REQUIRED)
 
+# The text component of the Tinox Desktop, a copy (scripts/update-text.sh)
+set(TDXTEXT_EXTRAS OFF CACHE BOOL "" FORCE)
+add_subdirectory(text)
+file(GLOB _languages CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/text/syntax/*.json")
+
 add_library(tinoxkde SHARED
     src/abi.cpp src/bridge.cpp src/i18n.cpp src/terminal/terminal.cpp
-    src/editor/editor.cpp src/editor/diagnostics.cpp src/editor/semantics.cpp src/editor/completion.cpp src/editor/viewfeatures.cpp src/editor/breakpoints.cpp
+    src/editor/editor.cpp src/editor/textdocument.cpp src/editor/textview.cpp src/editor/searchbar.cpp src/editor/options.cpp
+    src/editor/annotations.cpp src/editor/assistance.cpp src/editor/positions.cpp
     src/widget/widget.cpp src/action/action.cpp src/model/model.cpp
     src/dialog/dialog.cpp src/dialog/config.cpp src/dialog/notify.cpp)
+qt_add_resources(tinoxkde languages PREFIX /tinoxide/syntax BASE "${CMAKE_CURRENT_SOURCE_DIR}/text/syntax" FILES ${_languages})
 target_include_directories(tinoxkde PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
     $<INSTALL_INTERFACE:${KDE_INSTALL_INCLUDEDIR}>)
 target_include_directories(tinoxkde PRIVATE src common "${CMAKE_CURRENT_BINARY_DIR}/generated")
-target_link_libraries(tinoxkde PRIVATE Qt6::Core Qt6::Widgets Qt6::Xml KF6::Parts KF6::CoreAddons KF6::I18n KF6::Crash KF6::DBusAddons KF6::TextEditor KF6::SyntaxHighlighting KF6::ConfigCore KF6::ConfigWidgets KF6::XmlGui KF6::WidgetsAddons KF6::Notifications PkgConfig::GC)
+target_link_libraries(tinoxkde PRIVATE tdxtextwidget Qt6::Core Qt6::Widgets Qt6::Xml KF6::Parts KF6::CoreAddons KF6::I18n KF6::Crash KF6::DBusAddons KF6::ConfigCore KF6::ConfigWidgets KF6::XmlGui KF6::WidgetsAddons KF6::Notifications PkgConfig::GC)
 set_target_properties(tinoxkde PROPERTIES
     VERSION ${PROJECT_VERSION}
     SOVERSION 1   # equals TKDE_ABI_VERSION (docs/abi.md, versioning)
@@ -124,6 +131,13 @@ if(BUILD_TESTING)
     target_compile_options(editor_test PRIVATE -UQT_NO_CAST_FROM_ASCII -UQT_NO_CAST_TO_ASCII)
     add_test(NAME editor COMMAND editor_test)
     set_tests_properties(editor PROPERTIES TIMEOUT 180)
+
+    add_executable(editor_ui_test tests/editor_ui_test.cpp)
+    target_link_libraries(editor_ui_test PRIVATE tinoxkde Qt6::Widgets Qt6::Test Threads::Threads PkgConfig::GC)
+    set_target_properties(editor_ui_test PROPERTIES AUTOMOC OFF)
+    target_compile_options(editor_ui_test PRIVATE -UQT_NO_CAST_FROM_ASCII -UQT_NO_CAST_TO_ASCII)
+    add_test(NAME editor_ui COMMAND editor_ui_test)
+    set_tests_properties(editor_ui PROPERTIES TIMEOUT 120)
 
     add_executable(widget_test tests/widget_test.cpp)
     target_link_libraries(widget_test PRIVATE tinoxkde Qt6::Core Qt6::Gui Threads::Threads PkgConfig::GC)

@@ -1,7 +1,8 @@
 # Tinox syntax definition
 
 `resources/syntax/tinox.xml` is a KSyntaxHighlighting definition, used by
-KTextEditor (and so by this IDE), Kate and KDevelop. It gives the editor
+Kate, KDevelop and other editors based on KTextEditor. The IDE itself colours Tinox with
+`bridge/text/syntax/tinox.json` and the semantic tokens of tinox-lsp. It gives the editor
 highlighting, folding and comment toggling from day one, independent of the
 language server's semantic tokens.
 

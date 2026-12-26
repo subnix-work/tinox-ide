@@ -117,7 +117,7 @@ test rather than silently skipping it. Python 3 is needed for the scripted peer.
 ## Editing assistance (#26)
 
 `LanguageService.assistance` configures every Tinox editor view, including new
-splits, from the server's completion trigger characters. KTextEditor filters the
+splits, from the server's completion trigger characters. The editor filters the
 returned items as typing continues; incomplete completion lists request another
 batch. Ctrl+Space uses the same asynchronous path. `EditorView.enableAsyncCompletion`
 lets a service answer `editor.completionRequested` later without invoking a
@@ -133,8 +133,8 @@ queued events have reached the logic task.
 Completion accepts arrays, CompletionList and null. The bridge maps LSP kind
 numbers to icons, sorts by sortText, shows Markdown documentation in an expandable
 completion detail pane and applies textEdit plus additionalTextEdits in one undo
-transaction. LSP tab stops and placeholder defaults become KTextEditor editable
-template fields, with `$0` marking the final cursor position.
+transaction. LSP tab stops and placeholder defaults become fields
+that Tab and Shift+Tab visit, with `$0` marking the final cursor position.
 
 Hover accepts Markdown/plaintext MarkupContent, legacy MarkedString and arrays.
 Qt converts Markdown with embedded HTML disabled, and escapes plaintext/code.

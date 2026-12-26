@@ -2,14 +2,19 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tinox-ide\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: 8bit\n"
 "PO-Revision-Date: 2026-10-29 21:00+0100\n"
 "Last-Translator: Tinox IDE contributors\n"
 "Language-Team: German\n"
 "Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: bridge/src/editor/options.cpp:82
+msgctxt "pixels, after a number"
+msgid " px"
+msgstr " px"
 
 #: src/tinox/ide/build/TestExplorer.tnx:268
 msgid " · %1 not collected"
@@ -23,33 +28,35 @@ msgstr "%1 bestanden · %2 fehlgeschlagen · %3 Tests"
 msgid "%1 started"
 msgstr "%1 gestartet"
 
-#: src/tinox/ide/build/BuildService.tnx:560
+#: src/tinox/ide/build/BuildService.tnx:577
 msgid "%1 stopped"
 msgstr "%1 angehalten"
 
-#: src/tinox/ide/build/BuildService.tnx:568
+#: src/tinox/ide/build/BuildService.tnx:593
 msgid "%1 succeeded"
 msgstr "%1 erfolgreich"
 
-#: src/tinox/ide/build/BuildService.tnx:565
+#: src/tinox/ide/build/BuildService.tnx:583
 msgid "%1 test found"
 msgid_plural "%1 tests found"
 msgstr[0] "%1 Test gefunden"
 msgstr[1] "%1 Tests gefunden"
 
-#: src/tinox/ide/build/BuildService.tnx:564
+#: src/tinox/ide/build/BuildService.tnx:582
 msgid "%1 test found in %2"
 msgid_plural "%1 tests found in %2"
 msgstr[0] "%1 Test in %2 gefunden"
 msgstr[1] "%1 Tests in %2 gefunden"
 
-#: src/tinox/ide/build/BuildService.tnx:567
+#: src/tinox/ide/build/BuildService.tnx:592
 msgid "%2 failed: %1 error"
 msgid_plural "%2 failed: %1 errors"
 msgstr[0] "%2 fehlgeschlagen: %1 Fehler"
 msgstr[1] "%2 fehlgeschlagen: %1 Fehler"
 
-#: src/tinox/ide/app/MainWindow.tnx:250 src/tinox/ide/build/BuildService.tnx:121 src/tinox/ide/examples/ShellExample.tnx:124
+#: src/tinox/ide/app/MainWindow.tnx:250
+#: src/tinox/ide/build/BuildService.tnx:121
+#: src/tinox/ide/examples/ShellExample.tnx:124
 #, no-c-format
 msgid "&Build"
 msgstr "&Erstellen"
@@ -64,12 +71,17 @@ msgstr "&Prüfen"
 msgid "&Continue"
 msgstr "&Fortsetzen"
 
+#: bridge/src/editor/textview.cpp:258
+#, no-c-format
+msgid "&Copy"
+msgstr "&Kopieren"
+
 #: src/tinox/ide/app/MainWindow.tnx:250
 #, no-c-format
 msgid "&Debug"
 msgstr "&Debuggen"
 
-#: src/tinox/ide/workspace/Workspace.tnx:132
+#: src/tinox/ide/workspace/Workspace.tnx:133
 #, no-c-format
 msgid "&Delete…"
 msgstr "&Löschen…"
@@ -89,15 +101,27 @@ msgstr "&Bearbeiten"
 msgid "&Edit Run Configurations…"
 msgstr "Startkonfigurationen &bearbeiten…"
 
-#: src/tinox/ide/app/MainWindow.tnx:250 src/tinox/ide/examples/ShellExample.tnx:123
+#: src/tinox/ide/app/MainWindow.tnx:250
+#: src/tinox/ide/examples/ShellExample.tnx:123
 #, no-c-format
 msgid "&File"
 msgstr "&Datei"
 
-#: src/tinox/ide/search/FindInFiles.tnx:102
+#: src/tinox/ide/search/FindInFiles.tnx:103
 #, no-c-format
 msgid "&Find in Files…"
 msgstr "In Dateien &suchen…"
+
+#: bridge/src/editor/textview.cpp:229
+#, no-c-format
+msgctxt "search in the text"
+msgid "&Find…"
+msgstr "&Suchen…"
+
+#: bridge/src/editor/options.cpp:84
+#, no-c-format
+msgid "&Font size:"
+msgstr "&Schriftgröße:"
 
 #: src/tinox/ide/editing/EditService.tnx:52
 #, no-c-format
@@ -109,12 +133,17 @@ msgstr "Dokument &formatieren"
 msgid "&Go"
 msgstr "&Gehe zu"
 
+#: bridge/src/editor/options.cpp:88
+#, no-c-format
+msgid "&Indentation width:"
+msgstr "Breite der &Einrückung:"
+
 #: src/tinox/ide/diagnostics/Problems.tnx:40
 #, no-c-format
 msgid "&Next Problem"
 msgstr "&Nächstes Problem"
 
-#: src/tinox/ide/editor/Documents.tnx:103
+#: src/tinox/ide/editor/Documents.tnx:104
 #, no-c-format
 msgid "&Next Tab"
 msgstr "&Nächster Reiter"
@@ -123,6 +152,11 @@ msgstr "&Nächster Reiter"
 #, no-c-format
 msgid "&Organize Imports"
 msgstr "Importe &ordnen"
+
+#: bridge/src/editor/textview.cpp:259
+#, no-c-format
+msgid "&Paste"
+msgstr "E&infügen"
 
 #: src/tinox/ide/debug/DebugService.tnx:134
 #, no-c-format
@@ -134,17 +168,17 @@ msgstr "&Pause"
 msgid "&Previous Problem"
 msgstr "&Vorheriges Problem"
 
-#: src/tinox/ide/editor/Documents.tnx:104
+#: src/tinox/ide/editor/Documents.tnx:105
 #, no-c-format
 msgid "&Previous Tab"
 msgstr "&Vorheriger Reiter"
 
-#: src/tinox/ide/editor/Documents.tnx:99
+#: src/tinox/ide/editor/Documents.tnx:100
 #, no-c-format
 msgid "&Reload from Disk"
 msgstr "Von Festplatte neu &laden"
 
-#: src/tinox/ide/editor/Documents.tnx:102
+#: src/tinox/ide/editor/Documents.tnx:103
 #, no-c-format
 msgid "&Remove Split"
 msgstr "Teilung &entfernen"
@@ -154,10 +188,16 @@ msgstr "Teilung &entfernen"
 msgid "&Rename Symbol…"
 msgstr "Symbol &umbenennen…"
 
-#: src/tinox/ide/workspace/Workspace.tnx:131
+#: src/tinox/ide/workspace/Workspace.tnx:132
 #, no-c-format
 msgid "&Rename…"
 msgstr "&Umbenennen…"
+
+#: bridge/src/editor/textview.cpp:231
+#, no-c-format
+msgctxt "search and replace in the text"
+msgid "&Replace…"
+msgstr "&Ersetzen…"
 
 #: src/tinox/ide/build/BuildService.tnx:123
 #, no-c-format
@@ -174,24 +214,47 @@ msgstr "&Suchen"
 msgid "&Stop"
 msgstr "&Stopp"
 
-#: src/tinox/ide/workspace/Workspace.tnx:133
+#: bridge/src/editor/textview.cpp:254
+#, no-c-format
+msgid "&Undo"
+msgstr "&Rückgängig"
+
+#: src/tinox/ide/workspace/Workspace.tnx:134
 #, no-c-format
 msgid "&Undo File Operation"
 msgstr "Dateioperation &rückgängig machen"
 
-#: src/tinox/ide/search/FindInFiles.tnx:105
+#: src/tinox/ide/search/FindInFiles.tnx:106
 #, no-c-format
 msgid "&Undo Replace in Files"
 msgstr "Ersetzen in Dateien &rückgängig machen"
 
-#: src/tinox/ide/app/MainWindow.tnx:250 src/tinox/ide/examples/ShellExample.tnx:125
+#: src/tinox/ide/app/MainWindow.tnx:250
+#: src/tinox/ide/examples/ShellExample.tnx:125
 #, no-c-format
 msgid "&View"
 msgstr "&Ansicht"
 
+#: bridge/src/editor/options.cpp:96
+#, no-c-format
+msgid "&Wrap long lines"
+msgstr "Lange Zeilen &umbrechen"
+
 #: bridge/src/bridge.cpp:144
 msgid "(c) 2026 Tino Gohl"
 msgstr "(c) 2026 Tino Gohl"
+
+#: bridge/src/editor/searchbar.cpp:145
+msgid "1 match"
+msgid_plural "%1 matches"
+msgstr[0] "1 Treffer"
+msgstr[1] "%1 Treffer"
+
+#: bridge/src/editor/searchbar.cpp:83
+msgid "1 replacement"
+msgid_plural "%1 replacements"
+msgstr[0] "1 Ersetzung"
+msgstr[1] "%1 Ersetzungen"
 
 #: src/tinox/ide/debug/DebugService.tnx:237
 msgid "A debug session is already running"
@@ -201,19 +264,28 @@ msgstr "Es läuft bereits eine Debug-Sitzung"
 msgid "A task is already running"
 msgstr "Es läuft bereits eine Aufgabe"
 
-#: src/tinox/ide/search/FindInFiles.tnx:141
+#: src/tinox/ide/search/FindInFiles.tnx:142
 msgid "Aa"
 msgstr "Aa"
 
-#: src/tinox/ide/navigation/NavigationService.tnx:117 src/tinox/ide/navigation/NavigationService.tnx:83
+#: src/tinox/ide/navigation/NavigationService.tnx:117
+#: src/tinox/ide/navigation/NavigationService.tnx:83
 msgid "Apply Rename"
 msgstr "Umbenennung anwenden"
+
+#: bridge/src/editor/options.cpp:81
+msgctxt "font size"
+msgid "As in the system"
+msgstr "Wie im System"
 
 #: src/tinox/ide/settings/Preferences.tnx:50
 msgid "Autosave interval in seconds"
 msgstr "Intervall der automatischen Speicherung in Sekunden"
 
-#: src/tinox/ide/build/BuildService.tnx:121 src/tinox/ide/build/BuildService.tnx:122 src/tinox/ide/build/BuildService.tnx:123 src/tinox/ide/build/BuildService.tnx:124
+#: src/tinox/ide/build/BuildService.tnx:121
+#: src/tinox/ide/build/BuildService.tnx:122
+#: src/tinox/ide/build/BuildService.tnx:123
+#: src/tinox/ide/build/BuildService.tnx:124
 msgid "Build"
 msgstr "Erstellen"
 
@@ -237,7 +309,8 @@ msgstr "Aufrufstapel"
 msgid "Call Stack"
 msgstr "Aufrufstapel"
 
-#: src/tinox/ide/navigation/NavigationService.tnx:117 src/tinox/ide/search/FindInFiles.tnx:144
+#: src/tinox/ide/navigation/NavigationService.tnx:117
+#: src/tinox/ide/search/FindInFiles.tnx:145
 msgid "Cancel"
 msgstr "Abbrechen"
 
@@ -245,17 +318,28 @@ msgstr "Abbrechen"
 msgid "Cancel Rename"
 msgstr "Umbenennung abbrechen"
 
-#: src/tinox/ide/search/FindInFiles.tnx:104
+#: src/tinox/ide/search/FindInFiles.tnx:105
 msgid "Cancel Search"
 msgstr "Suche abbrechen"
 
-#: src/tinox/ide/editor/Documents.tnx:303 src/tinox/ide/editor/Documents.tnx:320
-msgid "Cannot open %1:\n%2"
-msgstr "%1 kann nicht geöffnet werden:\n%2"
+#: src/tinox/ide/editor/Documents.tnx:304
+#: src/tinox/ide/editor/Documents.tnx:321
+msgid ""
+"Cannot open %1:\n"
+"%2"
+msgstr ""
+"%1 kann nicht geöffnet werden:\n"
+"%2"
 
-#: src/tinox/ide/build/BuildService.tnx:662 src/tinox/ide/editor/Documents.tnx:608 src/tinox/ide/editor/Documents.tnx:680
-msgid "Cannot save %1:\n%2"
-msgstr "%1 kann nicht gespeichert werden:\n%2"
+#: src/tinox/ide/build/BuildService.tnx:702
+#: src/tinox/ide/editor/Documents.tnx:609
+#: src/tinox/ide/editor/Documents.tnx:681
+msgid ""
+"Cannot save %1:\n"
+"%2"
+msgstr ""
+"%1 kann nicht gespeichert werden:\n"
+"%2"
 
 #: src/tinox/ide/settings/SettingsDialog.tnx:229
 msgid "Changes are saved and applied at once."
@@ -265,21 +349,35 @@ msgstr "Änderungen werden sofort gespeichert und angewendet."
 msgid "Close"
 msgstr "Schließen"
 
-#: src/tinox/ide/editor/Documents.tnx:98
+#: bridge/src/editor/options.cpp:99
+#, no-c-format
+msgid "Close &brackets and quotes while typing"
+msgstr "&Klammern und Anführungszeichen beim Tippen schließen"
+
+#: bridge/src/editor/searchbar.cpp:51
+msgid "Close (Esc)"
+msgstr "Schließen (Esc)"
+
+#: src/tinox/ide/editor/Documents.tnx:99
 #, no-c-format
 msgid "Close All &Files"
 msgstr "Alle &Dateien schließen"
 
-#: src/tinox/ide/workspace/Workspace.tnx:128
+#: src/tinox/ide/workspace/Workspace.tnx:129
 #, no-c-format
 msgid "Close Fol&der"
 msgstr "&Ordner schließen"
 
-#: src/tinox/ide/workspace/Workspace.tnx:309
+#: bridge/src/editor/searchbar.cpp:51
+msgid "Close the search bar"
+msgstr "Suchleiste schließen"
+
+#: src/tinox/ide/workspace/Workspace.tnx:310
 msgid "Closed the project"
 msgstr "Projekt geschlossen"
 
-#: src/tinox/ide/build/BuildService.tnx:90 src/tinox/ide/diagnostics/Problems.tnx:37
+#: src/tinox/ide/build/BuildService.tnx:90
+#: src/tinox/ide/diagnostics/Problems.tnx:37
 msgid "Code"
 msgstr "Code"
 
@@ -305,6 +403,10 @@ msgstr "Farbschema"
 msgid "Command &Palette…"
 msgstr "Befehls&palette…"
 
+#: bridge/src/editor/options.cpp:75
+msgid "Configure Editor"
+msgstr "Editor einrichten"
+
 #: src/tinox/ide/settings/SettingsDialog.tnx:243
 msgid "Configure Editor…"
 msgstr "Editor einrichten…"
@@ -313,7 +415,15 @@ msgstr "Editor einrichten…"
 msgid "Configure Shortcuts…"
 msgstr "Tastenkürzel einrichten…"
 
-#: src/tinox/ide/debug/DebugService.tnx:132 src/tinox/ide/debug/DebugService.tnx:133 src/tinox/ide/debug/DebugService.tnx:134 src/tinox/ide/debug/DebugService.tnx:135
+#: bridge/src/editor/textview.cpp:257
+#, no-c-format
+msgid "Cu&t"
+msgstr "&Ausschneiden"
+
+#: src/tinox/ide/debug/DebugService.tnx:132
+#: src/tinox/ide/debug/DebugService.tnx:133
+#: src/tinox/ide/debug/DebugService.tnx:134
+#: src/tinox/ide/debug/DebugService.tnx:135
 msgid "Debug"
 msgstr "Debuggen"
 
@@ -329,11 +439,12 @@ msgstr "Eingabe der Debug-Konsole"
 msgid "Debug console output"
 msgstr "Ausgabe der Debug-Konsole"
 
-#: src/tinox/ide/build/BuildService.tnx:563
+#: src/tinox/ide/build/BuildService.tnx:580
 msgid "Debugger started"
 msgstr "Debugger gestartet"
 
-#: src/tinox/ide/workspace/Workspace.tnx:491 src/tinox/ide/workspace/Workspace.tnx:519
+#: src/tinox/ide/workspace/Workspace.tnx:492
+#: src/tinox/ide/workspace/Workspace.tnx:520
 msgid "Delete"
 msgstr "Löschen"
 
@@ -354,14 +465,22 @@ msgstr "Erkannt: %1 (andere Dateien behalten ihre früheren Ergebnisse)"
 msgid "Discovered: all tests in the workspace"
 msgstr "Erkannt: alle Tests des Arbeitsbereichs"
 
-#: src/tinox/ide/editing/EditService.tnx:52 src/tinox/ide/editing/EditService.tnx:53 src/tinox/ide/editing/EditService.tnx:54 src/tinox/ide/editing/EditService.tnx:55
+#: src/tinox/ide/editing/EditService.tnx:52
+#: src/tinox/ide/editing/EditService.tnx:53
+#: src/tinox/ide/editing/EditService.tnx:54
+#: src/tinox/ide/editing/EditService.tnx:55
 msgid "Edit"
 msgstr "Bearbeiten"
 
-#: bridge/src/editor/editor.cpp:382
+#: bridge/src/editor/textview.cpp:81
 msgctxt "accessible name of the text editor, %1 is the file name"
 msgid "Editor: %1"
 msgstr "Editor: %1"
+
+#: bridge/src/editor/textview.cpp:53
+msgctxt "a problem in the code"
+msgid "error"
+msgstr "Fehler"
 
 #: src/tinox/ide/app/ErrorReporter.tnx:58
 msgid "Error in %1: %2"
@@ -379,11 +498,13 @@ msgstr "Zusätzliche Argumente"
 msgid "Extra arguments for tinox"
 msgstr "Zusätzliche Argumente für tinox"
 
-#: src/tinox/ide/editor/Documents.tnx:97 src/tinox/ide/editor/Documents.tnx:98 src/tinox/ide/editor/Documents.tnx:99 src/tinox/ide/navigation/NavigationService.tnx:77
+#: src/tinox/ide/editor/Documents.tnx:100 src/tinox/ide/editor/Documents.tnx:98
+#: src/tinox/ide/editor/Documents.tnx:99
+#: src/tinox/ide/navigation/NavigationService.tnx:77
 msgid "File"
 msgstr "Datei"
 
-#: src/tinox/ide/editor/Documents.tnx:866
+#: src/tinox/ide/editor/Documents.tnx:867
 msgid "File Changed"
 msgstr "Datei geändert"
 
@@ -391,29 +512,37 @@ msgstr "Datei geändert"
 msgid "Files"
 msgstr "Dateien"
 
+#: bridge/src/editor/searchbar.cpp:54 bridge/src/editor/searchbar.cpp:55
+msgid "Find"
+msgstr "Suchen"
+
 #: src/tinox/ide/navigation/NavigationService.tnx:81
 #, no-c-format
 msgid "Find &References"
 msgstr "&Verweise suchen"
 
-#: src/tinox/ide/search/FindInFiles.tnx:140
+#: src/tinox/ide/search/FindInFiles.tnx:141
 msgid "Find in files"
 msgstr "In Dateien suchen"
 
-#: src/tinox/ide/IdeApp.tnx:179
+#: src/tinox/ide/IdeApp.tnx:181
 #, no-c-format
 msgid "Focus &Editor"
 msgstr "&Editor fokussieren"
 
-#: src/tinox/ide/IdeApp.tnx:178
+#: src/tinox/ide/IdeApp.tnx:180
 #, no-c-format
 msgid "Focus Pro&blems and Output"
 msgstr "Pro&bleme und Ausgabe fokussieren"
 
-#: src/tinox/ide/IdeApp.tnx:177
+#: src/tinox/ide/IdeApp.tnx:179
 #, no-c-format
 msgid "Focus Pro&ject Tree"
 msgstr "Pro&jektbaum fokussieren"
+
+#: bridge/src/editor/textview.cpp:267
+msgid "Fold All"
+msgstr "Alles einklappen"
 
 #: src/tinox/ide/settings/SettingsDialog.tnx:243
 msgid "Fonts, indentation, ..."
@@ -432,7 +561,10 @@ msgstr "Tinox-Dateien vor dem Speichern formatieren"
 msgid "Frame"
 msgstr "Frame"
 
-#: src/tinox/ide/diagnostics/Problems.tnx:40 src/tinox/ide/diagnostics/Problems.tnx:41 src/tinox/ide/navigation/NavigationService.tnx:80 src/tinox/ide/navigation/NavigationService.tnx:81
+#: src/tinox/ide/diagnostics/Problems.tnx:40
+#: src/tinox/ide/diagnostics/Problems.tnx:41
+#: src/tinox/ide/navigation/NavigationService.tnx:80
+#: src/tinox/ide/navigation/NavigationService.tnx:81
 msgid "Go"
 msgstr "Gehe zu"
 
@@ -446,14 +578,38 @@ msgstr "Zur &Definition gehen"
 msgid "Go to &File…"
 msgstr "Zu &Datei gehen…"
 
+#: bridge/src/editor/textview.cpp:236
+#, no-c-format
+msgid "Go to &Line…"
+msgstr "&Gehe zu Zeile…"
+
+#: bridge/src/editor/textview.cpp:277
+msgid "Go to Line"
+msgstr "Gehe zu Zeile"
+
 #: src/tinox/ide/navigation/NavigationService.tnx:88
 #, no-c-format
 msgid "Go to Workspace &Symbol…"
 msgstr "Zu Arbeitsbereichs-&Symbol gehen…"
 
-#: src/tinox/ide/editing/EditService.tnx:320
+#: bridge/src/editor/textview.cpp:54
+msgctxt "a problem in the code"
+msgid "hint"
+msgstr "Tipp"
+
+#: src/tinox/ide/editing/EditService.tnx:335
 msgid "Imports are already organized"
 msgstr "Die Importe sind bereits geordnet"
+
+#: bridge/src/editor/options.cpp:95
+#, no-c-format
+msgid "Indent with &spaces instead of tabs"
+msgstr "Mit &Leerzeichen statt Tabulatoren einrücken"
+
+#: bridge/src/editor/textview.cpp:54
+msgctxt "a problem in the code"
+msgid "information"
+msgstr "Hinweis"
 
 #: src/tinox/ide/settings/Preferences.tnx:51
 msgid "Keep a backup copy (name~) when saving"
@@ -467,35 +623,54 @@ msgstr "Tastatur"
 msgid "Language server (tinox-lsp)"
 msgstr "Sprachserver (tinox-lsp)"
 
-#: src/tinox/ide/build/BuildService.tnx:90 src/tinox/ide/debug/DebugService.tnx:96 src/tinox/ide/diagnostics/Problems.tnx:37
+#: bridge/src/editor/textview.cpp:237
+msgid "Larger Text"
+msgstr "Größerer Text"
+
+#: bridge/src/editor/textview.cpp:278
+msgid "Line (1 to %1):"
+msgstr "Zeile (1 bis %1):"
+
+#: bridge/src/editor/options.cpp:98
+#, no-c-format
+msgid "Lines can be f&olded"
+msgstr "Zeilen lassen sich ein&klappen"
+
+#: src/tinox/ide/build/BuildService.tnx:90
+#: src/tinox/ide/debug/DebugService.tnx:96
+#: src/tinox/ide/diagnostics/Problems.tnx:37
 msgid "Location"
 msgstr "Ort"
 
-#: src/tinox/ide/app/MainWindow.tnx:195 src/tinox/ide/examples/ShellExample.tnx:103
+#: src/tinox/ide/app/MainWindow.tnx:195
+#: src/tinox/ide/examples/ShellExample.tnx:103
 msgid "Main"
 msgstr "Hauptleiste"
 
-#: src/tinox/ide/search/FindInFiles.tnx:89
+#: src/tinox/ide/search/FindInFiles.tnx:90
 msgid "Match"
 msgstr "Treffer"
 
-#: src/tinox/ide/search/FindInFiles.tnx:141
+#: bridge/src/editor/searchbar.cpp:35 src/tinox/ide/search/FindInFiles.tnx:142
 msgid "Match case"
 msgstr "Groß-/Kleinschreibung beachten"
 
-#: src/tinox/ide/build/BuildService.tnx:90 src/tinox/ide/diagnostics/Problems.tnx:37
+#: src/tinox/ide/build/BuildService.tnx:90
+#: src/tinox/ide/diagnostics/Problems.tnx:37
 msgid "Message"
 msgstr "Meldung"
 
-#: src/tinox/ide/workspace/Workspace.tnx:575
+#: src/tinox/ide/workspace/Workspace.tnx:576
 msgid "Move"
 msgstr "Verschieben"
 
-#: src/tinox/ide/workspace/Workspace.tnx:491
+#: src/tinox/ide/workspace/Workspace.tnx:492
 msgid "Move %1 to the trash?"
 msgstr "%1 in den Papierkorb verschieben?"
 
-#: src/tinox/ide/debug/DebugService.tnx:96 src/tinox/ide/examples/ShellExample.tnx:58 src/tinox/ide/search/Picker.tnx:50
+#: src/tinox/ide/debug/DebugService.tnx:96
+#: src/tinox/ide/examples/ShellExample.tnx:58
+#: src/tinox/ide/search/Picker.tnx:50
 msgid "Name"
 msgstr "Name"
 
@@ -513,25 +688,33 @@ msgstr "&Zurück navigieren"
 msgid "Navigate &Forward"
 msgstr "&Vorwärts navigieren"
 
-#: src/tinox/ide/workspace/Workspace.tnx:129
+#: src/tinox/ide/workspace/Workspace.tnx:130
 #, no-c-format
 msgid "New &File…"
 msgstr "Neue &Datei…"
 
-#: src/tinox/ide/workspace/Workspace.tnx:411
+#: src/tinox/ide/workspace/Workspace.tnx:412
 msgid "New File"
 msgstr "Neue Datei"
 
-#: src/tinox/ide/workspace/Workspace.tnx:130
+#: src/tinox/ide/workspace/Workspace.tnx:131
 #, no-c-format
 msgid "New Fo&lder…"
 msgstr "Neuer &Ordner…"
 
-#: src/tinox/ide/workspace/Workspace.tnx:436
+#: src/tinox/ide/workspace/Workspace.tnx:437
 msgid "New Folder"
 msgstr "Neuer Ordner"
 
-#: src/tinox/ide/editing/EditService.tnx:323
+#: bridge/src/editor/searchbar.cpp:50 bridge/src/editor/textview.cpp:233
+msgid "Next match"
+msgstr "Nächster Treffer"
+
+#: bridge/src/editor/searchbar.cpp:50
+msgid "Next match (F3)"
+msgstr "Nächster Treffer (F3)"
+
+#: src/tinox/ide/editing/EditService.tnx:338
 msgid "No code actions at this position"
 msgstr "An dieser Stelle gibt es keine Code-Aktionen"
 
@@ -539,7 +722,11 @@ msgstr "An dieser Stelle gibt es keine Code-Aktionen"
 msgid "No folder open"
 msgstr "Kein Ordner geöffnet"
 
-#: src/tinox/ide/workspace/Workspace.tnx:126
+#: bridge/src/editor/searchbar.cpp:144
+msgid "Not found"
+msgstr "Nicht gefunden"
+
+#: src/tinox/ide/workspace/Workspace.tnx:127
 #, no-c-format
 msgid "Open &Folder…"
 msgstr "&Ordner öffnen…"
@@ -557,7 +744,8 @@ msgstr "Öffnen Sie zuerst einen Ordner"
 msgid "Open a folder or a file to start"
 msgstr "Öffnen Sie zum Start einen Ordner oder eine Datei"
 
-#: src/tinox/ide/editor/Documents.tnx:303 src/tinox/ide/editor/Documents.tnx:320
+#: src/tinox/ide/editor/Documents.tnx:304
+#: src/tinox/ide/editor/Documents.tnx:321
 msgid "Open File"
 msgstr "Datei öffnen"
 
@@ -565,7 +753,7 @@ msgstr "Datei öffnen"
 msgid "Open files"
 msgstr "Geöffnete Dateien"
 
-#: src/tinox/ide/workspace/Workspace.tnx:212
+#: src/tinox/ide/workspace/Workspace.tnx:213
 msgid "Open Folder"
 msgstr "Ordner öffnen"
 
@@ -581,7 +769,7 @@ msgstr "Öffnen oder wählen Sie eine Tinox-Datei, um ihre Tests zu erkennen"
 msgid "Open Terminal"
 msgstr "Terminal öffnen"
 
-#: src/tinox/ide/workspace/Workspace.tnx:270
+#: src/tinox/ide/workspace/Workspace.tnx:271
 msgid "Opened %1"
 msgstr "%1 geöffnet"
 
@@ -601,6 +789,14 @@ msgstr "Seite"
 msgid "Position"
 msgstr "Position"
 
+#: bridge/src/editor/searchbar.cpp:49 bridge/src/editor/textview.cpp:234
+msgid "Previous match"
+msgstr "Vorheriger Treffer"
+
+#: bridge/src/editor/searchbar.cpp:49
+msgid "Previous match (Shift+F3)"
+msgstr "Vorheriger Treffer (Umschalt+F3)"
+
 #: src/tinox/ide/app/MainWindow.tnx:215
 msgid "Problems"
 msgstr "Probleme"
@@ -613,7 +809,7 @@ msgstr "Probleme und Ausgabe"
 msgid "Problems and output panels"
 msgstr "Bereiche für Probleme und Ausgabe"
 
-#: src/tinox/ide/build/BuildService.tnx:562
+#: src/tinox/ide/build/BuildService.tnx:579
 msgid "Program exited with status %1"
 msgstr "Programm beendet mit Status %1"
 
@@ -621,12 +817,17 @@ msgstr "Programm beendet mit Status %1"
 msgid "Project files"
 msgstr "Projektdateien"
 
-#: src/tinox/ide/workspace/Workspace.tnx:134
+#: bridge/src/editor/textview.cpp:255
+#, no-c-format
+msgid "Re&do"
+msgstr "&Wiederherstellen"
+
+#: src/tinox/ide/workspace/Workspace.tnx:135
 #, no-c-format
 msgid "Re&fresh Project"
 msgstr "Projekt &aktualisieren"
 
-#: src/tinox/ide/IdeApp.tnx:166
+#: src/tinox/ide/IdeApp.tnx:168
 msgid "Ready"
 msgstr "Bereit"
 
@@ -638,11 +839,11 @@ msgstr "Verweise / Umbenennen"
 msgid "References and rename preview"
 msgstr "Verweise und Umbenennungsvorschau"
 
-#: src/tinox/ide/search/FindInFiles.tnx:142
+#: bridge/src/editor/searchbar.cpp:36 src/tinox/ide/search/FindInFiles.tnx:143
 msgid "Regular expression"
 msgstr "Regulärer Ausdruck"
 
-#: src/tinox/ide/editor/Documents.tnx:908
+#: src/tinox/ide/editor/Documents.tnx:909
 msgid "Reload"
 msgstr "Neu laden"
 
@@ -651,32 +852,41 @@ msgstr "Neu laden"
 msgid "Remove &All Breakpoints"
 msgstr "&Alle Haltepunkte entfernen"
 
-#: src/tinox/ide/workspace/Workspace.tnx:474
+#: src/tinox/ide/workspace/Workspace.tnx:475
 msgid "Rename"
 msgstr "Umbenennen"
 
-#: src/tinox/ide/navigation/NavigationService.tnx:574
-msgid "Rename applied to buffers; save when ready. Undo Rename Across Files: Ctrl+Alt+Z"
-msgstr "Umbenennung auf die Puffer angewendet; speichern Sie, wenn Sie fertig sind. Umbenennung in allen Dateien rückgängig machen: Strg+Alt+Z"
+#: src/tinox/ide/navigation/NavigationService.tnx:601
+msgid ""
+"Rename applied to buffers; save when ready. Undo Rename Across Files: "
+"Ctrl+Alt+Z"
+msgstr ""
+"Umbenennung auf die Puffer angewendet; speichern Sie, wenn Sie fertig sind. "
+"Umbenennung in allen Dateien rückgängig machen: Strg+Alt+Z"
 
 #: src/tinox/ide/settings/Preferences.tnx:47
 msgid "Reopen the last project on start"
 msgstr "Beim Start das letzte Projekt wieder öffnen"
 
-#: src/tinox/ide/search/FindInFiles.tnx:103
+#: src/tinox/ide/search/FindInFiles.tnx:104
 #, no-c-format
 msgid "Rep&lace in Files…"
 msgstr "In Dateien &ersetzen…"
 
-#: src/tinox/ide/search/FindInFiles.tnx:147
+#: bridge/src/editor/searchbar.cpp:52
+msgid "Replace"
+msgstr "Ersetzen"
+
+#: bridge/src/editor/searchbar.cpp:53 src/tinox/ide/search/FindInFiles.tnx:148
 msgid "Replace All"
 msgstr "Alle ersetzen"
 
-#: src/tinox/ide/search/FindInFiles.tnx:344
+#: src/tinox/ide/search/FindInFiles.tnx:345
 msgid "Replace in Files"
 msgstr "In Dateien ersetzen"
 
-#: src/tinox/ide/search/FindInFiles.tnx:146
+#: bridge/src/editor/searchbar.cpp:58 bridge/src/editor/searchbar.cpp:59
+#: src/tinox/ide/search/FindInFiles.tnx:147
 msgid "Replace with"
 msgstr "Ersetzen durch"
 
@@ -716,15 +926,15 @@ msgstr "&Alle Tests ausführen"
 msgid "Run &Failed Tests"
 msgstr "&Fehlgeschlagene Tests ausführen"
 
-#: src/tinox/ide/build/BuildService.tnx:645
+#: src/tinox/ide/build/BuildService.tnx:685
 msgid "Run Configuration"
 msgstr "Startkonfiguration"
 
-#: src/tinox/ide/build/BuildService.tnx:654
+#: src/tinox/ide/build/BuildService.tnx:694
 msgid "Run configuration: %1"
 msgstr "Startkonfiguration: %1"
 
-#: src/tinox/ide/build/BuildService.tnx:662
+#: src/tinox/ide/build/BuildService.tnx:702
 msgid "Run Configurations"
 msgstr "Startkonfigurationen"
 
@@ -752,11 +962,11 @@ msgstr "E&instellungen"
 msgid "S&top Debugging"
 msgstr "Debuggen &beenden"
 
-#: src/tinox/ide/editor/Documents.tnx:608
+#: src/tinox/ide/editor/Documents.tnx:609
 msgid "Save"
 msgstr "Speichern"
 
-#: src/tinox/ide/editor/Documents.tnx:97
+#: src/tinox/ide/editor/Documents.tnx:98
 #, no-c-format
 msgid "Save A&ll"
 msgstr "&Alles speichern"
@@ -765,7 +975,9 @@ msgstr "&Alles speichern"
 msgid "Save all files before building"
 msgstr "Vor dem Erstellen alle Dateien speichern"
 
-#: src/tinox/ide/editor/Documents.tnx:655 src/tinox/ide/editor/Documents.tnx:665 src/tinox/ide/editor/Documents.tnx:680
+#: src/tinox/ide/editor/Documents.tnx:656
+#: src/tinox/ide/editor/Documents.tnx:666
+#: src/tinox/ide/editor/Documents.tnx:681
 msgid "Save As"
 msgstr "Speichern unter"
 
@@ -773,20 +985,28 @@ msgstr "Speichern unter"
 msgid "Save modified files automatically"
 msgstr "Geänderte Dateien automatisch speichern"
 
-#: src/tinox/ide/search/FindInFiles.tnx:102 src/tinox/ide/search/FindInFiles.tnx:103 src/tinox/ide/search/FindInFiles.tnx:104 src/tinox/ide/search/FindInFiles.tnx:105
+#: src/tinox/ide/search/FindInFiles.tnx:103
+#: src/tinox/ide/search/FindInFiles.tnx:104
+#: src/tinox/ide/search/FindInFiles.tnx:105
+#: src/tinox/ide/search/FindInFiles.tnx:106
 msgid "Search"
 msgstr "Suchen"
 
-#: src/tinox/ide/search/FindInFiles.tnx:149
+#: src/tinox/ide/search/FindInFiles.tnx:150
 msgid "Search results"
 msgstr "Suchergebnisse"
+
+#: bridge/src/editor/textview.cpp:260
+#, no-c-format
+msgid "Select &All"
+msgstr "Alles aus&wählen"
 
 #: src/tinox/ide/build/BuildService.tnx:125
 #, no-c-format
 msgid "Select Run &Configuration…"
 msgstr "Startkonfiguration &wählen…"
 
-#: src/tinox/ide/build/BuildService.tnx:645
+#: src/tinox/ide/build/BuildService.tnx:685
 msgid "Selected: %1"
 msgstr "Ausgewählt: %1"
 
@@ -812,15 +1032,20 @@ msgstr "&Gliederung anzeigen"
 msgid "Show &Problems"
 msgstr "&Probleme anzeigen"
 
-#: src/tinox/ide/IdeApp.tnx:176
+#: src/tinox/ide/IdeApp.tnx:178
 #, no-c-format
 msgid "Show &Problems and Output"
 msgstr "&Probleme und Ausgabe anzeigen"
 
-#: src/tinox/ide/IdeApp.tnx:175
+#: src/tinox/ide/IdeApp.tnx:177
 #, no-c-format
 msgid "Show &Project"
 msgstr "&Projekt anzeigen"
+
+#: bridge/src/editor/options.cpp:97
+#, no-c-format
+msgid "Show line &numbers"
+msgstr "Zeilen&nummern anzeigen"
 
 #: src/tinox/ide/settings/Preferences.tnx:59
 msgid "Show the output panel when a build starts"
@@ -834,19 +1059,27 @@ msgstr "Werkzeugleiste anzeigen"
 msgid "Size"
 msgstr "Größe"
 
+#: bridge/src/editor/textview.cpp:239
+msgid "Smaller Text"
+msgstr "Kleinerer Text"
+
 #: src/tinox/ide/diagnostics/Problems.tnx:37
 msgid "Source"
 msgstr "Quelle"
 
-#: src/tinox/ide/editor/Documents.tnx:101
+#: src/tinox/ide/editor/Documents.tnx:102
 #, no-c-format
 msgid "Split &Down"
 msgstr "Nach &unten teilen"
 
-#: src/tinox/ide/editor/Documents.tnx:100
+#: src/tinox/ide/editor/Documents.tnx:101
 #, no-c-format
 msgid "Split &Right"
 msgstr "Nach &rechts teilen"
+
+#: bridge/src/editor/textview.cpp:240
+msgid "Standard Text Size"
+msgstr "Normale Textgröße"
 
 #: src/tinox/ide/debug/DebugService.tnx:132
 #, no-c-format
@@ -888,11 +1121,13 @@ msgstr "Terminal"
 msgid "Test"
 msgstr "Test"
 
-#: src/tinox/ide/build/BuildService.tnx:561
+#: src/tinox/ide/build/BuildService.tnx:578
 msgid "Test discovery failed; the earlier tests are kept"
-msgstr "Die Testerkennung ist fehlgeschlagen; die bisherigen Tests bleiben erhalten"
+msgstr ""
+"Die Testerkennung ist fehlgeschlagen; die bisherigen Tests bleiben erhalten"
 
-#: src/tinox/ide/build/BuildService.tnx:302 src/tinox/ide/build/BuildService.tnx:93
+#: src/tinox/ide/build/BuildService.tnx:302
+#: src/tinox/ide/build/BuildService.tnx:93
 msgid "Tests"
 msgstr "Tests"
 
@@ -917,6 +1152,11 @@ msgstr "Tinox-Compiler"
 msgid "Toggle &Breakpoint"
 msgstr "&Haltepunkt umschalten"
 
+#: bridge/src/editor/textview.cpp:266
+#, no-c-format
+msgid "Toggle Co&mment"
+msgstr "Ko&mmentar umschalten"
+
 #: src/tinox/ide/lsp/LanguageService.tnx:62
 msgid "Tools"
 msgstr "Werkzeuge"
@@ -925,7 +1165,7 @@ msgstr "Werkzeuge"
 msgid "Type"
 msgstr "Typ"
 
-#: src/tinox/ide/workspace/Workspace.tnx:540
+#: src/tinox/ide/workspace/Workspace.tnx:541
 msgid "Undo"
 msgstr "Rückgängig"
 
@@ -933,9 +1173,19 @@ msgstr "Rückgängig"
 msgid "Undo Rename Across Files"
 msgstr "Umbenennung in allen Dateien rückgängig machen"
 
-#: src/tinox/ide/editor/Documents.tnx:1087 src/tinox/ide/editor/Documents.tnx:718
+#: bridge/src/editor/textview.cpp:268
+msgid "Unfold All"
+msgstr "Alles ausklappen"
+
+#: src/tinox/ide/editor/Documents.tnx:1090
+#: src/tinox/ide/editor/Documents.tnx:719
 msgid "Unsaved Changes"
 msgstr "Ungespeicherte Änderungen"
+
+#: bridge/src/editor/textdocument.cpp:217
+msgctxt "name of a document without a file"
+msgid "Untitled"
+msgstr "Unbenannt"
 
 #: src/tinox/ide/debug/DebugService.tnx:96
 msgid "Value"
@@ -945,11 +1195,20 @@ msgstr "Wert"
 msgid "Variables"
 msgstr "Variablen"
 
-#: src/tinox/ide/IdeApp.tnx:175 src/tinox/ide/IdeApp.tnx:176 src/tinox/ide/IdeApp.tnx:177 src/tinox/ide/IdeApp.tnx:178
+#: src/tinox/ide/IdeApp.tnx:177 src/tinox/ide/IdeApp.tnx:178
+#: src/tinox/ide/IdeApp.tnx:179 src/tinox/ide/IdeApp.tnx:180
 msgid "View"
 msgstr "Ansicht"
 
+#: bridge/src/editor/textview.cpp:53
+msgctxt "a problem in the code"
+msgid "warning"
+msgstr "Warnung"
+
 #: src/tinox/ide/app/MainWindow.tnx:73
 msgid "Welcome"
-
 msgstr "Willkommen"
+
+#: bridge/src/editor/searchbar.cpp:35
+msgid "Whole words"
+msgstr "Ganze Wörter"

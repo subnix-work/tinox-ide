@@ -9,7 +9,7 @@ The status bar shows error/warning counts and any information/hint counts.
 Click a problem to navigate to its UTF-16 location. **F8** and **Shift+F8** select
 the next/previous problem with wrapping in displayed order (also in the Go menu).
 **View → Show Problems** reveals the panel. Selecting a file group does not jump
-into the editor. Decorations use KTextEditor's existing moving ranges, squiggles,
+into the editor. Decorations are the text component's notes: squiggles that move with the text,
 gutter marks and HTML-escaped diagnostic hover text.
 
 ## Server configuration and lifetime

@@ -1,7 +1,7 @@
 # Tinox IDE user manual
 
 Tinox IDE is a Linux development environment built with KDE Frameworks and
-KTextEditor. This development preview supports project editing, Tinox language
+the text editor of the Tinox Desktop. This development preview supports project editing, Tinox language
 assistance, builds, running programs and a test explorer. Full debugger integration
 and the accessibility review are still separate work items.
 
