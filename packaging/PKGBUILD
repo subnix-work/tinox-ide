@@ -7,7 +7,7 @@ arch=('x86_64')
 url='https://github.com/subnix-work/tinox-ide'
 license=('MIT' 'Apache-2.0')
 depends=('qt6-base' 'qt6-declarative' 'kparts' 'kcoreaddons' 'ki18n' 'kcrash' 'kdbusaddons'
-         'kconfig' 'kwidgetsaddons' 'knotifications' 'gc')
+         'knotifications' 'gc')
 makedepends=('git' 'cmake' 'ninja' 'extra-cmake-modules' 'clang' 'patchelf' 'pkgconf')
 optdepends=('konsole: embedded interactive terminal' 'breeze: KDE widget style'
             'ripgrep: project search' 'clang: compile Tinox applications')

@@ -1,12 +1,10 @@
 #include "widget.h"
 
 #include "../bridge.h"
+#include "../config/file.h"
 #include "../i18n.h"
 #include "ansidecoder.h"
 #include "tinoxkde.h"
-
-#include <KConfigGroup>
-#include <KSharedConfig>
 
 #include <QAccessible>
 #include <QApplication>
@@ -1480,11 +1478,14 @@ Reply appendText(Bridge &b, const QJsonObject &cmd)
     return Reply::success();
 }
 
-KConfigGroup stateGroup(const QJsonObject &cmd)
+config::File::Ptr stateFile(const QJsonObject &cmd)
 {
-    const QString file = cmd.value(QStringLiteral("file")).toString();
-    KSharedConfigPtr config = file.isEmpty() ? KSharedConfig::openConfig() : KSharedConfig::openConfig(file, KConfig::SimpleConfig);
-    return KConfigGroup(config, cmd.value(QStringLiteral("group")).toString(QStringLiteral("Window")));
+    return config::File::open(cmd.value(QStringLiteral("file")).toString());
+}
+
+config::Group stateGroup(const config::File::Ptr &file, const QJsonObject &cmd)
+{
+    return file->group(cmd.value(QStringLiteral("group")).toString(QStringLiteral("Window")));
 }
 
 Reply saveState(Bridge &b, const QJsonObject &cmd)
@@ -1494,18 +1495,21 @@ Reply saveState(Bridge &b, const QJsonObject &cmd)
     if (!m) {
         return fail;
     }
-    KConfigGroup g = stateGroup(cmd);
+    const config::File::Ptr file = stateFile(cmd);
+    config::Group g = stateGroup(file, cmd);
     QWidget *w = m->rootWidget;
-    g.writeEntry("geometry", w->saveGeometry());
+    g.write(QStringLiteral("geometry"), w->saveGeometry());
     if (auto *mw = qobject_cast<QMainWindow *>(w)) {
-        g.writeEntry("windowState", mw->saveState());
+        g.write(QStringLiteral("windowState"), mw->saveState());
     }
     walk(*m->root, [&g](Node &n) {
         if (auto *s = qobject_cast<QSplitter *>(n.widget.data())) {
-            g.writeEntry(QStringLiteral("splitter.") + n.key, s->sizes());
+            g.write(QStringLiteral("splitter.") + n.key, s->sizes());
         }
     });
-    g.sync();
+    if (!file->sync()) {
+        return Reply::failure(TKDE_E_FAILED, QStringLiteral("could not write %1").arg(file->name()));
+    }
     return Reply::success();
 }
 
@@ -1516,20 +1520,21 @@ Reply restoreState(Bridge &b, const QJsonObject &cmd)
     if (!m) {
         return fail;
     }
-    KConfigGroup g = stateGroup(cmd);
+    const config::File::Ptr file = stateFile(cmd);
+    config::Group g = stateGroup(file, cmd);
     QWidget *w = m->rootWidget;
     bool any = false;
-    if (g.hasKey("geometry")) {
-        any = w->restoreGeometry(g.readEntry("geometry", QByteArray())) || any;
+    if (g.has(QStringLiteral("geometry"))) {
+        any = w->restoreGeometry(g.read(QStringLiteral("geometry"), QByteArray())) || any;
     }
     if (auto *mw = qobject_cast<QMainWindow *>(w)) {
-        if (g.hasKey("windowState")) {
-            any = mw->restoreState(g.readEntry("windowState", QByteArray())) || any;
+        if (g.has(QStringLiteral("windowState"))) {
+            any = mw->restoreState(g.read(QStringLiteral("windowState"), QByteArray())) || any;
         }
     }
     walk(*m->root, [&g, &any](Node &n) {
         if (auto *s = qobject_cast<QSplitter *>(n.widget.data())) {
-            const QList<int> sizes = g.readEntry(QStringLiteral("splitter.") + n.key, QList<int>());
+            const QList<int> sizes = g.read(QStringLiteral("splitter.") + n.key, QList<int>());
             if (!sizes.isEmpty()) {
                 s->setSizes(sizes);
                 any = true;

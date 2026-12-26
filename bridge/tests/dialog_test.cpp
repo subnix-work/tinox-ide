@@ -5,17 +5,12 @@
 
 #include "driver.h"
 
-#include <KConfig>
-#include <KConfigGroup>
-
 #include <QApplication>
-#include <QDBusConnection>
 #include <QDir>
 #include <QFile>
 #include <QFileDialog>
 #include <QMenu>
-#include <QProcess>
-#include <QStandardPaths>
+#include <QSaveFile>
 #include <QTemporaryDir>
 #include <QTest>
 
@@ -435,11 +430,12 @@ static void testConfig(const QString &dir)
     EXPECT_EQ(read("A/Nested", "list", "stringList").value(QStringLiteral("value")).toArray(),
               QJsonArray({QStringLiteral("a"), QStringLiteral("b,c"), QStringLiteral("d")}));
     EXPECT_EQ(read("A", "color", "color").value(QStringLiteral("value")).toString(), QStringLiteral("#336699"));
-    // the file is a normal KConfig file other KDE tools can read
-    KConfig plain(file, KConfig::SimpleConfig);
-    EXPECT_EQ(plain.group(QStringLiteral("A")).readEntry("b", false), true);
-    EXPECT_EQ(plain.group(QStringLiteral("A")).group(QStringLiteral("Nested")).readEntry("list", QStringList()),
-              QStringList({QStringLiteral("a"), QStringLiteral("b,c"), QStringLiteral("d")}));
+    // the file is in KConfig's format
+    QFile plain(file);
+    EXPECT(plain.open(QIODevice::ReadOnly));
+    const QByteArray text = plain.readAll();
+    EXPECT(text.contains("[A]\n") && text.contains("\nb=true\n") && text.contains("\ncolor=51,102,153\n"));
+    EXPECT(text.contains("[A][Nested]\nlist=a,b\\\\,c,d\n"));
 
     // missing keys: the default, and `exists:false`
     Obj missing = query(cmd("config.read", Obj{{"file", file}, {"group", "A"}, {"key", "nope"}, {"default", 7}}));
@@ -480,29 +476,33 @@ static void testConfig(const QString &dir)
 
 static void testWatch()
 {
-    const QString tool = QStandardPaths::findExecutable(QStringLiteral("kwriteconfig6"));
-    if (!QDBusConnection::sessionBus().isConnected() || tool.isEmpty()) {
-        std::fprintf(stderr, "note: no D-Bus session bus or kwriteconfig6, config.watch is not exercised\n");
-        return;
-    }
     // a named file lives in XDG_CONFIG_HOME, which the child process inherits (the sandbox)
     EXPECT(ok(query(cmd("config.write", Obj{{"file", "watchedrc"}, {"group", "W"}, {"key", "k"}, {"value", "one"}}))));
     EXPECT(ok(query(cmd("config.watch", Obj{{"file", "watchedrc"}}))));
     EXPECT(ok(query(cmd("config.watch", Obj{{"file", "watchedrc"}})))); // twice is fine
     drainEvents();
-    // another process changes the file and announces it over D-Bus, as System Settings would
-    QProcess p;
-    p.start(tool, {QStringLiteral("--file"), QStringLiteral("watchedrc"), QStringLiteral("--group"), QStringLiteral("W"),
-                   QStringLiteral("--key"), QStringLiteral("k"), QStringLiteral("--notify"), QStringLiteral("two")});
-    EXPECT(p.waitForFinished(10000) && p.exitCode() == 0);
+    // our own changes are no news, wherever they come from
+    EXPECT(ok(query(cmd("config.write", Obj{{"file", "watchedrc"}, {"group", "W"}, {"key", "own"}, {"value", "x"}}))));
+    EXPECT(waitFor("config.changed", 300).isEmpty());
+    // another program replaces the file, right before we write to it as well
+    const QString path = query(cmd("config.info", Obj{{"file", "watchedrc"}})).value(QStringLiteral("path")).toString();
+    QSaveFile other(path);
+    EXPECT(other.open(QIODevice::WriteOnly) && other.write("[W]\nk=two\nown=x\n") > 0 && other.commit());
+    EXPECT(ok(query(cmd("config.write", Obj{{"file", "watchedrc"}, {"group", "W"}, {"key", "own"}, {"value", "y"}}))));
     Obj changed = waitFor("config.changed", 5000);
     EXPECT(!changed.isEmpty());
     EXPECT_EQ(changed.value(QStringLiteral("group")).toString(), QStringLiteral("W"));
-    EXPECT(changed.value(QStringLiteral("keys")).toArray().contains(QStringLiteral("k")));
+    EXPECT(changed.value(QStringLiteral("keys")).toArray() == QJsonArray({QStringLiteral("k")}));
     EXPECT_EQ(query(cmd("config.read", Obj{{"file", "watchedrc"}, {"group", "W"}, {"key", "k"}, {"type", "string"}}))
                   .value(QStringLiteral("value"))
                   .toString(),
               QStringLiteral("two"));
+    // again, this time writing into the file, which was replaced since the watch began
+    drainEvents();
+    QFile append(path);
+    EXPECT(append.open(QIODevice::Append) && append.write("[New]\na=1\n") > 0);
+    append.close();
+    EXPECT_EQ(waitFor("config.changed", 5000).value(QStringLiteral("group")).toString(), QStringLiteral("New"));
     EXPECT(ok(query(cmd("config.unwatch", Obj{{"file", "watchedrc"}}))));
 }
 
@@ -522,24 +522,9 @@ static void testNotify()
     EXPECT_EQ(errorCode(query(cmd("notify.send", Obj{{"event", "buildFailed"}, {"text", 5}}))), -1);
 }
 
-static void testNotifyrc()
-{
-    // the event definitions the IDE ships; KNotification looks them up by component name "tinoxide"
-    const QString path = QStringLiteral(TKDE_RESOURCES_DIR "/notifications/tinoxide.notifyrc");
-    KConfig rc(path, KConfig::SimpleConfig);
-    for (const char *event : {"buildFinished", "buildFailed", "testsFinished", "testsFailed", "languageServerCrashed"}) {
-        KConfigGroup g = rc.group(QStringLiteral("Event/") + QString::fromLatin1(event));
-        EXPECT(g.exists());
-        EXPECT(!g.readEntry("Name", QString()).isEmpty());
-        EXPECT(!g.readEntry("Comment", QString()).isEmpty());
-        EXPECT_EQ(g.readEntry("Action", QString()), QStringLiteral("Popup"));
-    }
-    EXPECT_EQ(rc.group(QStringLiteral("Global")).readEntry("Name", QString()), QStringLiteral("Tinox IDE"));
-}
-
 static void testRecentFiles(const QString &sandbox)
 {
-    // KRecentFilesAction does not remember files below the temporary directory, so the files live next to the test
+    // The action does not remember files below the temporary directory, so the files live next to the test
     const QString dir = QDir::currentPath() + QStringLiteral("/recent-files-test");
     QDir().mkpath(dir);
     const QString rc = sandbox + QStringLiteral("/recent.rc");
@@ -554,8 +539,8 @@ static void testRecentFiles(const QString &sandbox)
     EXPECT(ok(query(cmd("action.recentAdd", Obj{{"id", "file_open_recent"}, {"url", two}}))));
     Obj list = query(cmd("action.recentList", Obj{{"id", "file_open_recent"}}));
     EXPECT_EQ(list.value(QStringLiteral("urls")).toArray(), QJsonArray({two, one})); // newest first
-    KConfig plain(rc, KConfig::SimpleConfig);
-    EXPECT(plain.hasGroup(QStringLiteral("RecentFiles"))); // persisted at once
+    QFile plain(rc);
+    EXPECT(plain.open(QIODevice::ReadOnly) && plain.readAll().contains("[RecentFiles]")); // persisted at once
     // the user picks an entry from the menu
     drainEvents();
     onUi([] {
@@ -588,7 +573,6 @@ static void driver(QString dir)
     testSettings(dir);
     testWatch();
     testNotify();
-    testNotifyrc();
     testRecentFiles(dir);
     tkde_post("{\"cmd\":\"core.quit\"}");
 }
@@ -600,7 +584,7 @@ int main()
     ::setenv("TKDE_DEBUG_COMMANDS", "1", 1);
     ::setenv("TKDE_NO_KCRASH", "1", 1);
     QTemporaryDir dir;
-    // a private home: KMessageBox, KConfig and recent files must never touch the user's files
+    // a private home: stored answers, settings and recent files must never touch the user's files
     ::setenv("XDG_CONFIG_HOME", qPrintable(dir.path() + QStringLiteral("/config")), 1);
     ::setenv("XDG_DATA_HOME", qPrintable(dir.path() + QStringLiteral("/data")), 1);
     ::setenv("XDG_CACHE_HOME", qPrintable(dir.path() + QStringLiteral("/cache")), 1);

@@ -33,7 +33,7 @@ include(KDECMakeSettings)
 include(KDECompilerSettings NO_POLICY_SCOPE)
 
 find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS Core Widgets Quick QuickWidgets DBus)
-find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS Parts CoreAddons I18n Crash DBusAddons Config WidgetsAddons Notifications)
+find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS Parts CoreAddons I18n Crash DBusAddons Notifications)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(GC REQUIRED IMPORTED_TARGET bdw-gc)
 find_package(Threads REQUIRED)
@@ -48,13 +48,13 @@ add_library(tinoxkde SHARED
     src/editor/editor.cpp src/editor/textdocument.cpp src/editor/textview.cpp src/editor/searchbar.cpp src/editor/options.cpp
     src/editor/annotations.cpp src/editor/assistance.cpp src/editor/positions.cpp
     src/widget/widget.cpp src/action/action.cpp src/action/standard.cpp src/action/recent.cpp src/action/shortcuts.cpp src/model/model.cpp
-    src/dialog/dialog.cpp src/dialog/config.cpp src/dialog/notify.cpp)
+    src/config/file.cpp src/dialog/dialog.cpp src/dialog/config.cpp src/dialog/notify.cpp)
 qt_add_resources(tinoxkde languages PREFIX /tinoxide/syntax BASE "${CMAKE_CURRENT_SOURCE_DIR}/text/syntax" FILES ${_languages})
 target_include_directories(tinoxkde PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
     $<INSTALL_INTERFACE:${KDE_INSTALL_INCLUDEDIR}>)
 target_include_directories(tinoxkde PRIVATE src common "${CMAKE_CURRENT_BINARY_DIR}/generated")
-target_link_libraries(tinoxkde PRIVATE tdxtextwidget Qt6::Core Qt6::Widgets KF6::Parts KF6::CoreAddons KF6::I18n KF6::Crash KF6::DBusAddons KF6::ConfigCore KF6::WidgetsAddons KF6::Notifications PkgConfig::GC)
+target_link_libraries(tinoxkde PRIVATE tdxtextwidget Qt6::Core Qt6::Widgets KF6::Parts KF6::CoreAddons KF6::I18n KF6::Crash KF6::DBusAddons KF6::Notifications PkgConfig::GC)
 set_target_properties(tinoxkde PROPERTIES
     VERSION ${PROJECT_VERSION}
     SOVERSION 1   # equals TKDE_ABI_VERSION (docs/abi.md, versioning)
@@ -194,12 +194,19 @@ if(BUILD_TESTING)
     set_tests_properties(terminal terminal_no_konsole PROPERTIES TIMEOUT 60)
 
     add_executable(dialog_test tests/dialog_test.cpp)
-    target_link_libraries(dialog_test PRIVATE tinoxkde Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Test Qt6::DBus KF6::ConfigCore Threads::Threads PkgConfig::GC)
+    target_link_libraries(dialog_test PRIVATE tinoxkde Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Test Threads::Threads PkgConfig::GC)
     set_target_properties(dialog_test PROPERTIES AUTOMOC OFF)
     target_compile_options(dialog_test PRIVATE -UQT_NO_CAST_FROM_ASCII -UQT_NO_CAST_TO_ASCII)
-    target_compile_definitions(dialog_test PRIVATE TKDE_RESOURCES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../resources")
     add_test(NAME dialog COMMAND dialog_test)
-    set_tests_properties(dialog PROPERTIES TIMEOUT 300)
+    set_tests_properties(dialog PROPERTIES TIMEOUT 300 ENVIRONMENT LANGUAGE=en)
+
+    # settings files, tested without the library around them
+    add_executable(config_test tests/config_test.cpp src/config/file.cpp)
+    target_compile_features(config_test PRIVATE cxx_std_20)
+    target_include_directories(config_test PRIVATE src)
+    target_link_libraries(config_test PRIVATE Qt6::Core Qt6::Gui Qt6::Test)
+    target_compile_definitions(config_test PRIVATE TKDE_RESOURCES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../resources")
+    add_test(NAME config COMMAND config_test)
 
     # The ABI contract, as plain C against the header: once with the real bridge, once with the
     # mock. Both must pass the same program (docs/testing.md).

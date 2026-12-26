@@ -23,11 +23,11 @@ when cancelled) and `filter`. These are `QFileDialog`s: under Plasma the KDE pla
 them into the KDE (KIO) dialog with places, bookmarks and remote locations; elsewhere Qt's own
 dialog appears.
 
-Recent files: define the KDE standard action `file_open_recent` (`action.define` with
+Recent files: define the standard action `file_open_recent` (`action.define` with
 `standard:true`), then `action.recentAdd {id, url, name?}`, `action.recentList {id}`,
 `action.recentClear {id}`; choosing an entry raises `action.recentSelected {id, url}`. The list is
 kept in the group `RecentFiles` of the file given to `action.configure` (default: the application's
-config). KDE leaves files below the temporary directory out of the list.
+config). Files below the temporary directory are left out of the list.
 
 ### Messages
 
@@ -38,8 +38,8 @@ config). KDE leaves files below the temporary directory out of the list.
   window's close button answer `cancel`, else `no`. `accepted` is false for those two.
 * `buttons: [{id, text, role: accept|reject|destructive|action}]` replaces the standard buttons;
   the result `button` is the id. `default` is the id with the focus, `cancel` the id Escape picks.
-* `dontAskAgain: "key"` adds KDE's "Do not ask again" box (yesNo and continueCancel). The answer is
-  stored where `KMessageBox` stores it (group `Notification Messages` of the application's
+* `dontAskAgain: "key"` adds a "Do not ask again" box (yesNo and continueCancel). The answer is
+  stored in the entry `key` as `KMessageBox` did (group `Notification Messages` of the application's
   config). When it is already stored the command replies `{suppressed:true}` without a dialog and
   the `dialog.result` event follows at once with `suppressed:true`. `dialog.resetDontAskAgain
   {key?}` switches one (or all) back on.
@@ -56,7 +56,7 @@ config). KDE leaves files below the temporary directory out of the list.
 ### Settings dialog from a description
 
 `dialog.settings {title?, file?, parent?, req?, pages:[{id, title, icon?, group?, fields:[...]}]}` builds a
-`KPageDialog` (list on the left) with OK, Apply, Cancel and Restore Defaults.
+dialog (list of pages on the left) with OK, Apply, Cancel and Restore Defaults.
 
 A field is `{key, label, type, default, group?, toolTip?}` with `type`: `bool`, `string`, `int`
 (`min`, `max`), `double` (`min`, `max`, `decimals`), `choice` (`choices`: strings or `{value, text}`)
@@ -69,11 +69,15 @@ default and is not stored yet stays out of the file) and raise `dialog.settingsA
 {"Group/key": value}}` so the logic can react at once. Restore Defaults changes the widgets only.
 `dialog.result` carries `accepted` and `applied`.
 
-## `config`: KConfig by group and key
+## `config`: settings files by group and key
+
+The class `config::File` (`bridge/src/config`, tests: `bridge/tests/config_test.cpp`) reads and writes
+KConfig's format with Qt only, see [ADR 0004](adr/0004-settings.md).
 
 The default file (`file` omitted) is the application's own: for the application `tinoxide` that
 is `~/.config/tinoxiderc`. A bare name is another file in the config directory; an absolute path
-is used as it is. Groups nest with `/` (`"Editor/Fonts"`). Writes go to disk at once.
+is used as it is. Groups nest with `/` (`"Editor/Fonts"`). Writes go to disk at once;
+what another program changed in the file meanwhile is kept, and so are comments.
 
 * `config.read {file?, group, key, type?, default?}` -> `{exists, value}`. `type` is `string`,
   `bool`, `int`, `double`, `stringList` or `color`; without it the type of `default` is used, and
@@ -84,11 +88,11 @@ is used as it is. Groups nest with `/` (`"Editor/Fonts"`). Writes go to disk at 
 * `config.readGroup {file?, group}` (stored text of every key), `config.groups {file?, group?}`,
   `config.delete {file?, group, key?}` (the group when no key), `config.info {file?}` -> `{name,
   path}`.
-* `config.watch {file?}` / `config.unwatch`: a `KConfigWatcher`. When another process (System
-  Settings, `kwriteconfig6 --notify`) changes the file, `config.changed {file, group, keys}` is
-  raised. Writes made by the bridge itself are not reported back.
+* `config.watch {file?}` / `config.unwatch`: when another program changes the file, `config.changed
+  {file, group, keys}` is raised for every group that differs (`group` is the whole path, `A/B`). Writes
+  made by the bridge itself are not reported back.
 
-The files are ordinary KConfig files; other KDE tools read them.
+KDE's tools (`kreadconfig6`, `kwriteconfig6`) read and write these files too.
 
 ## `notify`: KNotification
 

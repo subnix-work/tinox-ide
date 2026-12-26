@@ -2,7 +2,7 @@
 
 | Class | Job |
 |---|---|
-| `Settings` | Reads and writes the application's config file (`~/.config/tinoxiderc`) through KConfig. |
+| `Settings` | Reads and writes the application's config file (`~/.config/tinoxiderc`). |
 | `PrefDef` | The definition of one preference: group, key, label, default, kind (`bool`, `int`, `text`, `path`, `choice`), range or choices. |
 | `Preferences` | All definitions, their checks, and the live update: store key `pref.<group>.<key>` plus bus message `settings.changed {id, value}`. |
 | `ToolProbe` | Finds `tinox` and `tinox-lsp` in `PATH`, `~/.cargo/bin`, `~/.local/bin`, `/usr/local/bin`, `/usr/bin`; checks a path (exists, not a folder, executable). |

@@ -1,6 +1,5 @@
 #include "recent.h"
 
-#include <KConfigGroup>
 #include <KLocalizedString>
 
 #include <QDir>
@@ -49,11 +48,11 @@ QList<QUrl> RecentFiles::urls() const
     return out;
 }
 
-void RecentFiles::read(const KConfigGroup &group)
+void RecentFiles::read(const config::Group &group)
 {
     m_entries.clear();
     for (int i = 1; i <= MaxEntries; ++i) {
-        const QString file = group.readPathEntry(u"File%1"_s.arg(i), QString());
+        const QString file = group.read(u"File%1"_s.arg(i), QString());
         if (file.isEmpty()) {
             continue;
         }
@@ -62,21 +61,20 @@ void RecentFiles::read(const KConfigGroup &group)
             continue;
         }
         m_entries.removeIf([&url](const Entry &e) { return e.url == url; });
-        m_entries.prepend({url, group.readPathEntry(u"Name%1"_s.arg(i), url.fileName())});
+        m_entries.prepend({url, group.read(u"Name%1"_s.arg(i), url.fileName())});
     }
     rebuild();
 }
 
-void RecentFiles::write(KConfigGroup group) const
+void RecentFiles::write(config::Group group) const
 {
-    group.deleteGroup();
+    group.removeAll();
     int i = int(m_entries.size());
     for (const Entry &e : m_entries) {
-        group.writePathEntry(u"File%1"_s.arg(i), e.url.isLocalFile() ? e.url.toLocalFile() : e.url.toString());
-        group.writePathEntry(u"Name%1"_s.arg(i), e.name);
+        group.writePath(u"File%1"_s.arg(i), e.url.isLocalFile() ? e.url.toLocalFile() : e.url.toString());
+        group.writePath(u"Name%1"_s.arg(i), e.name);
         --i;
     }
-    group.sync();
 }
 
 void RecentFiles::rebuild()

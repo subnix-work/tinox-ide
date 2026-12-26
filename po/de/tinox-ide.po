@@ -26,10 +26,22 @@ msgctxt "@action"
 msgid "%1 &Handbook"
 msgstr "&Handbuch zu %1"
 
+#: src/tinox/ide/diagnostics/Problems.tnx:140
+msgid "%1 errors · %2 warnings"
+msgstr "%1 Fehler · %2 Warnungen"
+
 #: bridge/src/action/standard.cpp:262
 msgctxt "@info:tooltip"
 msgid "%1 Handbook"
 msgstr "Handbuch zu %1"
+
+#: src/tinox/ide/diagnostics/Problems.tnx:142
+msgid "%1 hints"
+msgstr "%1 Tipps"
+
+#: src/tinox/ide/diagnostics/Problems.tnx:141
+msgid "%1 information"
+msgstr "%1 Hinweise"
 
 #: bridge/src/action/shortcuts.cpp:247
 msgctxt "@info %1 is a shortcut, %2 an action"
@@ -63,6 +75,10 @@ msgid "%1 test found in %2"
 msgid_plural "%1 tests found in %2"
 msgstr[0] "%1 Test in %2 gefunden"
 msgstr[1] "%1 Tests in %2 gefunden"
+
+#: src/tinox/ide/settings/SettingsDialog.tnx:314
+msgid "%1 was not found; enter its path"
+msgstr "%1 wurde nicht gefunden; geben Sie den Pfad ein"
 
 #: src/tinox/ide/build/BuildService.tnx:592
 msgid "%2 failed: %1 error"
@@ -106,7 +122,7 @@ msgstr "&Erstellen"
 msgid "&Check"
 msgstr "&Prüfen"
 
-#: bridge/src/action/recent.cpp:93
+#: bridge/src/action/recent.cpp:91
 #, no-c-format
 msgctxt "@action the list of recent files"
 msgid "&Clear List"
@@ -292,7 +308,7 @@ msgctxt "@action"
 msgid "&Next Page"
 msgstr "&Nächste Seite"
 
-#: src/tinox/ide/diagnostics/Problems.tnx:40
+#: src/tinox/ide/diagnostics/Problems.tnx:41
 #, no-c-format
 msgid "&Next Problem"
 msgstr "&Nächstes Problem"
@@ -335,7 +351,7 @@ msgctxt "@action"
 msgid "&Previous Page"
 msgstr "V&orherige Seite"
 
-#: src/tinox/ide/diagnostics/Problems.tnx:41
+#: src/tinox/ide/diagnostics/Problems.tnx:42
 #, no-c-format
 msgid "&Previous Problem"
 msgstr "&Vorheriges Problem"
@@ -539,6 +555,11 @@ msgctxt "@info:tooltip"
 msgid "Add Bookmark"
 msgstr "Lesezeichen hinzufügen"
 
+#: src/tinox/ide/settings/SettingsDialog.tnx:123
+msgctxt "settings page"
+msgid "Appearance"
+msgstr "Erscheinungsbild"
+
 #: src/tinox/ide/navigation/NavigationService.tnx:117
 #: src/tinox/ide/navigation/NavigationService.tnx:83
 msgid "Apply Rename"
@@ -562,6 +583,11 @@ msgstr "Zurück"
 #: src/tinox/ide/build/BuildService.tnx:122
 #: src/tinox/ide/build/BuildService.tnx:123
 #: src/tinox/ide/build/BuildService.tnx:124
+msgid "Build"
+msgstr "Erstellen"
+
+#: src/tinox/ide/settings/SettingsDialog.tnx:121
+msgctxt "settings page"
 msgid "Build"
 msgstr "Erstellen"
 
@@ -591,6 +617,7 @@ msgstr "Aufrufstapel"
 msgid "Call Stack"
 msgstr "Aufrufstapel"
 
+#: bridge/src/dialog/dialog.cpp:437
 #: src/tinox/ide/navigation/NavigationService.tnx:117
 #: src/tinox/ide/search/FindInFiles.tnx:145
 msgid "Cancel"
@@ -623,7 +650,7 @@ msgstr ""
 "%1 kann nicht gespeichert werden:\n"
 "%2"
 
-#: src/tinox/ide/settings/SettingsDialog.tnx:229
+#: src/tinox/ide/settings/SettingsDialog.tnx:253
 msgid "Changes are saved and applied at once."
 msgstr "Änderungen werden sofort gespeichert und angewendet."
 
@@ -637,7 +664,7 @@ msgctxt "@info:tooltip"
 msgid "Clear"
 msgstr "Alles löschen"
 
-#: src/tinox/ide/settings/SettingsDialog.tnx:230
+#: src/tinox/ide/settings/SettingsDialog.tnx:254
 msgid "Close"
 msgstr "Schließen"
 
@@ -674,7 +701,7 @@ msgid "Closed the project"
 msgstr "Projekt geschlossen"
 
 #: src/tinox/ide/build/BuildService.tnx:90
-#: src/tinox/ide/diagnostics/Problems.tnx:37
+#: src/tinox/ide/diagnostics/Problems.tnx:38
 msgid "Code"
 msgstr "Code"
 
@@ -721,7 +748,7 @@ msgstr "&Benachrichtigungen festlegen …"
 msgid "Configure Editor"
 msgstr "Editor einrichten"
 
-#: src/tinox/ide/settings/SettingsDialog.tnx:243
+#: src/tinox/ide/settings/SettingsDialog.tnx:267
 msgid "Configure Editor…"
 msgstr "Editor einrichten…"
 
@@ -751,7 +778,7 @@ msgctxt "@info:tooltip"
 msgid "Configure Notifications"
 msgstr "Benachrichtigungen festlegen"
 
-#: src/tinox/ide/settings/SettingsDialog.tnx:247
+#: src/tinox/ide/settings/SettingsDialog.tnx:271
 msgid "Configure Shortcuts…"
 msgstr "Tastenkürzel einrichten…"
 
@@ -765,6 +792,10 @@ msgstr "Werk&zeugleisten einrichten …"
 msgctxt "@info:tooltip"
 msgid "Configure Toolbars"
 msgstr "Werkzeugleisten einrichten"
+
+#: bridge/src/dialog/dialog.cpp:247
+msgid "Continue"
+msgstr "Fortfahren"
 
 #: bridge/src/action/standard.cpp:85
 msgctxt "@info:tooltip"
@@ -820,6 +851,10 @@ msgctxt "@title:column"
 msgid "Default"
 msgstr "Standard"
 
+#: src/tinox/ide/settings/SettingsDialog.tnx:293
+msgid "Default (follows the colour scheme)"
+msgstr "Standard (folgt dem Farbschema)"
+
 #: src/tinox/ide/workspace/Workspace.tnx:492
 #: src/tinox/ide/workspace/Workspace.tnx:520
 msgid "Delete"
@@ -863,6 +898,10 @@ msgctxt "@info:tooltip"
 msgid "Display the window in full screen"
 msgstr "Fenster im Vollbildmodus anzeigen"
 
+#: bridge/src/dialog/dialog.cpp:326
+msgid "Do not ask again"
+msgstr "Nicht erneut fragen"
+
 #: src/tinox/ide/editing/EditService.tnx:52
 #: src/tinox/ide/editing/EditService.tnx:53
 #: src/tinox/ide/editing/EditService.tnx:54
@@ -874,6 +913,11 @@ msgstr "Bearbeiten"
 msgctxt "@info:tooltip"
 msgid "Edit Bookmarks"
 msgstr "Lesezeichen bearbeiten"
+
+#: src/tinox/ide/settings/SettingsDialog.tnx:119
+msgctxt "settings page"
+msgid "Editor"
+msgstr "Editor"
 
 #: bridge/src/editor/textview.cpp:81
 msgctxt "accessible name of the text editor, %1 is the file name"
@@ -992,7 +1036,7 @@ msgstr "Pro&jektbaum fokussieren"
 msgid "Fold All"
 msgstr "Alles einklappen"
 
-#: src/tinox/ide/settings/SettingsDialog.tnx:243
+#: src/tinox/ide/settings/SettingsDialog.tnx:267
 msgid "Fonts, indentation, ..."
 msgstr "Schriften, Einrückung, …"
 
@@ -1014,8 +1058,13 @@ msgstr "Vorwärts"
 msgid "Frame"
 msgstr "Frame"
 
-#: src/tinox/ide/diagnostics/Problems.tnx:40
+#: src/tinox/ide/settings/SettingsDialog.tnx:118
+msgctxt "settings page"
+msgid "General"
+msgstr "Allgemein"
+
 #: src/tinox/ide/diagnostics/Problems.tnx:41
+#: src/tinox/ide/diagnostics/Problems.tnx:42
 #: src/tinox/ide/navigation/NavigationService.tnx:80
 #: src/tinox/ide/navigation/NavigationService.tnx:81
 msgid "Go"
@@ -1123,9 +1172,14 @@ msgstr "Hinweis"
 msgid "Keep a backup copy (name~) when saving"
 msgstr "Beim Speichern eine Sicherungskopie (name~) behalten"
 
-#: src/tinox/ide/settings/SettingsDialog.tnx:247
+#: src/tinox/ide/settings/SettingsDialog.tnx:271
 msgid "Keyboard"
 msgstr "Tastatur"
+
+#: src/tinox/ide/settings/SettingsDialog.tnx:120
+msgctxt "settings page"
+msgid "Language Server"
+msgstr "Sprachserver"
 
 #: src/tinox/ide/settings/Preferences.tnx:54
 msgid "Language server (tinox-lsp)"
@@ -1146,7 +1200,7 @@ msgstr "Zeilen lassen sich ein&klappen"
 
 #: src/tinox/ide/build/BuildService.tnx:90
 #: src/tinox/ide/debug/DebugService.tnx:96
-#: src/tinox/ide/diagnostics/Problems.tnx:37
+#: src/tinox/ide/diagnostics/Problems.tnx:38
 msgid "Location"
 msgstr "Ort"
 
@@ -1164,7 +1218,7 @@ msgid "Match case"
 msgstr "Groß-/Kleinschreibung beachten"
 
 #: src/tinox/ide/build/BuildService.tnx:90
-#: src/tinox/ide/diagnostics/Problems.tnx:37
+#: src/tinox/ide/diagnostics/Problems.tnx:38
 msgid "Message"
 msgstr "Meldung"
 
@@ -1310,7 +1364,7 @@ msgstr "Gliederung"
 msgid "Output"
 msgstr "Ausgabe"
 
-#: src/tinox/ide/settings/SettingsDialog.tnx:52
+#: src/tinox/ide/settings/SettingsDialog.tnx:55
 msgid "Page"
 msgstr "Seite"
 
@@ -1639,16 +1693,26 @@ msgstr "Vergrößerung auswählen"
 msgid "Selected: %1"
 msgstr "Ausgewählt: %1"
 
+#: src/tinox/ide/settings/SettingsDialog.tnx:129
+msgid "Semantic %1 colour (#RRGGBB, empty = theme)"
+msgstr "Semantische Farbe für %1 (#RRGGBB, leer = Farbschema)"
+
+#: src/tinox/ide/settings/SettingsDialog.tnx:124
+msgctxt "settings page"
+msgid "Semantic Colours"
+msgstr "Semantische Farben"
+
 #: bridge/src/action/standard.cpp:60
 msgctxt "@info:tooltip"
 msgid "Send document by mail"
 msgstr "Das Dokument als E-Mail versenden"
 
-#: src/tinox/ide/settings/SettingsDialog.tnx:226
+#: bridge/src/dialog/dialog.cpp:575
+#: src/tinox/ide/settings/SettingsDialog.tnx:250
 msgid "Settings pages"
 msgstr "Einstellungsseiten"
 
-#: src/tinox/ide/settings/SettingsDialog.tnx:222
+#: src/tinox/ide/settings/SettingsDialog.tnx:246
 msgid "Settings — Tinox IDE"
 msgstr "Einstellungen — Tinox IDE"
 
@@ -1659,6 +1723,11 @@ msgstr "Shell-Beispiel"
 #: bridge/src/action/shortcuts.cpp:71
 msgctxt "@title:column"
 msgid "Shortcut"
+msgstr "Tastenkürzel"
+
+#: src/tinox/ide/settings/SettingsDialog.tnx:122
+msgctxt "settings page"
+msgid "Shortcuts"
 msgstr "Tastenkürzel"
 
 #: bridge/src/action/standard.cpp:232
@@ -1672,7 +1741,7 @@ msgstr "&Menüleiste anzeigen"
 msgid "Show &Outline"
 msgstr "&Gliederung anzeigen"
 
-#: src/tinox/ide/diagnostics/Problems.tnx:39
+#: src/tinox/ide/diagnostics/Problems.tnx:40
 #, no-c-format
 msgid "Show &Problems"
 msgstr "&Probleme anzeigen"
@@ -1740,7 +1809,7 @@ msgstr "Größe"
 msgid "Smaller Text"
 msgstr "Kleinerer Text"
 
-#: src/tinox/ide/diagnostics/Problems.tnx:37
+#: src/tinox/ide/diagnostics/Problems.tnx:38
 msgid "Source"
 msgstr "Quelle"
 
@@ -1868,6 +1937,10 @@ msgstr "Ungespeicherte Änderungen"
 msgctxt "name of a document without a file"
 msgid "Untitled"
 msgstr "Unbenannt"
+
+#: src/tinox/ide/settings/SettingsDialog.tnx:318
+msgid "Using %1"
+msgstr "Verwendet wird %1"
 
 #: src/tinox/ide/debug/DebugService.tnx:96
 msgid "Value"

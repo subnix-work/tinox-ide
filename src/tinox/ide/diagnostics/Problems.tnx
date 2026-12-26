@@ -4,6 +4,7 @@ import tinox.ide.app.CommandContext
 import tinox.ide.app.MainWindow
 import tinox.ide.app.IdeCommand
 import tinox.ide.app.Store
+import tinox.ide.app.Tr
 import tinox.ide.editor.Documents
 import tinox.ide.editor.OpenFile
 import tinox.ide.ui.Diagnostic
@@ -136,9 +137,9 @@ namespace tinox.ide.diagnostics
             store.setInt("problems.information", information)
             store.setInt("problems.hints", hints)
             store.setInt("problems.total", errors + warnings + information + hints)
-            var summary: String = errors.toString() + " errors · " + warnings.toString() + " warnings"
-            if (information > 0) { summary = summary + " · " + information.toString() + " information" }
-            if (hints > 0) { summary = summary + " · " + hints.toString() + " hints" }
+            var summary: String = Tr::f("%1 errors · %2 warnings", [errors.toString(), warnings.toString()])
+            if (information > 0) { summary = summary + " · " + Tr::f("%1 information", [information.toString()]) }
+            if (hints > 0) { summary = summary + " · " + Tr::f("%1 hints", [hints.toString()]) }
             store.set("problems.summary", summary)
             this.window.registry.refresh()
         }
