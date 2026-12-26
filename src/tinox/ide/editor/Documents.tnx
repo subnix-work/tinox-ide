@@ -93,7 +93,7 @@ namespace tinox.ide.editor
             this.registry.registerAll([
                 IdeCommand::standard("file_open").run((c: CommandContext) => this.chooseAndOpen()),
                 IdeCommand::standard("file_save").enabledWhen((s: Store) => s.getBool("editor.activeModified")).run((c: CommandContext) => this.saveActive()),
-                IdeCommand::standard("file_save_as").enabledWhen(has).run((c: CommandContext) => this.saveActiveAs()),
+                IdeCommand::standard("file_save_as").shortcut("Ctrl+Alt+S").enabledWhen(has).run((c: CommandContext) => this.saveActiveAs()),
                 IdeCommand::standard("file_close").enabledWhen(has).run((c: CommandContext) => this.closeActive()),
                 IdeCommand::create("file.saveAll", "Save A&ll").icon("document-save-all").shortcut("Ctrl+Shift+S").category("File").enabledWhen((s: Store) => s.getInt("editor.modifiedCount") > 0).run((c: CommandContext) => this.saveAll()),
                 IdeCommand::create("file.closeAll", "Close All &Files").icon("window-close").category("File").enabledWhen(has).run((c: CommandContext) => this.closeAll((ok: Bool) => this.closed(ok))),

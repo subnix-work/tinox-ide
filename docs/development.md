@@ -9,7 +9,7 @@ tests the script itself and runs as part of `make test`.
 | Component | Minimum | Why |
 |---|---|---|
 | Qt 6 | 6.6 | Widgets, Core; the bridge targets Qt 6 only |
-| KDE Frameworks | 6.5 | Config, CoreAddons, I18n, Crash, DBusAddons, XmlGui, KIO, Notifications, Parts |
+| KDE Frameworks | 6.5 | Config, CoreAddons, I18n, Crash, DBusAddons, KIO, Notifications, Parts |
 | extra-cmake-modules | 6.5 | `KDEInstallDirs`, `KDECMakeSettings`, `KDECompilerSettings` |
 | CMake | 3.20 | |
 | `tinox` | 2.9.11 (see below) | `[native]` section, `extern fn` ABI, `--message-format=json` |
@@ -24,7 +24,7 @@ Linux only, like Tinox itself.
 
 ```sh
 sudo pacman -S --needed qt6-base qt6-declarative extra-cmake-modules kconfig \
-  kcoreaddons ki18n kcrash kdbusaddons kxmlgui kio knotifications kparts \
+  kcoreaddons ki18n kcrash kdbusaddons kio knotifications kparts \
   breeze cmake ninja clang pkgconf gc gdb gettext
 ```
 
@@ -32,7 +32,7 @@ sudo pacman -S --needed qt6-base qt6-declarative extra-cmake-modules kconfig \
 
 ```sh
 sudo apt install qt6-base-dev qt6-declarative-dev extra-cmake-modules \
-  libkf6config-dev libkf6coreaddons-dev libkf6i18n-dev libkf6crash-dev libkf6dbusaddons-dev libkf6xmlgui-dev \
+  libkf6config-dev libkf6coreaddons-dev libkf6i18n-dev libkf6crash-dev libkf6dbusaddons-dev \
   libkf6kio-dev \
   libkf6notifications-dev libkf6parts-dev breeze cmake ninja-build clang pkg-config libgc-dev gdb gettext
 ```
@@ -41,7 +41,7 @@ sudo apt install qt6-base-dev qt6-declarative-dev extra-cmake-modules \
 
 ```sh
 sudo dnf install qt6-qtbase-devel qt6-qtdeclarative-devel extra-cmake-modules \
-  kf6-kconfig-devel kf6-kcoreaddons-devel kf6-ki18n-devel kf6-kcrash-devel kf6-kdbusaddons-devel kf6-kxmlgui-devel \
+  kf6-kconfig-devel kf6-kcoreaddons-devel kf6-ki18n-devel kf6-kcrash-devel kf6-kdbusaddons-devel \
   kf6-kio-devel \
   kf6-knotifications-devel kf6-kparts-devel breeze cmake ninja-build clang pkgconf-pkg-config \
   gc-devel gdb gettext

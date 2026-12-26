@@ -1,4 +1,4 @@
-// The `action` namespace: KDE actions, menus, toolbars and shortcuts (docs/action.md).
+// The `action` namespace: actions, menus, toolbars and shortcuts (docs/action.md).
 #ifndef TINOXKDE_ACTION_H
 #define TINOXKDE_ACTION_H
 
