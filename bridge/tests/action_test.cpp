@@ -6,11 +6,17 @@
 
 #include <QApplication>
 #include <QDialog>
+#include <QDialogButtonBox>
 #include <QFile>
+#include <QKeySequenceEdit>
+#include <QLabel>
+#include <QLineEdit>
 #include <QMainWindow>
 #include <QMenu>
+#include <QPushButton>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QTreeWidget>
 
 #include <thread>
 
@@ -322,29 +328,147 @@ static void testLoadUi()
                                        "name=\"file_quit\"/></Menu></MenuBar>"
                                        "<ToolBar name=\"mainToolBar\"><text>Main</text><Action name=\"file_open\"/></ToolBar></gui>");
     EXPECT_EQ(errorCode(query(cmd("action.loadUi", Obj{{"target", double(id)}}))), -1); // neither file nor xml
+    // broken descriptions change nothing
+    for (const char *bad : {"<gui><MenuBar><Menu name=\"f\"><text>F</text>", "<html/>", "no xml",
+                            "<gui><MenuBar><Menu name=\"f\"><text>F</text><Action name=\"nope\"/></Menu></MenuBar></gui>",
+                            "<gui><MenuBar><Menu name=\"f\"/></MenuBar></gui>"}) {
+        EXPECT_EQ(errorCode(query(cmd("action.loadUi", Obj{{"target", double(id)}, {"xml", bad}}))), -1);
+    }
+    EXPECT_EQ(errorCode(query(cmd("action.loadUi", Obj{{"target", double(id)}, {"file", "/no/such.rc"}}))), -5);
     EXPECT(query(cmd("action.loadUi", Obj{{"target", double(id)}, {"xml", xml}})).value(QStringLiteral("ok")).toBool());
     Obj d = query(cmd("action.debug.menus", Obj{{"target", double(id)}}));
     QJsonArray menus = d.value(QStringLiteral("menus")).toArray();
     EXPECT_EQ(menus.size(), 1);
+    EXPECT_EQ(menus.at(0).toObject().value(QStringLiteral("menu")).toString(), QStringLiteral("&File"));
+    QJsonArray bars = d.value(QStringLiteral("toolBars")).toArray();
+    EXPECT_EQ(bars.size(), 1);
+    EXPECT_EQ(bars.at(0).toObject().value(QStringLiteral("name")).toString(), QStringLiteral("mainToolBar"));
     EXPECT_EQ(menus.at(0).toObject().value(QStringLiteral("items")).toArray().at(0).toString(), QStringLiteral("file_open"));
     EXPECT_EQ(menus.at(0).toObject().value(QStringLiteral("items")).toArray().at(2).toString(), QStringLiteral("file_quit"));
     EXPECT_EQ(errorCode(query(cmd("action.loadUi", Obj{{"target", double(id)}, {"xml", xml}}))), -1); // once per window
     tkde_release(id);
 }
 
-static void testShortcutsDialog()
+/// Opens the shortcuts dialog, runs `fn` with it on the UI thread.
+template <class F>
+static void withShortcutsDialog(F fn)
 {
-    EXPECT(query(cmd("action.showShortcutsDialog")).value(QStringLiteral("ok")).toBool());
+    EXPECT(ok(query(cmd("action.showShortcutsDialog"))));
     bool shown = false;
     onUi([&] {
         for (QWidget *w : QApplication::topLevelWidgets()) {
-            if (w->inherits("KShortcutsDialog") && w->isVisible()) {
+            if (w->objectName() == QStringLiteral("shortcutsDialog") && w->isVisible()) {
                 shown = true;
+                fn(qobject_cast<QDialog *>(w));
                 w->close();
             }
         }
     });
     EXPECT(shown);
+    query(cmd("core.ping")); // let the dialog be deleted
+}
+
+static void selectAction(QDialog *dialog, const char *label)
+{
+    auto *tree = dialog->findChild<QTreeWidget *>();
+    const auto found = tree->findItems(QString::fromLatin1(label), Qt::MatchExactly, 0);
+    EXPECT_EQ(int(found.size()), 1);
+    if (!found.isEmpty()) {
+        tree->setCurrentItem(found.first());
+    }
+}
+
+static void testShortcutsDialog(const QString &dir)
+{
+    const QString rc = dir + QStringLiteral("/shortcuts.rc");
+    const auto stored = [&rc] {
+        QFile f(rc);
+        return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString();
+    };
+    EXPECT(define(QJsonArray{descriptor("dlg.one", Obj{{"text", "Dialog &one"}, {"shortcut", "Ctrl+Alt+1"}}),
+                             descriptor("dlg.two", Obj{{"text", "Dialog &two"}, {"shortcuts", strings({"Ctrl+Alt+2", "Ctrl+Alt+3"})}})}));
+
+    // Cancel changes nothing
+    withShortcutsDialog([](QDialog *d) {
+        selectAction(d, "Dialog one");
+        QTest::keyClick(d->findChild<QKeySequenceEdit *>(QStringLiteral("primary")), Qt::Key_F7);
+        d->reject();
+    });
+    EXPECT_EQ(findAction("dlg.one").value(QStringLiteral("shortcut")).toString(), QStringLiteral("Ctrl+Alt+1"));
+
+    // OK right after typing, before the field stopped waiting for more keys
+    drainEvents();
+    withShortcutsDialog([](QDialog *d) {
+        selectAction(d, "Dialog one");
+        QTest::keyClick(d->findChild<QKeySequenceEdit *>(QStringLiteral("primary")), Qt::Key_F7);
+        d->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Ok)->click();
+    });
+    EXPECT(!waitFor("action.shortcutsSaved", 1000).isEmpty());
+    EXPECT_EQ(findAction("dlg.one").value(QStringLiteral("shortcut")).toString(), QStringLiteral("F7"));
+    EXPECT(stored().contains(QStringLiteral("dlg.one=F7")));
+    EXPECT(!stored().contains(QStringLiteral("dlg.two"))); // only changes are stored
+
+    // a taken shortcut is refused until the user reassigns it; the other alternative of its owner stays
+    withShortcutsDialog([](QDialog *d) {
+        selectAction(d, "Dialog one");
+        auto *primary = d->findChild<QKeySequenceEdit *>(QStringLiteral("primary"));
+        auto *reassign = d->findChild<QPushButton *>(QStringLiteral("reassign"));
+        EXPECT(!reassign->isVisible());
+        QTest::keyClick(primary, Qt::Key_2, Qt::ControlModifier | Qt::AltModifier);
+        d->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Ok)->click();
+        EXPECT(d->isVisible() && reassign->isVisible());
+        EXPECT(d->findChild<QLabel *>(QStringLiteral("conflict"))->text().contains(QStringLiteral("Dialog two")));
+        QCoreApplication::processEvents();
+        EXPECT_EQ(d->findChild<QTreeWidget *>()->currentItem()->text(1), QStringLiteral("F7")); // refused: the old one stays
+        reassign->click();
+        EXPECT(!reassign->isVisible());
+        d->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Ok)->click();
+        EXPECT(!d->isVisible());
+    });
+    EXPECT_EQ(findAction("dlg.one").value(QStringLiteral("shortcut")).toString(), QStringLiteral("Ctrl+Alt+2"));
+    EXPECT(findAction("dlg.two").value(QStringLiteral("shortcuts")).toArray() == strings({"Ctrl+Alt+3"}));
+
+    // clearing is remembered as "none", also when the action is defined again
+    withShortcutsDialog([](QDialog *d) {
+        selectAction(d, "Dialog one");
+        d->findChild<QKeySequenceEdit *>(QStringLiteral("primary"))->clear();
+        d->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Ok)->click();
+    });
+    EXPECT(stored().contains(QStringLiteral("dlg.one=none")));
+    EXPECT(define(QJsonArray{descriptor("dlg.one", Obj{{"shortcut", "Ctrl+Alt+1"}})}));
+    EXPECT(findAction("dlg.one").value(QStringLiteral("shortcuts")).toArray().isEmpty());
+
+    // the search finds actions by name and by shortcut
+    withShortcutsDialog([](QDialog *d) {
+        const auto visible = [d] {
+            auto *tree = d->findChild<QTreeWidget *>();
+            QStringList l;
+            for (int i = 0; i < tree->topLevelItemCount(); ++i) {
+                if (!tree->topLevelItem(i)->isHidden()) {
+                    l << tree->topLevelItem(i)->text(0);
+                }
+            }
+            return l;
+        };
+        auto *search = d->findChild<QLineEdit *>(QStringLiteral("search"));
+        search->setText(QStringLiteral("dialog TWO"));
+        EXPECT(visible() == QStringList{QStringLiteral("Dialog two")});
+        EXPECT_EQ(d->findChild<QTreeWidget *>()->currentItem()->text(0), QStringLiteral("Dialog two"));
+        search->setText(QStringLiteral("alt+3"));
+        EXPECT(visible() == QStringList{QStringLiteral("Dialog two")});
+        search->setText(QStringLiteral("no such action"));
+        EXPECT(!d->findChild<QKeySequenceEdit *>(QStringLiteral("primary"))->isEnabled());
+    });
+
+    // back to the defaults: nothing is stored any more
+    withShortcutsDialog([](QDialog *d) {
+        d->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::RestoreDefaults)->click();
+        d->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Ok)->click();
+    });
+    EXPECT_EQ(findAction("dlg.one").value(QStringLiteral("shortcut")).toString(), QStringLiteral("Ctrl+Alt+1"));
+    EXPECT_EQ(findAction("dlg.two").value(QStringLiteral("shortcuts")).toArray().size(), 2);
+    EXPECT(!stored().contains(QStringLiteral("dlg.")));
+
     EXPECT_EQ(errorCode(query(cmd("action.showShortcutsDialog", Obj{{"parent", 424242.0}}))), -5);
 }
 
@@ -357,7 +481,7 @@ static void driver(QString dir)
     testTriggerAndState();
     testMenusToolbarsAndKeys(dir);
     testLoadUi();
-    testShortcutsDialog();
+    testShortcutsDialog(dir);
     tkde_post("{\"cmd\":\"core.quit\"}");
 }
 

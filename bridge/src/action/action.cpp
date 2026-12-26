@@ -2,24 +2,18 @@
 
 #include "../bridge.h"
 #include "../i18n.h"
+#include "recent.h"
+#include "shortcuts.h"
+#include "standard.h"
 #include "tinoxkde.h"
 
-#include <KActionCollection>
 #include <KConfigGroup>
-#include <KLocalizedString>
-#include <KRecentFilesAction>
 #include <KSharedConfig>
-#include <KShortcutsDialog>
-#include <KStandardAction>
-#include <KToolBar>
-#include <KXMLGUIBuilder>
-#include <KXMLGUIClient>
-#include <KXMLGUIFactory>
 
 #include <QAction>
 #include <QActionGroup>
 #include <QApplication>
-#include <QDomElement>
+#include <QFile>
 #include <QIcon>
 #include <QJsonArray>
 #include <QMainWindow>
@@ -27,7 +21,8 @@
 #include <QMenuBar>
 #include <QPointer>
 #include <QToolBar>
-#include <QWidgetAction>
+#include <QToolButton>
+#include <QXmlStreamReader>
 
 #include <map>
 #include <memory>
@@ -42,29 +37,37 @@ QString qs(const char *s)
     return QString::fromLatin1(s);
 }
 
-/// The one action collection of the application. It is the collection of a KXMLGUIClient so
-/// that a shipped .rc file (action.loadUi) and the shortcut dialog work on the same actions.
-class Actions : public QObject, public KXMLGUIClient
+const char DefaultShortcuts[] = "defaultShortcuts";
+
+QList<QKeySequence> defaultShortcuts(const QAction *a)
+{
+    return a->property(DefaultShortcuts).value<QList<QKeySequence>>();
+}
+
+/// The actions of the application, in the order they were defined. The id is the object name.
+class Actions : public QObject
 {
     Q_OBJECT
 public:
-    explicit Actions(Bridge &bridge) : QObject(qApp), m_bridge(bridge)
+    explicit Actions(Bridge &bridge) : QObject(qApp), m_bridge(bridge) {}
+
+    const QList<QAction *> &all() const { return m_all; }
+
+    QAction *find(const QString &id) const { return m_byId.value(id); }
+
+    void add(const QString &id, QAction *a)
     {
-        setComponentName(QCoreApplication::applicationName(), QGuiApplication::applicationDisplayName());
-        collection()->setParent(this);
+        a->setObjectName(id);
+        m_all << a;
+        m_byId.insert(id, a);
+        adopt(id, a);
     }
 
-    KActionCollection *collection() { return actionCollection(); }
-
-    QAction *find(const QString &id) const { return const_cast<Actions *>(this)->collection()->action(id); }
-
-    QStringList ids() const
+    void remove(QAction *a)
     {
-        QStringList l;
-        for (QAction *a : const_cast<Actions *>(this)->collection()->actions()) {
-            l << a->objectName();
-        }
-        return l;
+        m_all.removeOne(a);
+        m_byId.remove(a->objectName());
+        delete a;
     }
 
     /// Wires the signals every action needs; called once per new action.
@@ -98,22 +101,37 @@ public:
         readShortcuts();
     }
 
+    /// What the user chose, else the default. An entry is `name=Ctrl+R; F5` or `name=none`.
     void readShortcuts()
     {
-        KConfigGroup g = configGroup();
-        collection()->readSettings(&g);
+        const KConfigGroup g = configGroup();
+        for (QAction *a : std::as_const(m_all)) {
+            const QString entry = g.readEntry(a->objectName(), QString());
+            if (entry.isEmpty()) {
+                a->setShortcuts(defaultShortcuts(a));
+            } else if (entry == QLatin1String("none")) {
+                a->setShortcuts(QList<QKeySequence>());
+            } else {
+                a->setShortcuts(QKeySequence::listFromString(entry, QKeySequence::PortableText));
+            }
+        }
     }
 
-    void saveShortcuts(QAction *only = nullptr)
+    /// Only what differs from the default is stored, so a new default reaches users who never changed it.
+    void saveShortcuts(const QList<QAction *> &changed)
     {
         KConfigGroup g = configGroup();
-        collection()->writeSettings(&g, false, only);
+        for (QAction *a : changed) {
+            const QList<QKeySequence> now = a->shortcuts();
+            if (now == defaultShortcuts(a)) {
+                g.deleteEntry(a->objectName());
+            } else {
+                g.writeEntry(a->objectName(),
+                             now.isEmpty() ? QStringLiteral("none") : QKeySequence::listToString(now, QKeySequence::PortableText));
+            }
+        }
         g.sync();
     }
-
-    // KXMLGUIClient keeps its XML setters protected
-    void loadXmlFile(const QString &path) { setXMLFile(path, true); }
-    void loadXmlText(const QString &xml) { setXML(xml); }
 
     std::map<QString, QActionGroup *> groups;
     std::map<QToolBar *, QList<QPointer<QAction>>> barItems; // what action.setToolBar put into each bar
@@ -121,6 +139,8 @@ public:
 
 private:
     Bridge &m_bridge;
+    QList<QAction *> m_all;
+    QHash<QString, QAction *> m_byId;
     QString m_file;
     QString m_group = QStringLiteral("Shortcuts");
 };
@@ -130,24 +150,6 @@ Actions *g_actions = nullptr;
 Reply invalid(const QString &message)
 {
     return Reply::failure(TKDE_E_INVALID_ARG, message);
-}
-
-// ---- standard actions by their KDE name ("file_open", "options_configure", ...)
-
-const std::map<QString, KStandardAction::StandardAction> &standardActions()
-{
-    static const std::map<QString, KStandardAction::StandardAction> table = [] {
-        std::map<QString, KStandardAction::StandardAction> m;
-        for (int i = int(KStandardAction::ActionNone) + 1; i <= int(KStandardAction::HamburgerMenu); ++i) {
-            const auto id = KStandardAction::StandardAction(i);
-            const QString name = KStandardAction::name(id);
-            if (!name.isEmpty()) {
-                m.emplace(name, id);
-            }
-        }
-        return m;
-    }();
-    return table;
 }
 
 QKeySequence sequenceOf(const QString &text, QString &error)
@@ -186,7 +188,7 @@ QList<QKeySequence> sequencesOf(const QJsonValue &v, QString &error)
 /// Another action that already uses one of the sequences, or null.
 QAction *conflictWith(QAction *self, const QList<QKeySequence> &sequences)
 {
-    for (QAction *other : g_actions->collection()->actions()) {
+    for (QAction *other : g_actions->all()) {
         if (other == self) {
             continue;
         }
@@ -215,12 +217,12 @@ QJsonObject describe(QAction *a)
     QJsonObject o;
     o.insert(QStringLiteral("id"), a->objectName());
     o.insert(QStringLiteral("text"), a->text());
-    o.insert(QStringLiteral("label"), KLocalizedString::removeAcceleratorMarker(a->text()));
+    o.insert(QStringLiteral("label"), withoutMnemonic(a->text()));
     o.insert(QStringLiteral("icon"), a->icon().name());
     o.insert(QStringLiteral("shortcut"), a->shortcut().toString(QKeySequence::PortableText));
     o.insert(QStringLiteral("shortcuts"), shortcutList(a));
     QStringList defaults;
-    for (const QKeySequence &s : a->property("defaultShortcuts").value<QList<QKeySequence>>()) {
+    for (const QKeySequence &s : defaultShortcuts(a)) {
         defaults << s.toString(QKeySequence::PortableText);
     }
     o.insert(QStringLiteral("defaultShortcut"), defaults.join(QLatin1String(", ")));
@@ -230,7 +232,7 @@ QJsonObject describe(QAction *a)
     o.insert(QStringLiteral("checked"), a->isChecked());
     o.insert(QStringLiteral("toolTip"), a->toolTip());
     o.insert(QStringLiteral("group"), a->actionGroup() ? a->actionGroup()->objectName() : QString());
-    o.insert(QStringLiteral("standard"), standardActions().count(a->objectName()) > 0);
+    o.insert(QStringLiteral("standard"), standardAction(a->objectName()) != nullptr);
     return o;
 }
 
@@ -266,10 +268,10 @@ bool parseDescriptors(const QJsonValue &v, std::vector<Descriptor> &out, QString
             return false;
         }
         d.standard = o.value(QStringLiteral("standard")).toBool();
-        if (d.standard && standardActions().count(d.id) == 0) {
-            error = QStringLiteral(
-                        "'%1' is not a KDE standard action name (file_open, file_save, file_quit, options_configure, edit_find, ...)")
-                        .arg(d.id);
+        if (d.standard && !standardAction(d.id)) {
+            error =
+                QStringLiteral("'%1' is not a standard action name (file_open, file_save, file_quit, options_configure, edit_find, ...)")
+                    .arg(d.id);
             return false;
         }
         for (auto it = o.begin(); it != o.end(); ++it) {
@@ -363,7 +365,7 @@ Reply define(Bridge &, const QJsonObject &cmd)
     // a default shortcut is a default: it may not take a shortcut another action already has
     for (const Descriptor &d : list) {
         QAction *existing = g_actions->find(d.id);
-        if (existing && d.standard != standardActions().count(d.id) > 0 && d.fields.contains(QStringLiteral("standard"))) {
+        if (existing && d.standard != (standardAction(d.id) != nullptr) && d.fields.contains(QStringLiteral("standard"))) {
             return invalid(QStringLiteral("action '%1' exists with a different kind: remove it first").arg(d.id));
         }
     }
@@ -372,22 +374,30 @@ Reply define(Bridge &, const QJsonObject &cmd)
         const bool created = !a;
         if (created) {
             if (d.standard) {
-                a = KStandardAction::create(standardActions().at(d.id), nullptr, nullptr, g_actions);
-                g_actions->collection()->addAction(d.id, a);
-                if (auto *recent = qobject_cast<KRecentFilesAction *>(a)) {
-                    recent->loadEntries(g_actions->recentGroup());
-                    QObject::connect(recent, &KRecentFilesAction::urlSelected, g_actions, [id = d.id](const QUrl &url) {
+                const StandardAction &standard = *standardAction(d.id);
+                if (d.id == QLatin1String("file_open_recent")) {
+                    auto *recent = new RecentFiles(g_actions);
+                    recent->setText(standard.text);
+                    recent->setIcon(QIcon::fromTheme(standard.icon));
+                    recent->setToolTip(standard.toolTip);
+                    recent->read(g_actions->recentGroup());
+                    QObject::connect(recent, &RecentFiles::cleared, g_actions, [recent] { recent->write(g_actions->recentGroup()); });
+                    QObject::connect(recent, &RecentFiles::selected, g_actions, [id = d.id](const QUrl &url) {
                         QJsonObject f;
                         f.insert(QStringLiteral("id"), id);
                         f.insert(QStringLiteral("url"), url.isLocalFile() ? url.toLocalFile() : url.toString());
                         g_actions->bridge().emitEvent(QStringLiteral("action.recentSelected"), f);
                     });
+                    a = recent;
+                } else {
+                    a = createStandardAction(standard, g_actions);
                 }
+                a->setProperty(DefaultShortcuts,
+                               QVariant::fromValue(QKeySequence::listFromString(standard.shortcuts, QKeySequence::PortableText)));
             } else {
                 a = new QAction(g_actions);
-                g_actions->collection()->addAction(d.id, a);
             }
-            g_actions->adopt(d.id, a);
+            g_actions->add(d.id, a);
         }
         applyFields(a, d.fields);
         QString ignored;
@@ -398,8 +408,7 @@ Reply define(Bridge &, const QJsonObject &cmd)
             shortcuts = sequencesOf(d.fields.value(QStringLiteral("shortcut")), ignored);
         }
         if (d.fields.contains(QStringLiteral("shortcut")) || d.fields.contains(QStringLiteral("shortcuts"))) {
-            KActionCollection::setDefaultShortcuts(a, shortcuts);
-            a->setProperty("defaultShortcuts", QVariant::fromValue(shortcuts));
+            a->setProperty(DefaultShortcuts, QVariant::fromValue(shortcuts));
         }
     }
     g_actions->readShortcuts(); // what the user changed earlier wins over the defaults
@@ -454,15 +463,14 @@ Reply remove(Bridge &, const QJsonObject &cmd)
     if (!a) {
         return fail;
     }
-    g_actions->collection()->takeAction(a);
-    delete a;
+    g_actions->remove(a);
     return Reply::success();
 }
 
 Reply list(Bridge &, const QJsonObject &)
 {
     QJsonArray all;
-    for (QAction *a : g_actions->collection()->actions()) {
+    for (QAction *a : g_actions->all()) {
         all.append(describe(a));
     }
     QJsonObject f;
@@ -494,7 +502,7 @@ Reply setShortcut(Bridge &, const QJsonObject &cmd)
     QString error;
     QList<QKeySequence> sequences;
     if (cmd.value(QStringLiteral("shortcuts")).isNull() || !cmd.contains(QStringLiteral("shortcuts"))) {
-        sequences = a->property("defaultShortcuts").value<QList<QKeySequence>>(); // back to the default
+        sequences = defaultShortcuts(a); // back to the default
     } else {
         sequences = sequencesOf(cmd.value(QStringLiteral("shortcuts")), error);
         if (!error.isEmpty()) {
@@ -505,7 +513,7 @@ Reply setShortcut(Bridge &, const QJsonObject &cmd)
         return Reply::failure(TKDE_E_INVALID_ARG, QStringLiteral("that shortcut is already used by '%1'").arg(other->objectName()));
     }
     a->setShortcuts(sequences);
-    g_actions->saveShortcuts(a);
+    g_actions->saveShortcuts({a});
     QJsonObject f;
     f.insert(QStringLiteral("id"), a->objectName());
     f.insert(QStringLiteral("shortcuts"), shortcutList(a));
@@ -513,13 +521,13 @@ Reply setShortcut(Bridge &, const QJsonObject &cmd)
     return Reply::success(f);
 }
 
-KRecentFilesAction *recentOf(const QJsonObject &cmd, Reply &fail)
+RecentFiles *recentOf(const QJsonObject &cmd, Reply &fail)
 {
     QAction *a = actionOf(cmd, fail);
     if (!a) {
         return nullptr;
     }
-    auto *r = qobject_cast<KRecentFilesAction *>(a);
+    auto *r = qobject_cast<RecentFiles *>(a);
     if (!r) {
         fail = Reply::failure(
             TKDE_E_INVALID_ARG,
@@ -531,7 +539,7 @@ KRecentFilesAction *recentOf(const QJsonObject &cmd, Reply &fail)
 Reply recentAdd(Bridge &, const QJsonObject &cmd)
 {
     Reply fail;
-    KRecentFilesAction *r = recentOf(cmd, fail);
+    RecentFiles *r = recentOf(cmd, fail);
     if (!r) {
         return fail;
     }
@@ -540,17 +548,15 @@ Reply recentAdd(Bridge &, const QJsonObject &cmd)
         return invalid(QStringLiteral("\"url\" is a path or a URL"));
     }
     const QUrl url = QUrl::fromUserInput(text, QString(), QUrl::AssumeLocalFile);
-    r->addUrl(url, cmd.value(QStringLiteral("name")).toString());
-    KConfigGroup g = g_actions->recentGroup();
-    r->saveEntries(g);
-    g.sync();
+    r->add(url, cmd.value(QStringLiteral("name")).toString());
+    r->write(g_actions->recentGroup());
     return Reply::success();
 }
 
 Reply recentList(Bridge &, const QJsonObject &cmd)
 {
     Reply fail;
-    KRecentFilesAction *r = recentOf(cmd, fail);
+    RecentFiles *r = recentOf(cmd, fail);
     if (!r) {
         return fail;
     }
@@ -566,14 +572,12 @@ Reply recentList(Bridge &, const QJsonObject &cmd)
 Reply recentClear(Bridge &, const QJsonObject &cmd)
 {
     Reply fail;
-    KRecentFilesAction *r = recentOf(cmd, fail);
+    RecentFiles *r = recentOf(cmd, fail);
     if (!r) {
         return fail;
     }
     r->clear();
-    KConfigGroup g = g_actions->recentGroup();
-    r->saveEntries(g);
-    g.sync();
+    r->write(g_actions->recentGroup());
     return Reply::success();
 }
 
@@ -661,6 +665,34 @@ QWidget *widgetOf(Bridge &b, const QJsonObject &cmd, Reply &fail)
     return w;
 }
 
+bool checkMenus(const QJsonArray &menus, QString &error)
+{
+    for (const QJsonValue &m : menus) {
+        if (m.toObject().value(QStringLiteral("title")).toString().isEmpty()) {
+            error = QStringLiteral("every menu needs a \"title\" such as \"&File\"");
+            return false;
+        }
+        if (!checkItems(m.toObject().value(QStringLiteral("items")), error)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+void fillMenuBar(QMenuBar *bar, const QJsonArray &menus)
+{
+    for (QMenu *old : bar->findChildren<QMenu *>(QString(), Qt::FindDirectChildrenOnly)) {
+        delete old;
+    }
+    bar->clear();
+    for (const QJsonValue &mv : menus) {
+        const QJsonObject m = mv.toObject();
+        QMenu *menu = bar->addMenu(tr(m.value(QStringLiteral("title")).toString()));
+        menu->setObjectName(m.value(QStringLiteral("id")).toString());
+        fillMenu(menu, m.value(QStringLiteral("items")).toArray());
+    }
+}
+
 Reply setMenuBar(Bridge &b, const QJsonObject &cmd)
 {
     Reply fail;
@@ -677,26 +709,36 @@ Reply setMenuBar(Bridge &b, const QJsonObject &cmd)
         return invalid(QStringLiteral("\"menus\" must be an array of {title, items}"));
     }
     QString error;
-    for (const QJsonValue &m : menus.toArray()) {
-        if (m.toObject().value(QStringLiteral("title")).toString().isEmpty()) {
-            return invalid(QStringLiteral("every menu needs a \"title\" such as \"&File\""));
-        }
-        if (!checkItems(m.toObject().value(QStringLiteral("items")), error)) {
-            return invalid(error);
-        }
+    if (!checkMenus(menus.toArray(), error)) {
+        return invalid(error);
     }
-    QMenuBar *bar = window->menuBar();
-    for (QMenu *old : bar->findChildren<QMenu *>(QString(), Qt::FindDirectChildrenOnly)) {
-        delete old;
-    }
-    bar->clear();
-    for (const QJsonValue &mv : menus.toArray()) {
-        const QJsonObject m = mv.toObject();
-        QMenu *menu = bar->addMenu(tr(m.value(QStringLiteral("title")).toString()));
-        menu->setObjectName(m.value(QStringLiteral("id")).toString());
-        fillMenu(menu, m.value(QStringLiteral("items")).toArray());
-    }
+    fillMenuBar(window->menuBar(), menus.toArray());
     return Reply::success();
+}
+
+/// Replaces what this function put into the bar earlier: widgets the widget tree put there stay.
+void fillToolBar(QToolBar *bar, const QJsonArray &items)
+{
+    QList<QPointer<QAction>> &mine = g_actions->barItems[bar];
+    for (const QPointer<QAction> &a : mine) {
+        if (a) {
+            bar->removeAction(a);
+            if (a->isSeparator()) {
+                delete a;
+            }
+        }
+    }
+    mine.clear();
+    for (const QJsonValue &i : items) {
+        QAction *a = i.toString() == QLatin1String("-") ? bar->addSeparator() : g_actions->find(i.toString());
+        if (i.toString() != QLatin1String("-")) {
+            bar->addAction(a);
+            if (auto *button = qobject_cast<QToolButton *>(bar->widgetForAction(a)); button && a->menu()) {
+                button->setPopupMode(QToolButton::InstantPopup); // the action itself does nothing
+            }
+        }
+        mine.append(a);
+    }
 }
 
 Reply setToolBar(Bridge &b, const QJsonObject &cmd)
@@ -719,25 +761,7 @@ Reply setToolBar(Bridge &b, const QJsonObject &cmd)
             return invalid(QStringLiteral("toolbars take action ids and \"-\" only"));
         }
     }
-    // only what this command added goes: widgets the widget tree put into the bar stay
-    // (KDE's own Open action is a QWidgetAction too, so the type cannot tell them apart)
-    QList<QPointer<QAction>> &mine = g_actions->barItems[bar];
-    for (const QPointer<QAction> &a : mine) {
-        if (a) {
-            bar->removeAction(a);
-            if (a->isSeparator()) {
-                delete a;
-            }
-        }
-    }
-    mine.clear();
-    for (const QJsonValue &i : cmd.value(QStringLiteral("items")).toArray()) {
-        QAction *a = i.toString() == QLatin1String("-") ? bar->addSeparator() : g_actions->find(i.toString());
-        if (i.toString() != QLatin1String("-")) {
-            bar->addAction(a);
-        }
-        mine.append(a);
-    }
+    fillToolBar(bar, cmd.value(QStringLiteral("items")).toArray());
     return Reply::success();
 }
 
@@ -771,43 +795,6 @@ Reply setContextMenu(Bridge &b, const QJsonObject &cmd)
     return Reply::success();
 }
 
-/// KXMLGUIBuilder only knows how to fill a KMainWindow; the widget tree builds plain
-/// QMainWindows, so the two top-level containers are created here.
-class WindowBuilder : public KXMLGUIBuilder
-{
-public:
-    explicit WindowBuilder(QMainWindow *window) : KXMLGUIBuilder(window), m_window(window) {}
-
-    QWidget *createContainer(QWidget *parent, int index, const QDomElement &element, QAction *&containerAction) override
-    {
-        const QString tag = element.tagName().toLower();
-        if (!parent && tag == QLatin1String("menubar")) {
-            containerAction = nullptr;
-            return m_window->menuBar();
-        }
-        if (!parent && tag == QLatin1String("toolbar")) {
-            containerAction = nullptr;
-            auto *bar = new KToolBar(element.attribute(QStringLiteral("name")), m_window);
-            bar->setObjectName(element.attribute(QStringLiteral("name")));
-            m_window->addToolBar(bar);
-            return bar;
-        }
-        return KXMLGUIBuilder::createContainer(parent, index, element, containerAction);
-    }
-
-    void removeContainer(QWidget *container, QWidget *parent, QDomElement &element, QAction *containerAction) override
-    {
-        if (!parent && container == m_window->menuBar()) {
-            m_window->menuBar()->clear();
-            return;
-        }
-        KXMLGUIBuilder::removeContainer(container, parent, element, containerAction);
-    }
-
-private:
-    QMainWindow *m_window;
-};
-
 /// Shows a context menu of actions at a global position. Not modal: the menu is gone when an entry
 /// is chosen or the user clicks elsewhere, and the chosen action raises `action.triggered`.
 Reply popup(Bridge &, const QJsonObject &cmd)
@@ -826,7 +813,95 @@ Reply popup(Bridge &, const QJsonObject &cmd)
     return Reply::success();
 }
 
-/// A shipped .rc file (or XML text) builds menus and toolbars of a window from the same actions.
+/// The part of the KXmlGui format that describes menus and tool bars, as the descriptions of
+/// action.setMenuBar and action.setToolBar. Other elements are skipped.
+class UiFile
+{
+public:
+    struct ToolBar {
+        QString name;
+        QString title;
+        QJsonArray items;
+    };
+    QJsonArray menus;
+    std::vector<ToolBar> toolBars;
+
+    /// False with `error` set when the text is not such a description.
+    bool parse(const QByteArray &xml, QString &error)
+    {
+        m_xml.addData(xml);
+        if (m_xml.readNextStartElement() && !is("gui") && !is("kpartgui")) {
+            m_xml.raiseError(QStringLiteral("the root element must be <gui>"));
+        }
+        while (m_xml.readNextStartElement()) {
+            if (is("menubar")) {
+                while (m_xml.readNextStartElement()) {
+                    if (is("menu")) {
+                        menus.append(menu(0));
+                    } else {
+                        m_xml.skipCurrentElement();
+                    }
+                }
+            } else if (is("toolbar")) {
+                ToolBar bar;
+                bar.name = attribute("name");
+                bar.items = children(bar.title, 0);
+                toolBars.push_back(std::move(bar));
+            } else {
+                m_xml.skipCurrentElement();
+            }
+        }
+        if (m_xml.hasError()) {
+            error = QStringLiteral("line %1: %2").arg(m_xml.lineNumber()).arg(m_xml.errorString());
+        }
+        return !m_xml.hasError();
+    }
+
+private:
+    bool is(const char *name) const { return m_xml.name().compare(QLatin1String(name), Qt::CaseInsensitive) == 0; }
+    QString attribute(const char *name) const { return m_xml.attributes().value(QLatin1String(name)).toString(); }
+
+    QJsonObject menu(int depth)
+    {
+        QJsonObject o;
+        o.insert(QStringLiteral("id"), attribute("name"));
+        o.insert(QStringLiteral("icon"), attribute("icon"));
+        QString title;
+        o.insert(QStringLiteral("items"), children(title, depth));
+        o.insert(QStringLiteral("title"), title);
+        return o;
+    }
+
+    QJsonArray children(QString &title, int depth)
+    {
+        QJsonArray items;
+        if (depth > 8) {
+            m_xml.raiseError(QStringLiteral("menus nested deeper than 8 levels"));
+        }
+        while (m_xml.readNextStartElement()) {
+            if (is("text")) {
+                title = m_xml.readElementText(QXmlStreamReader::SkipChildElements);
+            } else if (is("menu")) {
+                items.append(QJsonObject{{QStringLiteral("menu"), menu(depth + 1)}});
+            } else {
+                if (is("action")) {
+                    items.append(attribute("name"));
+                } else if (is("separator")) {
+                    items.append(QStringLiteral("-"));
+                } else if (is("title")) {
+                    items.append(QJsonObject{{QStringLiteral("section"), m_xml.readElementText(QXmlStreamReader::SkipChildElements)}});
+                    continue;
+                }
+                m_xml.skipCurrentElement();
+            }
+        }
+        return items;
+    }
+
+    QXmlStreamReader m_xml;
+};
+
+/// A .rc file (or XML text) builds menus and toolbars of a window from the same actions.
 Reply loadUi(Bridge &b, const QJsonObject &cmd)
 {
     Reply fail;
@@ -843,18 +918,40 @@ Reply loadUi(Bridge &b, const QJsonObject &cmd)
     if (file.isEmpty() == xml.isEmpty()) {
         return invalid(QStringLiteral("action.loadUi needs either \"file\" (a path to an .rc) or \"xml\""));
     }
-    if (window->property("tkdeFactory").isValid()) {
+    if (window->property("tkdeUiLoaded").isValid()) {
         return invalid(QStringLiteral("this window already has a loaded UI description"));
     }
+    QByteArray text = xml.toUtf8();
     if (!file.isEmpty()) {
-        g_actions->loadXmlFile(file);
-    } else {
-        g_actions->loadXmlText(xml);
+        QFile f(file);
+        if (!f.open(QIODevice::ReadOnly)) {
+            return Reply::failure(TKDE_E_NOT_FOUND, QStringLiteral("cannot read '%1': %2").arg(file, f.errorString()));
+        }
+        text = f.readAll();
     }
-    auto *builder = new WindowBuilder(window);
-    auto *factory = new KXMLGUIFactory(builder, window);
-    factory->addClient(g_actions);
-    window->setProperty("tkdeFactory", true);
+    UiFile ui;
+    QString error;
+    if (!ui.parse(text, error) || !checkMenus(ui.menus, error)) {
+        return invalid(error);
+    }
+    for (const UiFile::ToolBar &t : ui.toolBars) {
+        if (!checkItems(t.items, error)) {
+            return invalid(error);
+        }
+        for (const QJsonValue &i : t.items) {
+            if (!i.isString()) {
+                return invalid(QStringLiteral("toolbars take actions and separators only"));
+            }
+        }
+    }
+    fillMenuBar(window->menuBar(), ui.menus);
+    for (const UiFile::ToolBar &t : ui.toolBars) {
+        auto *bar = new QToolBar(tr(t.title), window);
+        bar->setObjectName(t.name);
+        window->addToolBar(bar);
+        fillToolBar(bar, t.items);
+    }
+    window->setProperty("tkdeUiLoaded", true);
     return Reply::success();
 }
 
@@ -870,14 +967,25 @@ Reply showShortcutsDialog(Bridge &b, const QJsonObject &cmd)
             return fail;
         }
     }
-    auto *dialog = new KShortcutsDialog(KShortcutsEditor::AllActions, KShortcutsEditor::LetterShortcutsAllowed, parent);
+    QList<ShortcutsDialog::Entry> entries;
+    for (QAction *a : g_actions->all()) {
+        entries << ShortcutsDialog::Entry{a->objectName(), withoutMnemonic(a->text()), a->icon(), a->shortcuts(), defaultShortcuts(a)};
+    }
+    auto *dialog = new ShortcutsDialog(
+        std::move(entries),
+        [](const QList<ShortcutsDialog::Entry> &changed) {
+            QList<QAction *> actions;
+            for (const ShortcutsDialog::Entry &e : changed) {
+                if (QAction *a = g_actions->find(e.id)) { // it may be gone by now
+                    a->setShortcuts(e.shortcuts);
+                    actions << a;
+                }
+            }
+            g_actions->saveShortcuts(actions);
+            g_actions->bridge().emitEvent(QStringLiteral("action.shortcutsSaved"));
+        },
+        parent);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
-    dialog->addCollection(g_actions->collection());
-    QObject::connect(dialog, &KShortcutsDialog::saved, g_actions, [] {
-        g_actions->saveShortcuts();
-        g_actions->bridge().emitEvent(QStringLiteral("action.shortcutsSaved"));
-    });
-    dialog->setModal(false);
     dialog->open(); // not exec(): the event loop must keep serving commands
     return Reply::success();
 }

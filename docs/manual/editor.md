@@ -7,8 +7,8 @@ Activate a file in the project tree, use Open File (`Ctrl+O`), or Go to File…
 The tree loads folders lazily and respects supported `.gitignore` patterns.
 Build output and version-control internals stay out of the normal file index.
 
-Use `Ctrl+S` to save, `Ctrl+Shift+S` to save all modified files, and the ordinary
-KDE undo/redo shortcuts for text edits. Modified tabs are marked. Closing modified
+Use `Ctrl+S` to save, `Ctrl+Shift+S` to save all modified files, `Ctrl+Alt+S` to save
+under a new name, and the ordinary undo/redo shortcuts for text edits. Modified tabs are marked. Closing modified
 files or quitting asks whether to save, discard or cancel. Autosave and backup
 copies are optional preferences.
 

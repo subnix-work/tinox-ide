@@ -1,23 +1,23 @@
-# The `action` namespace (KDE actions, menus, toolbars, shortcuts)
+# The `action` namespace (actions, menus, toolbars, shortcuts)
 
 Implemented by the real bridge (`bridge/src/action/`, issue #10). Tests:
 `bridge/tests/action_test.cpp` (offscreen; shortcuts are exercised with real key presses via
 QTest on the UI thread).
 
-There is one `KActionCollection` per application, owned by a `KXMLGUIClient`, so a shipped `.rc`
-file, the shortcut dialog and KDE's own persistence all work on the same actions. Actions are
-addressed by string id, not by object id.
+Plain Qt, without KXmlGui ([ADR 0003](adr/0003-menus.md)). There is one list of actions per application;
+menus, a `.rc` file and the shortcut dialog all work on it. Actions are addressed by string id, not by
+object id.
 
 ## Defining actions
 
 `action.define {actions:[{id, text?, icon?, shortcut?|shortcuts?, checkable?, checked?, enabled?, visible?, group?, toolTip?, statusTip?, standard?}]}`
 
 * The batch is validated first; one bad descriptor (unknown field, wrong kind, a shortcut that is
-  not a key sequence, duplicate id, `standard` with a name KDE does not know) rejects all of it.
+  not a key sequence, duplicate id, an unknown `standard` name) rejects all of it.
 * Defining an id again updates the fields that are given.
-* `standard: true` creates the KDE standard action named by the id (`file_open`, `file_save`,
-  `file_quit`, `options_configure`, `edit_find`, ...) with the platform's translated text, icon
-  and shortcut, which is what gives the KDE HIG naming and the user's standard shortcut scheme.
+* `standard: true` creates the standard action named by the id (`file_open`, `file_save`,
+  `file_quit`, `options_configure`, `edit_find`, ...) with the translated text, icon and
+  shortcuts KDE programs use for it (`bridge/src/action/standard.cpp`).
   Fields in the descriptor still override.
 * `text` uses `&` mnemonics (`&Run`). The list returns both `text` and `label` (without `&`).
 * `group` makes the action checkable and exclusive within that group (radio behaviour).
@@ -52,7 +52,9 @@ window.
   submenus as in `setMenuBar`) at a global screen position; it does not block, and choosing an entry
   raises `action.triggered` like any other.
 * `action.loadUi {target: window, file | xml}`: builds menus and toolbars from a KXmlGui
-  description (`tinoxideui.rc`) with this application's actions; once per window.
+  description with this application's actions; once per window. Read are `MenuBar`, `ToolBar`, `Menu`,
+  `text`, `Action`, `Separator` and `Title`; other elements are skipped. An unknown action, broken XML or a
+  menu without `text` rejects all of it.
 
 `target` may be a widget id or a `widget.mount` id (its root widget).
 
@@ -64,8 +66,8 @@ window.
 * `action.setShortcut {id, shortcuts:[...]}`: sets and persists; an empty list unbinds; `null` or
   no `shortcuts` returns to the default. A shortcut another action uses is refused (the message
   names it).
-* `action.showShortcutsDialog {parent?}`: opens KDE's `KShortcutsDialog` without blocking;
-  saving writes the same config and raises `action.shortcutsSaved`.
+* `action.showShortcutsDialog {parent?}`: opens the shortcut dialog without blocking. A shortcut that
+  another action uses, or that begins one, needs a click on Reassign; saving writes the same config and raises `action.shortcutsSaved`.
 
 ## Tests
 

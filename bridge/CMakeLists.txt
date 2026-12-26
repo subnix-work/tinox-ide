@@ -32,8 +32,8 @@ include(KDEInstallDirs)
 include(KDECMakeSettings)
 include(KDECompilerSettings NO_POLICY_SCOPE)
 
-find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS Core Widgets Quick QuickWidgets Xml DBus)
-find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS Parts CoreAddons I18n Crash DBusAddons Config ConfigWidgets XmlGui WidgetsAddons Notifications)
+find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS Core Widgets Quick QuickWidgets DBus)
+find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS Parts CoreAddons I18n Crash DBusAddons Config WidgetsAddons Notifications)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(GC REQUIRED IMPORTED_TARGET bdw-gc)
 find_package(Threads REQUIRED)
@@ -47,14 +47,14 @@ add_library(tinoxkde SHARED
     src/abi.cpp src/bridge.cpp src/i18n.cpp src/terminal/terminal.cpp
     src/editor/editor.cpp src/editor/textdocument.cpp src/editor/textview.cpp src/editor/searchbar.cpp src/editor/options.cpp
     src/editor/annotations.cpp src/editor/assistance.cpp src/editor/positions.cpp
-    src/widget/widget.cpp src/action/action.cpp src/model/model.cpp
+    src/widget/widget.cpp src/action/action.cpp src/action/standard.cpp src/action/recent.cpp src/action/shortcuts.cpp src/model/model.cpp
     src/dialog/dialog.cpp src/dialog/config.cpp src/dialog/notify.cpp)
 qt_add_resources(tinoxkde languages PREFIX /tinoxide/syntax BASE "${CMAKE_CURRENT_SOURCE_DIR}/text/syntax" FILES ${_languages})
 target_include_directories(tinoxkde PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
     $<INSTALL_INTERFACE:${KDE_INSTALL_INCLUDEDIR}>)
 target_include_directories(tinoxkde PRIVATE src common "${CMAKE_CURRENT_BINARY_DIR}/generated")
-target_link_libraries(tinoxkde PRIVATE tdxtextwidget Qt6::Core Qt6::Widgets Qt6::Xml KF6::Parts KF6::CoreAddons KF6::I18n KF6::Crash KF6::DBusAddons KF6::ConfigCore KF6::ConfigWidgets KF6::XmlGui KF6::WidgetsAddons KF6::Notifications PkgConfig::GC)
+target_link_libraries(tinoxkde PRIVATE tdxtextwidget Qt6::Core Qt6::Widgets KF6::Parts KF6::CoreAddons KF6::I18n KF6::Crash KF6::DBusAddons KF6::ConfigCore KF6::WidgetsAddons KF6::Notifications PkgConfig::GC)
 set_target_properties(tinoxkde PROPERTIES
     VERSION ${PROJECT_VERSION}
     SOVERSION 1   # equals TKDE_ABI_VERSION (docs/abi.md, versioning)
@@ -145,7 +145,8 @@ if(BUILD_TESTING)
     target_compile_options(widget_test PRIVATE -UQT_NO_CAST_FROM_ASCII -UQT_NO_CAST_TO_ASCII)
     target_compile_definitions(widget_test PRIVATE TKDE_GOLDEN_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/golden/widget")
     add_test(NAME widget COMMAND widget_test)
-    set_tests_properties(widget PROPERTIES TIMEOUT 180)
+    # an installed IDE brings its translations, which the test would see
+    set_tests_properties(widget PROPERTIES TIMEOUT 180 ENVIRONMENT LANGUAGE=en)
 
     # A German test catalog, compiled into a private share directory the test puts into XDG_DATA_DIRS.
     find_program(MSGFMT msgfmt)
@@ -174,7 +175,8 @@ if(BUILD_TESTING)
     set_target_properties(action_test PROPERTIES AUTOMOC OFF)
     target_compile_options(action_test PRIVATE -UQT_NO_CAST_FROM_ASCII -UQT_NO_CAST_TO_ASCII)
     add_test(NAME action COMMAND action_test)
-    set_tests_properties(action PROPERTIES TIMEOUT 180)
+    # an installed IDE brings its translations, which the test would see
+    set_tests_properties(action PROPERTIES TIMEOUT 180 ENVIRONMENT LANGUAGE=en)
 
     add_executable(model_test tests/model_test.cpp)
     target_link_libraries(model_test PRIVATE tinoxkde Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Test Threads::Threads PkgConfig::GC)

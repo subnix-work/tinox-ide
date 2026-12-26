@@ -20,6 +20,22 @@ msgstr " px"
 msgid " · %1 not collected"
 msgstr " · %1 nicht erfasst"
 
+#: bridge/src/action/standard.cpp:261
+#, no-c-format
+msgctxt "@action"
+msgid "%1 &Handbook"
+msgstr "&Handbuch zu %1"
+
+#: bridge/src/action/standard.cpp:262
+msgctxt "@info:tooltip"
+msgid "%1 Handbook"
+msgstr "Handbuch zu %1"
+
+#: bridge/src/action/shortcuts.cpp:247
+msgctxt "@info %1 is a shortcut, %2 an action"
+msgid "%1 is already used by “%2”."
+msgstr "%1 wird bereits für „%2“ verwendet."
+
 #: src/tinox/ide/build/TestExplorer.tnx:267
 msgid "%1 passed · %2 failed · %3 tests"
 msgstr "%1 bestanden · %2 fehlgeschlagen · %3 Tests"
@@ -54,6 +70,30 @@ msgid_plural "%2 failed: %1 errors"
 msgstr[0] "%2 fehlgeschlagen: %1 Fehler"
 msgstr[1] "%2 fehlgeschlagen: %1 Fehler"
 
+#: bridge/src/action/standard.cpp:275
+#, no-c-format
+msgctxt "@action"
+msgid "&About %1"
+msgstr "Ü&ber %1"
+
+#: bridge/src/action/standard.cpp:219
+#, no-c-format
+msgctxt "@action"
+msgid "&Add Bookmark"
+msgstr "Lesezeichen hin&zufügen"
+
+#: bridge/src/action/shortcuts.cpp:86
+#, no-c-format
+msgctxt "@label:textbox"
+msgid "&Alternative:"
+msgstr "&Alternative:"
+
+#: bridge/src/action/standard.cpp:165 bridge/src/action/standard.cpp:209
+#, no-c-format
+msgctxt "@action"
+msgid "&Back"
+msgstr "&Zurück"
+
 #: src/tinox/ide/app/MainWindow.tnx:250
 #: src/tinox/ide/build/BuildService.tnx:121
 #: src/tinox/ide/examples/ShellExample.tnx:124
@@ -66,6 +106,24 @@ msgstr "&Erstellen"
 msgid "&Check"
 msgstr "&Prüfen"
 
+#: bridge/src/action/recent.cpp:93
+#, no-c-format
+msgctxt "@action the list of recent files"
+msgid "&Clear List"
+msgstr "Liste &leeren"
+
+#: bridge/src/action/standard.cpp:45
+#, no-c-format
+msgctxt "@action"
+msgid "&Close"
+msgstr "Schl&ießen"
+
+#: bridge/src/action/standard.cpp:251
+#, no-c-format
+msgctxt "@action"
+msgid "&Configure %1…"
+msgstr "%1 ein&richten …"
+
 #: src/tinox/ide/debug/DebugService.tnx:133
 #, no-c-format
 msgid "&Continue"
@@ -76,10 +134,22 @@ msgstr "&Fortsetzen"
 msgid "&Copy"
 msgstr "&Kopieren"
 
+#: bridge/src/action/standard.cpp:84
+#, no-c-format
+msgctxt "@action"
+msgid "&Copy"
+msgstr "&Kopieren"
+
 #: src/tinox/ide/app/MainWindow.tnx:250
 #, no-c-format
 msgid "&Debug"
 msgstr "&Debuggen"
+
+#: bridge/src/action/standard.cpp:297
+#, no-c-format
+msgctxt "@action"
+msgid "&Delete"
+msgstr "&Löschen"
 
 #: src/tinox/ide/workspace/Workspace.tnx:133
 #, no-c-format
@@ -95,6 +165,12 @@ msgstr "Tests &erkennen"
 #, no-c-format
 msgid "&Edit"
 msgstr "&Bearbeiten"
+
+#: bridge/src/action/standard.cpp:224
+#, no-c-format
+msgctxt "@action"
+msgid "&Edit Bookmarks…"
+msgstr "Lesezeichen &bearbeiten …"
 
 #: src/tinox/ide/build/BuildService.tnx:126
 #, no-c-format
@@ -112,11 +188,29 @@ msgstr "&Datei"
 msgid "&Find in Files…"
 msgstr "In Dateien &suchen…"
 
+#: bridge/src/action/standard.cpp:104
+#, no-c-format
+msgctxt "@action"
+msgid "&Find…"
+msgstr "&Suchen …"
+
 #: bridge/src/editor/textview.cpp:229
 #, no-c-format
 msgctxt "search in the text"
 msgid "&Find…"
 msgstr "&Suchen…"
+
+#: bridge/src/action/standard.cpp:199
+#, no-c-format
+msgctxt "@action"
+msgid "&First Page"
+msgstr "&Erste Seite"
+
+#: bridge/src/action/standard.cpp:129
+#, no-c-format
+msgctxt "@action"
+msgid "&Fit to Page"
+msgstr "Auf Seite ein&passen"
 
 #: bridge/src/editor/options.cpp:84
 #, no-c-format
@@ -128,15 +222,75 @@ msgstr "&Schriftgröße:"
 msgid "&Format Document"
 msgstr "Dokument &formatieren"
 
+#: bridge/src/action/standard.cpp:170 bridge/src/action/standard.cpp:214
+#, no-c-format
+msgctxt "@action"
+msgid "&Forward"
+msgstr "&Vorwärts"
+
 #: src/tinox/ide/app/MainWindow.tnx:250
 #, no-c-format
 msgid "&Go"
 msgstr "&Gehe zu"
 
+#: bridge/src/action/standard.cpp:195
+#, no-c-format
+msgctxt "@action"
+msgid "&Go to Line…"
+msgstr "Gehe zu &Zeile …"
+
+#: bridge/src/action/standard.cpp:191
+#, no-c-format
+msgctxt "@action"
+msgid "&Go to Page…"
+msgstr "Gehe zu &Seite …"
+
+#: bridge/src/action/standard.cpp:189
+#, no-c-format
+msgctxt "@action"
+msgid "&Go To…"
+msgstr "&Gehe zu …"
+
+#: bridge/src/action/standard.cpp:175
+#, no-c-format
+msgctxt "@action"
+msgid "&Home"
+msgstr "&Startseite"
+
 #: bridge/src/editor/options.cpp:88
 #, no-c-format
 msgid "&Indentation width:"
 msgstr "Breite der &Einrückung:"
+
+#: bridge/src/action/standard.cpp:204
+#, no-c-format
+msgctxt "@action"
+msgid "&Last Page"
+msgstr "&Letzte Seite"
+
+#: bridge/src/action/standard.cpp:59
+#, no-c-format
+msgctxt "@action"
+msgid "&Mail…"
+msgstr "&Mail …"
+
+#: bridge/src/action/standard.cpp:307
+#, no-c-format
+msgctxt "@action"
+msgid "&Move to Trash"
+msgstr "In den &Papierkorb verschieben"
+
+#: bridge/src/action/standard.cpp:17
+#, no-c-format
+msgctxt "@action"
+msgid "&New"
+msgstr "&Neu"
+
+#: bridge/src/action/standard.cpp:185
+#, no-c-format
+msgctxt "@action"
+msgid "&Next Page"
+msgstr "&Nächste Seite"
 
 #: src/tinox/ide/diagnostics/Problems.tnx:40
 #, no-c-format
@@ -148,6 +302,12 @@ msgstr "&Nächstes Problem"
 msgid "&Next Tab"
 msgstr "&Nächster Reiter"
 
+#: bridge/src/action/standard.cpp:22
+#, no-c-format
+msgctxt "@action"
+msgid "&Open…"
+msgstr "Öff&nen …"
+
 #: src/tinox/ide/editing/EditService.tnx:55
 #, no-c-format
 msgid "&Organize Imports"
@@ -158,10 +318,22 @@ msgstr "Importe &ordnen"
 msgid "&Paste"
 msgstr "E&infügen"
 
+#: bridge/src/action/standard.cpp:89
+#, no-c-format
+msgctxt "@action"
+msgid "&Paste"
+msgstr "&Einfügen"
+
 #: src/tinox/ide/debug/DebugService.tnx:134
 #, no-c-format
 msgid "&Pause"
 msgstr "&Pause"
+
+#: bridge/src/action/standard.cpp:180
+#, no-c-format
+msgctxt "@action"
+msgid "&Previous Page"
+msgstr "V&orherige Seite"
 
 #: src/tinox/ide/diagnostics/Problems.tnx:41
 #, no-c-format
@@ -172,6 +344,30 @@ msgstr "&Vorheriges Problem"
 #, no-c-format
 msgid "&Previous Tab"
 msgstr "&Vorheriger Reiter"
+
+#: bridge/src/action/standard.cpp:50
+#, no-c-format
+msgctxt "@action"
+msgid "&Print…"
+msgstr "&Drucken …"
+
+#: bridge/src/action/standard.cpp:63
+#, no-c-format
+msgctxt "@action"
+msgid "&Quit"
+msgstr "Be&enden"
+
+#: bridge/src/action/shortcuts.cpp:116
+#, no-c-format
+msgctxt "@action:button take the shortcut from the other action"
+msgid "&Reassign"
+msgstr "&Neu zuweisen"
+
+#: bridge/src/action/standard.cpp:155
+#, no-c-format
+msgctxt "@action"
+msgid "&Refresh"
+msgstr "&Aktualisieren"
 
 #: src/tinox/ide/editor/Documents.tnx:100
 #, no-c-format
@@ -193,21 +389,57 @@ msgstr "Symbol &umbenennen…"
 msgid "&Rename…"
 msgstr "&Umbenennen…"
 
+#: bridge/src/action/standard.cpp:302
+#, no-c-format
+msgctxt "@action"
+msgid "&Rename…"
+msgstr "&Umbenennen …"
+
+#: bridge/src/action/standard.cpp:119
+#, no-c-format
+msgctxt "@action"
+msgid "&Replace…"
+msgstr "&Ersetzen …"
+
 #: bridge/src/editor/textview.cpp:231
 #, no-c-format
 msgctxt "search and replace in the text"
 msgid "&Replace…"
 msgstr "&Ersetzen…"
 
+#: bridge/src/action/standard.cpp:271
+#, no-c-format
+msgctxt "@action"
+msgid "&Report Bug…"
+msgstr "P&robleme melden …"
+
 #: src/tinox/ide/build/BuildService.tnx:123
 #, no-c-format
 msgid "&Run"
 msgstr "&Ausführen"
 
+#: bridge/src/action/standard.cpp:31
+#, no-c-format
+msgctxt "@action"
+msgid "&Save"
+msgstr "S&peichern"
+
 #: src/tinox/ide/app/MainWindow.tnx:250
 #, no-c-format
 msgid "&Search"
 msgstr "&Suchen"
+
+#: bridge/src/action/shortcuts.cpp:86
+#, no-c-format
+msgctxt "@label:textbox"
+msgid "&Shortcut:"
+msgstr "Tasten&kürzel:"
+
+#: bridge/src/action/standard.cpp:228
+#, no-c-format
+msgctxt "@action"
+msgid "&Spelling…"
+msgstr "Rech&tschreibung …"
 
 #: src/tinox/ide/build/BuildService.tnx:124
 #, no-c-format
@@ -216,6 +448,12 @@ msgstr "&Stopp"
 
 #: bridge/src/editor/textview.cpp:254
 #, no-c-format
+msgid "&Undo"
+msgstr "&Rückgängig"
+
+#: bridge/src/action/standard.cpp:69
+#, no-c-format
+msgctxt "@action"
 msgid "&Undo"
 msgstr "&Rückgängig"
 
@@ -229,6 +467,18 @@ msgstr "Dateioperation &rückgängig machen"
 msgid "&Undo Replace in Files"
 msgstr "Ersetzen in Dateien &rückgängig machen"
 
+#: bridge/src/action/standard.cpp:160
+#, no-c-format
+msgctxt "@action"
+msgid "&Up"
+msgstr "Nach &oben"
+
+#: bridge/src/action/shortcuts.cpp:104
+#, no-c-format
+msgctxt "@action:button"
+msgid "&Use Default"
+msgstr "&Standard verwenden"
+
 #: src/tinox/ide/app/MainWindow.tnx:250
 #: src/tinox/ide/examples/ShellExample.tnx:125
 #, no-c-format
@@ -239,6 +489,12 @@ msgstr "&Ansicht"
 #, no-c-format
 msgid "&Wrap long lines"
 msgstr "Lange Zeilen &umbrechen"
+
+#: bridge/src/action/standard.cpp:151
+#, no-c-format
+msgctxt "@action"
+msgid "&Zoom…"
+msgstr "&Vergrößerung …"
 
 #: bridge/src/bridge.cpp:144
 msgid "(c) 2026 Tino Gohl"
@@ -268,6 +524,21 @@ msgstr "Es läuft bereits eine Aufgabe"
 msgid "Aa"
 msgstr "Aa"
 
+#: bridge/src/action/standard.cpp:276
+msgctxt "@info:tooltip"
+msgid "About %1"
+msgstr "Über %1"
+
+#: bridge/src/action/shortcuts.cpp:67 bridge/src/action/shortcuts.cpp:71
+msgctxt "@title:column"
+msgid "Action"
+msgstr "Aktion"
+
+#: bridge/src/action/standard.cpp:220
+msgctxt "@info:tooltip"
+msgid "Add Bookmark"
+msgstr "Lesezeichen hinzufügen"
+
 #: src/tinox/ide/navigation/NavigationService.tnx:117
 #: src/tinox/ide/navigation/NavigationService.tnx:83
 msgid "Apply Rename"
@@ -281,6 +552,11 @@ msgstr "Wie im System"
 #: src/tinox/ide/settings/Preferences.tnx:50
 msgid "Autosave interval in seconds"
 msgstr "Intervall der automatischen Speicherung in Sekunden"
+
+#: bridge/src/action/standard.cpp:166
+msgctxt "@info:tooltip"
+msgid "Back"
+msgstr "Zurück"
 
 #: src/tinox/ide/build/BuildService.tnx:121
 #: src/tinox/ide/build/BuildService.tnx:122
@@ -300,6 +576,12 @@ msgstr "Erstellungsprobleme"
 #: src/tinox/ide/build/BuildService.tnx:92
 msgid "Build Problems"
 msgstr "Erstellungsprobleme"
+
+#: bridge/src/action/standard.cpp:289
+#, no-c-format
+msgctxt "@action"
+msgid "C&lear"
+msgstr "Alles &löschen"
 
 #: src/tinox/ide/debug/DebugService.tnx:98
 msgid "Call stack"
@@ -345,6 +627,16 @@ msgstr ""
 msgid "Changes are saved and applied at once."
 msgstr "Änderungen werden sofort gespeichert und angewendet."
 
+#: bridge/src/action/standard.cpp:229
+msgctxt "@info:tooltip"
+msgid "Check spelling in document"
+msgstr "Rechtschreibprüfung im Dokument"
+
+#: bridge/src/action/standard.cpp:290
+msgctxt "@info:tooltip"
+msgid "Clear"
+msgstr "Alles löschen"
+
 #: src/tinox/ide/settings/SettingsDialog.tnx:230
 msgid "Close"
 msgstr "Schließen"
@@ -362,6 +654,11 @@ msgstr "Schließen (Esc)"
 #, no-c-format
 msgid "Close All &Files"
 msgstr "Alle &Dateien schließen"
+
+#: bridge/src/action/standard.cpp:46
+msgctxt "@info:tooltip"
+msgid "Close document"
+msgstr "Dokument schließen"
 
 #: src/tinox/ide/workspace/Workspace.tnx:129
 #, no-c-format
@@ -403,6 +700,23 @@ msgstr "Farbschema"
 msgid "Command &Palette…"
 msgstr "Befehls&palette…"
 
+#: bridge/src/action/standard.cpp:252
+msgctxt "@info:tooltip"
+msgid "Configure %1"
+msgstr "%1 einrichten"
+
+#: bridge/src/action/standard.cpp:293
+#, no-c-format
+msgctxt "@action"
+msgid "Configure &Language…"
+msgstr "&Sprache einrichten …"
+
+#: bridge/src/action/standard.cpp:279
+#, no-c-format
+msgctxt "@action"
+msgid "Configure &Notifications…"
+msgstr "&Benachrichtigungen festlegen …"
+
 #: bridge/src/editor/options.cpp:75
 msgid "Configure Editor"
 msgstr "Editor einrichten"
@@ -411,14 +725,72 @@ msgstr "Editor einrichten"
 msgid "Configure Editor…"
 msgstr "Editor einrichten…"
 
+#: bridge/src/action/standard.cpp:246
+#, no-c-format
+msgctxt "@action"
+msgid "Configure Keyboard S&hortcuts…"
+msgstr "Tastaturkurzbefe&hle festlegen …"
+
+#: bridge/src/action/standard.cpp:247
+msgctxt "@info:tooltip"
+msgid "Configure Keyboard Shortcuts"
+msgstr "Tastaturkurzbefehle festlegen"
+
+#: bridge/src/action/shortcuts.cpp:51
+msgctxt "@title:window"
+msgid "Configure Keyboard Shortcuts"
+msgstr "Tastenkürzel einrichten"
+
+#: bridge/src/action/standard.cpp:294
+msgctxt "@info:tooltip"
+msgid "Configure Language"
+msgstr "Sprache einrichten"
+
+#: bridge/src/action/standard.cpp:280
+msgctxt "@info:tooltip"
+msgid "Configure Notifications"
+msgstr "Benachrichtigungen festlegen"
+
 #: src/tinox/ide/settings/SettingsDialog.tnx:247
 msgid "Configure Shortcuts…"
 msgstr "Tastenkürzel einrichten…"
+
+#: bridge/src/action/standard.cpp:257
+#, no-c-format
+msgctxt "@action"
+msgid "Configure Tool&bars…"
+msgstr "Werk&zeugleisten einrichten …"
+
+#: bridge/src/action/standard.cpp:258
+msgctxt "@info:tooltip"
+msgid "Configure Toolbars"
+msgstr "Werkzeugleisten einrichten"
+
+#: bridge/src/action/standard.cpp:85
+msgctxt "@info:tooltip"
+msgid "Copy selection to clipboard"
+msgstr "Auswahl in die Zwischenablage kopieren"
+
+#: bridge/src/action/standard.cpp:18
+msgctxt "@info:tooltip"
+msgid "Create new document"
+msgstr "Neues Dokument erstellen"
 
 #: bridge/src/editor/textview.cpp:257
 #, no-c-format
 msgid "Cu&t"
 msgstr "&Ausschneiden"
+
+#: bridge/src/action/standard.cpp:79
+#, no-c-format
+msgctxt "@action"
+msgid "Cu&t"
+msgstr "&Ausschneiden"
+
+#: bridge/src/action/standard.cpp:80
+msgctxt "@info:tooltip"
+msgid "Cut selection to clipboard"
+msgstr "Auswahl ausschneiden und in die Zwischenablage einfügen"
 
 #: src/tinox/ide/debug/DebugService.tnx:132
 #: src/tinox/ide/debug/DebugService.tnx:133
@@ -443,10 +815,31 @@ msgstr "Ausgabe der Debug-Konsole"
 msgid "Debugger started"
 msgstr "Debugger gestartet"
 
+#: bridge/src/action/shortcuts.cpp:71
+msgctxt "@title:column"
+msgid "Default"
+msgstr "Standard"
+
 #: src/tinox/ide/workspace/Workspace.tnx:492
 #: src/tinox/ide/workspace/Workspace.tnx:520
 msgid "Delete"
 msgstr "Löschen"
+
+#: bridge/src/action/standard.cpp:298
+msgctxt "@info:tooltip"
+msgid "Delete"
+msgstr "Löschen"
+
+#: bridge/src/action/standard.cpp:99
+#, no-c-format
+msgctxt "@action"
+msgid "Dese&lect"
+msgstr "Auswahl &aufheben"
+
+#: bridge/src/action/standard.cpp:100
+msgctxt "@info:tooltip"
+msgid "Deselect"
+msgstr "Auswahl aufheben"
 
 #: src/tinox/ide/search/Picker.tnx:50
 msgid "Detail"
@@ -465,12 +858,22 @@ msgstr "Erkannt: %1 (andere Dateien behalten ihre früheren Ergebnisse)"
 msgid "Discovered: all tests in the workspace"
 msgstr "Erkannt: alle Tests des Arbeitsbereichs"
 
+#: bridge/src/action/standard.cpp:284
+msgctxt "@info:tooltip"
+msgid "Display the window in full screen"
+msgstr "Fenster im Vollbildmodus anzeigen"
+
 #: src/tinox/ide/editing/EditService.tnx:52
 #: src/tinox/ide/editing/EditService.tnx:53
 #: src/tinox/ide/editing/EditService.tnx:54
 #: src/tinox/ide/editing/EditService.tnx:55
 msgid "Edit"
 msgstr "Bearbeiten"
+
+#: bridge/src/action/standard.cpp:225
+msgctxt "@info:tooltip"
+msgid "Edit Bookmarks"
+msgstr "Lesezeichen bearbeiten"
 
 #: bridge/src/editor/textview.cpp:81
 msgctxt "accessible name of the text editor, %1 is the file name"
@@ -498,6 +901,12 @@ msgstr "Zusätzliche Argumente"
 msgid "Extra arguments for tinox"
 msgstr "Zusätzliche Argumente für tinox"
 
+#: bridge/src/action/standard.cpp:283
+#, no-c-format
+msgctxt "@action"
+msgid "F&ull Screen Mode"
+msgstr "&Vollbildmodus"
+
 #: src/tinox/ide/editor/Documents.tnx:100 src/tinox/ide/editor/Documents.tnx:98
 #: src/tinox/ide/editor/Documents.tnx:99
 #: src/tinox/ide/navigation/NavigationService.tnx:77
@@ -516,6 +925,17 @@ msgstr "Dateien"
 msgid "Find"
 msgstr "Suchen"
 
+#: bridge/src/action/standard.cpp:105
+msgctxt "@info:tooltip"
+msgid "Find"
+msgstr "Suchen"
+
+#: bridge/src/action/standard.cpp:109
+#, no-c-format
+msgctxt "@action"
+msgid "Find &Next"
+msgstr "&Weitersuchen"
+
 #: src/tinox/ide/navigation/NavigationService.tnx:81
 #, no-c-format
 msgid "Find &References"
@@ -524,6 +944,34 @@ msgstr "&Verweise suchen"
 #: src/tinox/ide/search/FindInFiles.tnx:141
 msgid "Find in files"
 msgstr "In Dateien suchen"
+
+#: bridge/src/action/standard.cpp:110
+msgctxt "@info:tooltip"
+msgid "Find Next"
+msgstr "Weitersuchen"
+
+#: bridge/src/action/standard.cpp:114
+#, no-c-format
+msgctxt "@action"
+msgid "Find Pre&vious"
+msgstr "Frü&here suchen"
+
+#: bridge/src/action/standard.cpp:115
+msgctxt "@info:tooltip"
+msgid "Find Previous"
+msgstr "Frühere suchen"
+
+#: bridge/src/action/standard.cpp:137
+#, no-c-format
+msgctxt "@action"
+msgid "Fit to Page &Height"
+msgstr "Auf Seiten&höhe einpassen"
+
+#: bridge/src/action/standard.cpp:133
+#, no-c-format
+msgctxt "@action"
+msgid "Fit to Page &Width"
+msgstr "Auf Seiten&breite einpassen"
 
 #: src/tinox/ide/IdeApp.tnx:181
 #, no-c-format
@@ -557,6 +1005,11 @@ msgstr "&Auswahl formatieren"
 msgid "Format Tinox files before saving"
 msgstr "Tinox-Dateien vor dem Speichern formatieren"
 
+#: bridge/src/action/standard.cpp:171
+msgctxt "@info:tooltip"
+msgid "Forward"
+msgstr "Vorwärts"
+
 #: src/tinox/ide/debug/DebugService.tnx:96
 msgid "Frame"
 msgstr "Frame"
@@ -566,6 +1019,21 @@ msgstr "Frame"
 #: src/tinox/ide/navigation/NavigationService.tnx:80
 #: src/tinox/ide/navigation/NavigationService.tnx:81
 msgid "Go"
+msgstr "Gehe zu"
+
+#: bridge/src/action/standard.cpp:210
+msgctxt "@info:tooltip"
+msgid "Go back in document"
+msgstr "Rückwärts im Dokument"
+
+#: bridge/src/action/standard.cpp:215
+msgctxt "@info:tooltip"
+msgid "Go forward in document"
+msgstr "Vorwärts im Dokument"
+
+#: bridge/src/action/standard.cpp:189
+msgctxt "@info:tooltip"
+msgid "Go To"
 msgstr "Gehe zu"
 
 #: src/tinox/ide/navigation/NavigationService.tnx:80
@@ -583,19 +1051,59 @@ msgstr "Zu &Datei gehen…"
 msgid "Go to &Line…"
 msgstr "&Gehe zu Zeile…"
 
+#: bridge/src/action/standard.cpp:200
+msgctxt "@info:tooltip"
+msgid "Go to first page"
+msgstr "Zur ersten Seite"
+
+#: bridge/src/action/standard.cpp:205
+msgctxt "@info:tooltip"
+msgid "Go to last page"
+msgstr "Zur letzten Seite"
+
 #: bridge/src/editor/textview.cpp:277
 msgid "Go to Line"
 msgstr "Gehe zu Zeile"
+
+#: bridge/src/action/standard.cpp:196
+msgctxt "@info:tooltip"
+msgid "Go to Line"
+msgstr "Gehe zu Zeile"
+
+#: bridge/src/action/standard.cpp:186
+msgctxt "@info:tooltip"
+msgid "Go to next page"
+msgstr "Zur nächsten Seite"
+
+#: bridge/src/action/standard.cpp:192
+msgctxt "@info:tooltip"
+msgid "Go to Page"
+msgstr "Gehe zu Seite"
+
+#: bridge/src/action/standard.cpp:181
+msgctxt "@info:tooltip"
+msgid "Go to previous page"
+msgstr "Zur vorherigen Seite"
 
 #: src/tinox/ide/navigation/NavigationService.tnx:88
 #, no-c-format
 msgid "Go to Workspace &Symbol…"
 msgstr "Zu Arbeitsbereichs-&Symbol gehen…"
 
+#: bridge/src/action/standard.cpp:161
+msgctxt "@info:tooltip"
+msgid "Go up"
+msgstr "Nach oben"
+
 #: bridge/src/editor/textview.cpp:54
 msgctxt "a problem in the code"
 msgid "hint"
 msgstr "Tipp"
+
+#: bridge/src/action/standard.cpp:176
+msgctxt "@info:tooltip"
+msgid "Home"
+msgstr "Startseite"
 
 #: src/tinox/ide/editing/EditService.tnx:335
 msgid "Imports are already organized"
@@ -668,6 +1176,11 @@ msgstr "Verschieben"
 msgid "Move %1 to the trash?"
 msgstr "%1 in den Papierkorb verschieben?"
 
+#: bridge/src/action/standard.cpp:308
+msgctxt "@info:tooltip"
+msgid "Move to Trash"
+msgstr "In den Papierkorb verschieben"
+
 #: src/tinox/ide/debug/DebugService.tnx:96
 #: src/tinox/ide/examples/ShellExample.tnx:58
 #: src/tinox/ide/search/Picker.tnx:50
@@ -731,10 +1244,21 @@ msgstr "Nicht gefunden"
 msgid "Open &Folder…"
 msgstr "&Ordner öffnen…"
 
+#: bridge/src/action/standard.cpp:27
+#, no-c-format
+msgctxt "@action"
+msgid "Open &Recent"
+msgstr "Zu&letzt geöffnete Dateien"
+
 #: src/tinox/ide/terminal/TerminalPanel.tnx:38
 #, no-c-format
 msgid "Open &Terminal"
 msgstr "&Terminal öffnen"
+
+#: bridge/src/action/standard.cpp:28
+msgctxt "@info:tooltip"
+msgid "Open a document which was recently opened"
+msgstr "Ein kürzlich geöffnetes Dokument öffnen"
 
 #: src/tinox/ide/build/BuildService.tnx:286
 msgid "Open a folder first"
@@ -743,6 +1267,11 @@ msgstr "Öffnen Sie zuerst einen Ordner"
 #: src/tinox/ide/app/MainWindow.tnx:73
 msgid "Open a folder or a file to start"
 msgstr "Öffnen Sie zum Start einen Ordner oder eine Datei"
+
+#: bridge/src/action/standard.cpp:23
+msgctxt "@info:tooltip"
+msgid "Open an existing document"
+msgstr "Ein vorhandenes Dokument öffnen"
 
 #: src/tinox/ide/editor/Documents.tnx:304
 #: src/tinox/ide/editor/Documents.tnx:321
@@ -785,6 +1314,11 @@ msgstr "Ausgabe"
 msgid "Page"
 msgstr "Seite"
 
+#: bridge/src/action/standard.cpp:90
+msgctxt "@info:tooltip"
+msgid "Paste clipboard content"
+msgstr "Inhalt der Zwischenablage einfügen"
+
 #: src/tinox/ide/navigation/NavigationService.tnx:77
 msgid "Position"
 msgstr "Position"
@@ -796,6 +1330,17 @@ msgstr "Vorheriger Treffer"
 #: bridge/src/editor/searchbar.cpp:49
 msgid "Previous match (Shift+F3)"
 msgstr "Vorheriger Treffer (Umschalt+F3)"
+
+#: bridge/src/action/standard.cpp:51
+msgctxt "@info:tooltip"
+msgid "Print document"
+msgstr "Dokument drucken"
+
+#: bridge/src/action/standard.cpp:55
+#, no-c-format
+msgctxt "@action"
+msgid "Print Previe&w"
+msgstr "Druck&vorschau"
 
 #: src/tinox/ide/app/MainWindow.tnx:215
 msgid "Problems"
@@ -817,19 +1362,41 @@ msgstr "Programm beendet mit Status %1"
 msgid "Project files"
 msgstr "Projektdateien"
 
+#: bridge/src/action/standard.cpp:64
+msgctxt "@info:tooltip"
+msgid "Quit application"
+msgstr "Die Anwendung beenden"
+
 #: bridge/src/editor/textview.cpp:255
 #, no-c-format
 msgid "Re&do"
 msgstr "&Wiederherstellen"
+
+#: bridge/src/action/standard.cpp:74
+#, no-c-format
+msgctxt "@action"
+msgid "Re&do"
+msgstr "Wieder&herstellen"
 
 #: src/tinox/ide/workspace/Workspace.tnx:135
 #, no-c-format
 msgid "Re&fresh Project"
 msgstr "Projekt &aktualisieren"
 
+#: bridge/src/action/standard.cpp:41
+#, no-c-format
+msgctxt "@action"
+msgid "Re&vert"
+msgstr "&Zuletzt gespeicherte Fassung"
+
 #: src/tinox/ide/IdeApp.tnx:168
 msgid "Ready"
 msgstr "Bereit"
+
+#: bridge/src/action/standard.cpp:75
+msgctxt "@info:tooltip"
+msgid "Redo last undone action"
+msgstr "Letzte rückgängig gemachte Aktion wieder herstellen"
 
 #: src/tinox/ide/navigation/NavigationService.tnx:117
 msgid "References / Rename"
@@ -838,6 +1405,11 @@ msgstr "Verweise / Umbenennen"
 #: src/tinox/ide/navigation/NavigationService.tnx:117
 msgid "References and rename preview"
 msgstr "Verweise und Umbenennungsvorschau"
+
+#: bridge/src/action/standard.cpp:156
+msgctxt "@info:tooltip"
+msgid "Refresh document"
+msgstr "Dokument aktualisieren"
 
 #: bridge/src/editor/searchbar.cpp:36 src/tinox/ide/search/FindInFiles.tnx:143
 msgid "Regular expression"
@@ -853,6 +1425,11 @@ msgid "Remove &All Breakpoints"
 msgstr "&Alle Haltepunkte entfernen"
 
 #: src/tinox/ide/workspace/Workspace.tnx:475
+msgid "Rename"
+msgstr "Umbenennen"
+
+#: bridge/src/action/standard.cpp:303
+msgctxt "@info:tooltip"
 msgid "Rename"
 msgstr "Umbenennen"
 
@@ -877,6 +1454,11 @@ msgstr "In Dateien &ersetzen…"
 msgid "Replace"
 msgstr "Ersetzen"
 
+#: bridge/src/action/standard.cpp:120
+msgctxt "@info:tooltip"
+msgid "Replace"
+msgstr "Ersetzen"
+
 #: bridge/src/editor/searchbar.cpp:53 src/tinox/ide/search/FindInFiles.tnx:148
 msgid "Replace All"
 msgstr "Alle ersetzen"
@@ -889,6 +1471,11 @@ msgstr "In Dateien ersetzen"
 #: src/tinox/ide/search/FindInFiles.tnx:147
 msgid "Replace with"
 msgstr "Ersetzen durch"
+
+#: bridge/src/action/standard.cpp:272
+msgctxt "@info:tooltip"
+msgid "Report Bug"
+msgstr "Probleme melden"
 
 #: src/tinox/ide/build/BuildService.tnx:132
 #, no-c-format
@@ -911,6 +1498,11 @@ msgstr "Ergebnis"
 #: src/tinox/ide/search/Picker.tnx:65
 msgid "Results"
 msgstr "Ergebnisse"
+
+#: bridge/src/action/standard.cpp:42
+msgctxt "@info:tooltip"
+msgid "Revert unsaved changes made to document"
+msgstr "Nicht gespeicherte Änderungen am Dokument verwerfen"
 
 #: src/tinox/ide/build/BuildService.tnx:303
 msgid "Run"
@@ -966,6 +1558,12 @@ msgstr "Debuggen &beenden"
 msgid "Save"
 msgstr "Speichern"
 
+#: bridge/src/action/standard.cpp:36
+#, no-c-format
+msgctxt "@action"
+msgid "Save &As…"
+msgstr "Speichern &unter …"
+
 #: src/tinox/ide/editor/Documents.tnx:98
 #, no-c-format
 msgid "Save A&ll"
@@ -981,6 +1579,16 @@ msgstr "Vor dem Erstellen alle Dateien speichern"
 msgid "Save As"
 msgstr "Speichern unter"
 
+#: bridge/src/action/standard.cpp:32
+msgctxt "@info:tooltip"
+msgid "Save document"
+msgstr "Dokument speichern"
+
+#: bridge/src/action/standard.cpp:37
+msgctxt "@info:tooltip"
+msgid "Save document under a new name"
+msgstr "Dokument unter einem neuen Namen speichern"
+
 #: src/tinox/ide/settings/Preferences.tnx:49
 msgid "Save modified files automatically"
 msgstr "Geänderte Dateien automatisch speichern"
@@ -992,6 +1600,11 @@ msgstr "Geänderte Dateien automatisch speichern"
 msgid "Search"
 msgstr "Suchen"
 
+#: bridge/src/action/shortcuts.cpp:60
+msgctxt "@info:placeholder"
+msgid "Search actions and shortcuts"
+msgstr "Aktionen und Tastenkürzel suchen"
+
 #: src/tinox/ide/search/FindInFiles.tnx:150
 msgid "Search results"
 msgstr "Suchergebnisse"
@@ -1001,14 +1614,35 @@ msgstr "Suchergebnisse"
 msgid "Select &All"
 msgstr "Alles aus&wählen"
 
+#: bridge/src/action/standard.cpp:94
+#, no-c-format
+msgctxt "@action"
+msgid "Select &All"
+msgstr "A&lles auswählen"
+
+#: bridge/src/action/standard.cpp:95
+msgctxt "@info:tooltip"
+msgid "Select All"
+msgstr "Alles auswählen"
+
 #: src/tinox/ide/build/BuildService.tnx:125
 #, no-c-format
 msgid "Select Run &Configuration…"
 msgstr "Startkonfiguration &wählen…"
 
+#: bridge/src/action/standard.cpp:152
+msgctxt "@info:tooltip"
+msgid "Select zoom level"
+msgstr "Vergrößerung auswählen"
+
 #: src/tinox/ide/build/BuildService.tnx:685
 msgid "Selected: %1"
 msgstr "Ausgewählt: %1"
+
+#: bridge/src/action/standard.cpp:60
+msgctxt "@info:tooltip"
+msgid "Send document by mail"
+msgstr "Das Dokument als E-Mail versenden"
 
 #: src/tinox/ide/settings/SettingsDialog.tnx:226
 msgid "Settings pages"
@@ -1021,6 +1655,17 @@ msgstr "Einstellungen — Tinox IDE"
 #: src/tinox/ide/examples/ShellExample.tnx:101
 msgid "Shell example"
 msgstr "Shell-Beispiel"
+
+#: bridge/src/action/shortcuts.cpp:71
+msgctxt "@title:column"
+msgid "Shortcut"
+msgstr "Tastenkürzel"
+
+#: bridge/src/action/standard.cpp:232
+#, no-c-format
+msgctxt "@action"
+msgid "Show &Menubar"
+msgstr "&Menüleiste anzeigen"
 
 #: src/tinox/ide/navigation/NavigationService.tnx:90
 #, no-c-format
@@ -1042,10 +1687,42 @@ msgstr "&Probleme und Ausgabe anzeigen"
 msgid "Show &Project"
 msgstr "&Projekt anzeigen"
 
+#: bridge/src/action/standard.cpp:238
+#, no-c-format
+msgctxt "@action"
+msgid "Show &Toolbar"
+msgstr "&Werkzeugleiste anzeigen"
+
+#: bridge/src/action/standard.cpp:56
+msgctxt "@info:tooltip"
+msgid "Show a print preview of document"
+msgstr "Eine Druckvorschau des Dokuments anzeigen"
+
 #: bridge/src/editor/options.cpp:97
 #, no-c-format
 msgid "Show line &numbers"
 msgstr "Zeilen&nummern anzeigen"
+
+#: bridge/src/action/standard.cpp:233
+msgctxt "@info:tooltip"
+msgid "Show or hide menubar"
+msgstr "Menüleiste anzeigen oder ausblenden"
+
+#: bridge/src/action/standard.cpp:243
+msgctxt "@info:tooltip"
+msgid "Show or hide statusbar"
+msgstr "Statusleiste anzeigen oder ausblenden"
+
+#: bridge/src/action/standard.cpp:239
+msgctxt "@info:tooltip"
+msgid "Show or hide toolbar"
+msgstr "Werkzeugleiste anzeigen oder ausblenden"
+
+#: bridge/src/action/standard.cpp:242
+#, no-c-format
+msgctxt "@action"
+msgid "Show St&atusbar"
+msgstr "&Statusleiste anzeigen"
 
 #: src/tinox/ide/settings/Preferences.tnx:59
 msgid "Show the output panel when a build starts"
@@ -1169,6 +1846,11 @@ msgstr "Typ"
 msgid "Undo"
 msgstr "Rückgängig"
 
+#: bridge/src/action/standard.cpp:70
+msgctxt "@info:tooltip"
+msgid "Undo last action"
+msgstr "Letzte Aktion zurücknehmen"
+
 #: src/tinox/ide/navigation/NavigationService.tnx:85
 msgid "Undo Rename Across Files"
 msgstr "Umbenennung in allen Dateien rückgängig machen"
@@ -1200,6 +1882,11 @@ msgstr "Variablen"
 msgid "View"
 msgstr "Ansicht"
 
+#: bridge/src/action/standard.cpp:125
+msgctxt "@info:tooltip"
+msgid "View document at its actual size"
+msgstr "Dokument in Originalgröße anzeigen"
+
 #: bridge/src/editor/textview.cpp:53
 msgctxt "a problem in the code"
 msgid "warning"
@@ -1209,6 +1896,60 @@ msgstr "Warnung"
 msgid "Welcome"
 msgstr "Willkommen"
 
+#: bridge/src/action/standard.cpp:266
+#, no-c-format
+msgctxt "@action"
+msgid "What's &This?"
+msgstr "Was ist &das?"
+
+#: bridge/src/action/standard.cpp:267
+msgctxt "@info:tooltip"
+msgid "What's This?"
+msgstr "Was ist das?"
+
 #: bridge/src/editor/searchbar.cpp:35
 msgid "Whole words"
 msgstr "Ganze Wörter"
+
+#: bridge/src/action/standard.cpp:141
+#, no-c-format
+msgctxt "@action"
+msgid "Zoom &In"
+msgstr "Ver&größern"
+
+#: bridge/src/action/standard.cpp:146
+#, no-c-format
+msgctxt "@action"
+msgid "Zoom &Out"
+msgstr "Ver&kleinern"
+
+#: bridge/src/action/standard.cpp:142
+msgctxt "@info:tooltip"
+msgid "Zoom In"
+msgstr "Vergrößern"
+
+#: bridge/src/action/standard.cpp:147
+msgctxt "@info:tooltip"
+msgid "Zoom Out"
+msgstr "Verkleinern"
+
+#: bridge/src/action/standard.cpp:124
+#, no-c-format
+msgctxt "@action"
+msgid "Zoom to &Actual Size"
+msgstr "Auf &Originalgröße zoomen"
+
+#: bridge/src/action/standard.cpp:138
+msgctxt "@info:tooltip"
+msgid "Zoom to fit page height in window"
+msgstr "Skalieren um Seitenhöhe in Fenster einzupassen"
+
+#: bridge/src/action/standard.cpp:130
+msgctxt "@info:tooltip"
+msgid "Zoom to fit page in window"
+msgstr "Skalieren um Seite in Fenster einzupassen"
+
+#: bridge/src/action/standard.cpp:134
+msgctxt "@info:tooltip"
+msgid "Zoom to fit page width in window"
+msgstr "Skalieren um Seitenbreite in Fenster einzupassen"

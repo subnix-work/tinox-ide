@@ -16,7 +16,7 @@
   found. `Preferences.toolPath("Tools.lspPath")` gives modules the program to run. A stored path that stops working is kept
   and flagged in the dialog.
 * Two pages hold buttons instead of fields because their dialogs belong to the bridge: **Configure Editor…** (font size,
-  indentation, wrapping, line numbers, folding, brackets: `editor.showConfigDialog`; the page asks for an open file) and **Configure Shortcuts…** (`KShortcutsDialog`).
+  indentation, wrapping, line numbers, folding, brackets: `editor.showConfigDialog`; the page asks for an open file) and **Configure Shortcuts…** (`action.showShortcutsDialog`).
 
 ## The preferences
 
