@@ -33,18 +33,20 @@ include(KDECMakeSettings)
 include(KDECompilerSettings NO_POLICY_SCOPE)
 
 find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS Core Widgets Quick QuickWidgets DBus)
-find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS Parts CoreAddons I18n Crash DBusAddons Notifications)
+find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS CoreAddons I18n Crash DBusAddons Notifications)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(GC REQUIRED IMPORTED_TARGET bdw-gc)
 find_package(Threads REQUIRED)
 
-# The text component of the Tinox Desktop, a copy (scripts/update-text.sh)
+# The text and the terminal component of the Tinox Desktop, copies (scripts/update-tdx.sh)
 set(TDXTEXT_EXTRAS OFF CACHE BOOL "" FORCE)
 add_subdirectory(text)
+set(TDXTERM_EXTRAS OFF CACHE BOOL "" FORCE)
+add_subdirectory(terminal)
 file(GLOB _languages CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/text/syntax/*.json")
 
 add_library(tinoxkde SHARED
-    src/abi.cpp src/bridge.cpp src/i18n.cpp src/terminal/terminal.cpp
+    src/abi.cpp src/bridge.cpp src/i18n.cpp src/terminal/terminal.cpp src/terminal/findbar.cpp
     src/editor/editor.cpp src/editor/textdocument.cpp src/editor/textview.cpp src/editor/searchbar.cpp src/editor/options.cpp
     src/editor/annotations.cpp src/editor/assistance.cpp src/editor/positions.cpp
     src/widget/widget.cpp src/action/action.cpp src/action/standard.cpp src/action/recent.cpp src/action/shortcuts.cpp src/model/model.cpp
@@ -54,7 +56,7 @@ target_include_directories(tinoxkde PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
     $<INSTALL_INTERFACE:${KDE_INSTALL_INCLUDEDIR}>)
 target_include_directories(tinoxkde PRIVATE src common "${CMAKE_CURRENT_BINARY_DIR}/generated")
-target_link_libraries(tinoxkde PRIVATE tdxtextwidget Qt6::Core Qt6::Widgets KF6::Parts KF6::CoreAddons KF6::I18n KF6::Crash KF6::DBusAddons KF6::Notifications PkgConfig::GC)
+target_link_libraries(tinoxkde PRIVATE tdxtextwidget tdxtermwidget Qt6::Core Qt6::Widgets KF6::CoreAddons KF6::I18n KF6::Crash KF6::DBusAddons KF6::Notifications PkgConfig::GC)
 set_target_properties(tinoxkde PROPERTIES
     VERSION ${PROJECT_VERSION}
     SOVERSION 1   # equals TKDE_ABI_VERSION (docs/abi.md, versioning)
@@ -87,6 +89,7 @@ install(FILES "${_resources}/syntax/tinox.xml" DESTINATION ${KDE_INSTALL_DATADIR
 install(FILES "${_resources}/mime/tinox.xml" DESTINATION ${KDE_INSTALL_MIMEDIR} RENAME org.subnix.tinoxide.xml)
 install(FILES "${_resources}/notifications/tinoxide.notifyrc" DESTINATION ${KDE_INSTALL_KNOTIFYRCDIR})
 install(FILES ../LICENSE-MIT ../LICENSE-APACHE DESTINATION ${KDE_INSTALL_DATADIR}/licenses/tinox-ide)
+install(FILES terminal/libvterm/LICENSE DESTINATION ${KDE_INSTALL_DATADIR}/licenses/tinox-ide RENAME LICENSE-libvterm)
 
 # The headless mock of the bridge (no Qt, no KDE): same ABI, scripted by tests.
 add_library(tinoxkde-mock SHARED mock/mock.cpp)
@@ -186,12 +189,11 @@ if(BUILD_TESTING)
     set_tests_properties(model PROPERTIES TIMEOUT 300)
 
     add_executable(terminal_test tests/terminal_test.cpp)
-    target_link_libraries(terminal_test PRIVATE tinoxkde Qt6::Core Qt6::Gui Threads::Threads PkgConfig::GC)
+    target_link_libraries(terminal_test PRIVATE tinoxkde Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Test Threads::Threads PkgConfig::GC)
     set_target_properties(terminal_test PROPERTIES AUTOMOC OFF)
     target_compile_options(terminal_test PRIVATE -UQT_NO_CAST_FROM_ASCII -UQT_NO_CAST_TO_ASCII)
     add_test(NAME terminal COMMAND terminal_test)
-    add_test(NAME terminal_no_konsole COMMAND terminal_test --without-konsole)
-    set_tests_properties(terminal terminal_no_konsole PROPERTIES TIMEOUT 60)
+    set_tests_properties(terminal PROPERTIES TIMEOUT 60 ENVIRONMENT LANGUAGE=en)
 
     add_executable(dialog_test tests/dialog_test.cpp)
     target_link_libraries(dialog_test PRIVATE tinoxkde Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Test Threads::Threads PkgConfig::GC)

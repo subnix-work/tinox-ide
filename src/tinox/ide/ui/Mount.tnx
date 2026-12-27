@@ -34,13 +34,15 @@ namespace tinox.ide.ui
         var mounted: Bool
         /** Object id by node key. */
         var ids: Map<String, Int64>
+        /** The ids whose events this mount receives; embedded objects have a receiver of their own. */
+        var bound: List<Int64>
         /** Event handlers by `key|type`. */
         var handlers: Map<String, fnc(Event) -> Nothing>
 
         /** A mount that reports its events to this loop. */
         fnc create(events: EventLoop) -> Mount
         {
-            return Mount { events: events, mountId: 0, rootId: 0, mounted: false, ids: Map::new(), handlers: Map::new() }
+            return Mount { events: events, mountId: 0, rootId: 0, mounted: false, ids: Map::new(), bound: [], handlers: Map::new() }
         }
 
         /**
@@ -69,16 +71,21 @@ namespace tinox.ide.ui
         /** Registers the ids of the nodes that exist and forgets the others. */
         fn rebind(nodes: Map<String, JsonValue>) -> Nothing
         {
-            for key in this.ids.keys()
+            for old in this.bound
             {
-                this.events.offTarget(this.ids.get(key))
+                this.events.offTarget(old)
             }
+            this.bound = []
             this.ids = Map::new()
             for key in nodes.keys()
             {
                 const id: Int64 = nodes.get(key).getInt()
                 this.ids.set(key, id)
-                this.events.onTarget(id, (ev: Event) => this.deliver(ev))
+                if (!this.events.hasTarget(id))
+                {
+                    this.events.onTarget(id, (ev: Event) => this.deliver(ev))
+                    this.bound.push(id)
+                }
             }
         }
 

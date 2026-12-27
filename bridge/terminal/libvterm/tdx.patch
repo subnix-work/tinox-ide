@@ -1,0 +1,112 @@
+diff -ru a/src/screen.c b/src/screen.c
+--- a/src/screen.c	2026-12-26 16:00:55.345813869 +0100
++++ b/src/screen.c	2026-12-26 16:00:55.346842011 +0100
+@@ -186,8 +186,12 @@
+   if(i < VTERM_MAX_CHARS_PER_CELL)
+     cell->chars[i] = 0;
+ 
+-  for(int col = 1; col < info->width; col++)
+-    getcell(screen, pos.row, pos.col + col)->chars[0] = (uint32_t)-1;
++  for(int col = 1; col < info->width; col++) {
++    /* TDX: a wide character may not fit */
++    ScreenCell *next = getcell(screen, pos.row, pos.col + col);
++    if(next)
++      next->chars[0] = (uint32_t)-1;
++  }
+ 
+   VTermRect rect = {
+     .start_row = pos.row,
+@@ -661,8 +665,9 @@
+ 
+   /* We really expect the cursor position to be set by now */
+   if(active && (new_cursor.row == -1 || new_cursor.col == -1)) {
+-    fprintf(stderr, "screen_resize failed to update cursor position\n");
+-    abort();
++    /* TDX: no reason to end the program */
++    new_cursor.row = old_cursor.row < new_rows ? old_cursor.row : new_rows - 1;
++    new_cursor.col = old_cursor.col < new_cols ? old_cursor.col : new_cols - 1;
+   }
+ 
+   if(old_row >= 0 && bufidx == BUFIDX_PRIMARY) {
+diff -ru a/src/state.c b/src/state.c
+--- a/src/state.c	2026-12-26 16:00:55.345879593 +0100
++++ b/src/state.c	2026-12-26 16:00:55.346969381 +0100
+@@ -114,6 +114,10 @@
+   if(!downward && !rightward)
+     return;
+ 
++  /* TDX: nothing to do, and no negative sizes below */
++  if(rect.end_row <= rect.start_row || rect.end_col <= rect.start_col)
++    return;
++
+   int rows = rect.end_row - rect.start_row;
+   if(downward > rows)
+     downward = rows;
+@@ -345,6 +349,10 @@
+   }
+ 
+   for(; i < npoints; i++) {
++    /* TDX: control characters that arrive as UTF-8 have the width -1, which would move the cursor out of the line */
++    if(vterm_unicode_width(codepoints[i]) < 0)
++      continue;
++
+     // Try to find combining characters following this
+     int glyph_starts = i;
+     int glyph_ends;
+@@ -577,6 +585,14 @@
+     VTermPos oldpos = state->pos;
+ 
+     state->pos = state->saved.pos;
++    /* TDX: the screen may have become smaller since */
++    if(state->pos.row >= state->rows)
++      state->pos.row = state->rows - 1;
++    if(state->pos.col >= THISROWWIDTH(state))
++      state->pos.col = THISROWWIDTH(state) - 1;
++    if(state->pos.col < 0)
++      state->pos.col = 0;
++    state->at_phantom = 0;
+ 
+     settermprop_bool(state, VTERM_PROP_CURSORVISIBLE, state->saved.mode.cursor_visible);
+     settermprop_bool(state, VTERM_PROP_CURSORBLINK,   state->saved.mode.cursor_blink);
+@@ -1232,9 +1248,13 @@
+   case 0x62: { // REP - ECMA-48 8.3.103
+     const int row_width = THISROWWIDTH(state);
+     count = CSI_ARG_COUNT(args[0]);
++    UBOUND(count, row_width); /* TDX: no overflow */
+     col = state->pos.col + count;
+     UBOUND(col, row_width);
+-    while (state->pos.col < col) {
++    /* TDX: there may be no character yet, and a wide one must not stick out */
++    if (state->combine_width < 1)
++      break;
++    while (state->pos.col < col && state->pos.col + state->combine_width <= row_width) {
+       putglyph(state, state->combine_chars, state->combine_width, state->pos);
+       state->pos.col += state->combine_width;
+     }
+@@ -1489,8 +1509,8 @@
+     else
+       UBOUND(state->scrollregion_right, state->cols);
+ 
+-    if(state->scrollregion_right > -1 &&
+-       state->scrollregion_right <= state->scrollregion_left) {
++    /* TDX: also without a right margin the left one must leave something */
++    if((state->scrollregion_right > -1 ? state->scrollregion_right : state->cols) <= state->scrollregion_left) {
+       // Invalid
+       state->scrollregion_left  = 0;
+       state->scrollregion_right = -1;
+@@ -1983,6 +2003,15 @@
+     UBOUND(state->scrollregion_bottom, state->rows);
+   if(state->scrollregion_right > -1)
+     UBOUND(state->scrollregion_right, state->cols);
++  /* TDX: a region of which nothing is left is given up */
++  if(SCROLLREGION_BOTTOM(state) <= state->scrollregion_top) {
++    state->scrollregion_top    = 0;
++    state->scrollregion_bottom = -1;
++  }
++  if((state->scrollregion_right > -1 ? state->scrollregion_right : state->cols) <= state->scrollregion_left) {
++    state->scrollregion_left  = 0;
++    state->scrollregion_right = -1;
++  }
+ 
+   VTermStateFields fields = {
+     .pos       = state->pos,

@@ -126,7 +126,7 @@
                             ],
                             "class": "QLabel",
                             "enabled": true,
-                            "hidden": false,
+                            "hidden": true,
                             "key": "problems",
                             "objectName": "problems",
                             "text": "Problems",

@@ -91,7 +91,7 @@ test-tsan:
 	TSAN_OPTIONS=suppressions=$(CURDIR)/bridge/tests/tsan.supp ctest --test-dir bridge/build-tsan --output-on-failure -E '^dialog$$'
 
 fmt:
-	find bridge \( -name '*.cpp' -o -name '*.h' \) -not -path 'bridge/build*' -not -path 'bridge/text/*' | xargs -r clang-format -i
+	find bridge \( -name '*.cpp' -o -name '*.h' \) -not -path 'bridge/build*' -not -path 'bridge/text/*' -not -path 'bridge/terminal/*' | xargs -r clang-format -i
 	find src tests -name '*.tnx' | xargs -r -n1 $(TINOX) fmt --write
 
 clean:

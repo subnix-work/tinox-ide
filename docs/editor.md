@@ -3,7 +3,7 @@
 Implemented by the real bridge (`bridge/src/editor/`, issue #12). Tests:
 `bridge/tests/editor_test.cpp` (offscreen; also under ASan/UBSan/LSan and TSan).
 Text, view and highlighting come from the text component of the Tinox Desktop
-([ADR 0002](adr/0002-text-component.md)), copied to `bridge/text` by `scripts/update-text.sh`.
+([ADR 0002](adr/0002-text-component.md)), copied to `bridge/text` by `scripts/update-tdx.sh`.
 All ids are bridge object ids (`docs/abi.md`); a command's `target` is a document id or a
 view id as noted. Every position is LSP-shaped, `{"line":L,"character":C}`, where
 `character` counts UTF-16 code units, and ranges are
@@ -88,7 +88,7 @@ including multiline replacement, undo and redo.
 
 ## Notes for maintainers
 
-* `bridge/text` is a copy: change it in tinox-tdx, then run `scripts/update-text.sh`; `UPSTREAM` names the commit.
+* `bridge/text` is a copy: change it in tinox-tdx, then run `scripts/update-tdx.sh`; `UPSTREAM` names the commit.
 * Only local files are opened. Encodings are UTF-8, UTF-16 and ISO-8859-1. Reading a file again empties the undo history.
 * The options of all views are in the group `Text View` of `tinoxiderc`; own languages go to
   `~/.local/share/tinox-ide/syntax/*.json` (format: `docs/TEXT.md` in tinox-tdx).

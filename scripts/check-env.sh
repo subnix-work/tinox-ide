@@ -40,7 +40,6 @@ pkg() {
         arch:qt6-base) echo qt6-base ;;               debian:qt6-base) echo qt6-base-dev ;;               fedora:qt6-base) echo qt6-qtbase-devel ;;
         arch:qt6-declarative) echo qt6-declarative ;; debian:qt6-declarative) echo qt6-declarative-dev ;; fedora:qt6-declarative) echo qt6-qtdeclarative-devel ;;
         arch:ecm) echo extra-cmake-modules ;;         debian:ecm) echo extra-cmake-modules ;;            fedora:ecm) echo extra-cmake-modules ;;
-        arch:Parts) echo kparts ;;                    debian:Parts) echo libkf6parts-dev ;;               fedora:Parts) echo kf6-kparts-devel ;;
         arch:CoreAddons) echo kcoreaddons ;;          debian:CoreAddons) echo libkf6coreaddons-dev ;;    fedora:CoreAddons) echo kf6-kcoreaddons-devel ;;
         arch:I18n) echo ki18n ;;                      debian:I18n) echo libkf6i18n-dev ;;                fedora:I18n) echo kf6-ki18n-devel ;;
         arch:Crash) echo kcrash ;;                    debian:Crash) echo libkf6crash-dev ;;              fedora:Crash) echo kf6-kcrash-devel ;;
@@ -131,7 +130,7 @@ if command -v cmake >/dev/null 2>&1; then
     cmake_has "ECM >= $MIN_KF" "$MIN_KF" ecm ECM "$MIN_KF" NO_MODULE
     cmake_has "Qt6 >= $MIN_QT (Core, Widgets, Test)" "$MIN_QT" qt6-base Qt6 "$MIN_QT" COMPONENTS Core Widgets Test
     cmake_has "Qt6 >= $MIN_QT (Quick, QuickWidgets)" "$MIN_QT" qt6-declarative Qt6 "$MIN_QT" COMPONENTS Quick QuickWidgets
-    for comp in Parts CoreAddons I18n Crash DBusAddons Notifications; do
+    for comp in CoreAddons I18n Crash DBusAddons Notifications; do
         cmake_has "KF6 $comp >= $MIN_KF" "$MIN_KF" "$comp" KF6 "$MIN_KF" COMPONENTS "$comp"
     done
 fi

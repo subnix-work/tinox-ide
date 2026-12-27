@@ -17,6 +17,4 @@ the entries KDE wrote, so nothing is lost on an update.
 * Shortcut schemes, printing and mouse gestures of KDE's dialog, and its toolbar editor.
 * In `.rc` files everything but menus, toolbars and actions, such as merging and action lists.
 
-## Still there
-
-KParts, used for the embedded terminal, links KXmlGui itself, so the library goes away only with that step.
+KXmlGui itself went away with KParts, see [ADR 0005](0005-terminal.md).

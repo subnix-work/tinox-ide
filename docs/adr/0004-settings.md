@@ -25,4 +25,4 @@ KPageDialog.
 
 ## Still there
 
-KNotifications, KParts and KDBusService use KConfig themselves. It goes away with them.
+KNotifications loads KConfig itself. It goes away with it.

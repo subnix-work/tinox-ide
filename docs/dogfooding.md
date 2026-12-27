@@ -51,8 +51,7 @@ to reload/select the desired entry.
    Full discovery is currently workspace-wide and can take time; file-scoped IDE
    discovery is tracked in [#63](https://github.com/subnix-work/tinox-ide/issues/63).
 5. Run the checks appropriate to the change and `make test` before **every commit**.
-   Use the interactive Konsole terminal if available; otherwise run Make/Git in a
-   host terminal. Changes to `bridge/` require `make bridge` before rebuilding the
+   Run Make and Git in the terminal of the IDE (F4). Changes to `bridge/` require `make bridge` before rebuilding the
    Tinox program. After a bridge change, restart the running IDE to load it.
 6. Review the diff and the friction log. Use the repository's English commit/footer
    conventions and a PR referencing the issue. [CONTRIBUTING](../CONTRIBUTING.md)

@@ -56,6 +56,12 @@ namespace tinox.ide.kde
             this.byTarget.set(id.toString(), handler)
         }
 
+        /** Whether an object has a handler. */
+        fn hasTarget(id: Int64) -> Bool
+        {
+            return this.byTarget.contains(id.toString())
+        }
+
         /** Removes the handler of an object. */
         fn offTarget(id: Int64) -> Nothing
         {
