@@ -14,7 +14,7 @@
 #include <pty.h>
 #include <pwd.h>
 #include <sys/ioctl.h>
-#include <sys/pidfd.h>
+#include <sys/syscall.h>
 #include <sys/wait.h>
 #include <unistd.h>
 
@@ -268,7 +268,7 @@ bool Session::start(const Start &how, QString &error)
         return false;
     }
     m_pid = child;
-    m_process = pidfd_open(child, 0);
+    m_process = int(syscall(SYS_pidfd_open, child, 0)); // the function is not declared for C++ in glibc 2.42
     m_readable = std::make_unique<QSocketNotifier>(m_master, QSocketNotifier::Read);
     connect(m_readable.get(), &QSocketNotifier::activated, this, &Session::read);
     m_writable = std::make_unique<QSocketNotifier>(m_master, QSocketNotifier::Write);
