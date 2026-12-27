@@ -795,7 +795,7 @@ Reply setContextMenu(Bridge &b, const QJsonObject &cmd)
 
 /// Shows a context menu of actions at a global position. Not modal: the menu is gone when an entry
 /// is chosen or the user clicks elsewhere, and the chosen action raises `action.triggered`.
-Reply popup(Bridge &, const QJsonObject &cmd)
+Reply popup(Bridge &b, const QJsonObject &cmd)
 {
     QString error;
     if (!checkItems(cmd.value(QStringLiteral("items")), error)) {
@@ -806,6 +806,8 @@ Reply popup(Bridge &, const QJsonObject &cmd)
     }
     auto *menu = new QMenu;
     menu->setAttribute(Qt::WA_DeleteOnClose);
+    // the menu goes away only after the chosen action was triggered, so this event is always the later one
+    QObject::connect(menu, &QObject::destroyed, qApp, [&b] { b.emitEvent(QStringLiteral("action.popupClosed")); });
     fillMenu(menu, cmd.value(QStringLiteral("items")).toArray());
     menu->popup(QPoint(cmd.value(QStringLiteral("x")).toInt(), cmd.value(QStringLiteral("y")).toInt()));
     return Reply::success();

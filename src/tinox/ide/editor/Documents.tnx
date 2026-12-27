@@ -77,11 +77,13 @@ namespace tinox.ide.editor
         var beforeSave: fnc(OpenFile, fnc(Bool) -> Nothing) -> Nothing
         /** Ends the ticker task. */
         var control: WatchControl
+        /** The file whose tab was right-clicked; the tab commands act relative to it ("" means the current tab). */
+        var menuPath: String
 
         /** The document module for a window. */
         fnc create(services: Services, window: MainWindow) -> Documents
         {
-            return Documents { events: services.events, bus: services.bus, store: services.store, registry: services.registry, dialogs: services.dialogs, settings: services.settings, logger: services.logger, window: window, files: [], active: -1, revision: 0, sessionDirty: false, sinceAutosave: 0, beforeSave: (file: OpenFile, done: fnc(Bool) -> Nothing) => done(true), control: WatchControl::create() }
+            return Documents { events: services.events, bus: services.bus, store: services.store, registry: services.registry, dialogs: services.dialogs, settings: services.settings, logger: services.logger, window: window, files: [], active: -1, revision: 0, sessionDirty: false, sinceAutosave: 0, menuPath: "", beforeSave: (file: OpenFile, done: fnc(Bool) -> Nothing) => done(true), control: WatchControl::create() }
         }
 
         // ---------------------------------------------------------------- wiring
@@ -101,6 +103,11 @@ namespace tinox.ide.editor
                 IdeCommand::create("view.splitRight", "Split &Right").icon("view-split-left-right").shortcut("Ctrl+\\").category("View").enabledWhen((s: Store) => s.getBool("editor.hasActive") && !s.getBool("editor.activeSplit")).run((c: CommandContext) => this.split(false)),
                 IdeCommand::create("view.splitDown", "Split &Down").icon("view-split-top-bottom").shortcut("Ctrl+Shift+\\").category("View").enabledWhen((s: Store) => s.getBool("editor.hasActive") && !s.getBool("editor.activeSplit")).run((c: CommandContext) => this.split(true)),
                 IdeCommand::create("view.unsplit", "&Remove Split").icon("view-close").category("View").enabledWhen((s: Store) => s.getBool("editor.activeSplit")).run((c: CommandContext) => this.unsplit()),
+                IdeCommand::create("tab.close", "&Close Tab").icon("tab-close").category("View").enabledWhen(has).run((c: CommandContext) => this.closeRelative("self")),
+                IdeCommand::create("tab.closeOthers", "Close &Other Tabs").icon("tab-close-other").category("View").enabledWhen((s: Store) => s.getInt("editor.count") > 1).run((c: CommandContext) => this.closeRelative("others")),
+                IdeCommand::create("tab.closeRight", "Close Tabs to the &Right").category("View").enabledWhen((s: Store) => s.getInt("editor.count") > 1).run((c: CommandContext) => this.closeRelative("right")),
+                IdeCommand::create("tab.closeLeft", "Close Tabs to the &Left").category("View").enabledWhen((s: Store) => s.getInt("editor.count") > 1).run((c: CommandContext) => this.closeRelative("left")),
+                IdeCommand::create("tab.closeUnmodified", "Close &Unmodified Tabs").icon("tab-close").category("View").enabledWhen(has).run((c: CommandContext) => this.closeRelative("unmodified")),
                 IdeCommand::create("tab.next", "&Next Tab").shortcut("Ctrl+PgDown").category("View").enabledWhen((s: Store) => s.getInt("editor.count") > 1).run((c: CommandContext) => this.step(1)),
                 IdeCommand::create("tab.previous", "&Previous Tab").shortcut("Ctrl+PgUp").category("View").enabledWhen((s: Store) => s.getInt("editor.count") > 1).run((c: CommandContext) => this.step(-1))
             ])
@@ -125,6 +132,8 @@ namespace tinox.ide.editor
             this.window.mount.onIndex("editors", (index: Int64) => this.activate(index))
             this.window.mount.onTabMoved("editors", (from: Int64, to: Int64) => this.moved(from, to))
             this.window.mount.onCloseRequested("editors", (ev: Event) => this.closeTab(ev.int("index")))
+            this.window.mount.onTabContextMenu("editors", (ev: Event) => this.tabMenu(ev))
+            this.events.onType("action.popupClosed", (ev: Event) => this.menuClosed())
             this.bus.subscribe("file.openRequested", (m: BusMessage) => this.openQuietly(m.str("path")))
             this.bus.subscribe("workspace.fileOperation", (m: BusMessage) => this.fileOperation(m.str("kind"), m.str("path"), m.str("oldPath")))
             this.store.watch("pref.Editor.theme", (value: String) => this.applyTheme())
@@ -683,6 +692,96 @@ namespace tinox.ide.editor
         }
 
         // ---------------------------------------------------------------- closing
+
+        /** The right-click menu of a tab: only the entries that would do something. */
+        fn tabMenu(ev: Event) -> Nothing
+        {
+            const index: Int64 = ev.int("index")
+            if (this.files.len() == 0)
+            {
+                return
+            }
+            var items: List<String> = []
+            this.menuPath = ""
+            if (index >= 0 && index < this.files.len())
+            {
+                this.menuPath = this.files[index].path
+                items.push("tab.close")
+                if (this.files.len() > 1) { items.push("tab.closeOthers") }
+                if (index < this.files.len() - 1) { items.push("tab.closeRight") }
+                if (index > 0) { items.push("tab.closeLeft") }
+                items.push("tab.closeUnmodified")
+                items.push("-")
+            }
+            items.push("file.closeAll")
+            this.window.actions.popup(items, ev.int("x"), ev.int("y"))
+        }
+
+        /** The menu is gone, with or without a choice: from now on the tab commands mean the current tab again. */
+        fn menuClosed() -> Nothing
+        {
+            this.menuPath = ""
+        }
+
+        /** The paths of the tabs a close command means, relative to the right-clicked tab (the current one when none was). `how` is self, others, right, left or unmodified. */
+        fn tabsFor(how: String, anchor: Int64) -> List<String>
+        {
+            var out: List<String> = []
+            var i: Int64 = 0
+            while (i < this.files.len())
+            {
+                const f: OpenFile = this.files[i]
+                const hit: Bool = (how == "self" && i == anchor) || (how == "others" && i != anchor) || (how == "right" && i > anchor) || (how == "left" && i < anchor) || (how == "unmodified" && !f.modified)
+                if (hit) { out.push(f.path) }
+                i = i + 1
+            }
+            return out
+        }
+
+        /** Runs a tab close command; the anchor is the right-clicked tab, or the current one. */
+        fn closeRelative(how: String) -> Nothing
+        {
+            var anchor: Int64 = this.active
+            if (this.menuPath != "")
+            {
+                const found: Int64 = this.indexOf(this.menuPath)
+                if (found >= 0) { anchor = found }
+            }
+            this.menuPath = ""
+            this.closePaths(this.tabsFor(how, anchor), (ok: Bool) => this.closed(ok))
+        }
+
+        /** Closes the files one after the other (modified ones ask); a Cancel stops the rest. `then` hears whether all are gone. */
+        fn closePaths(paths: List<String>, then: fnc(Bool) -> Nothing) -> Nothing
+        {
+            if (paths.len() == 0)
+            {
+                then(true)
+                return
+            }
+            var rest: List<String> = []
+            var i: Int64 = 1
+            while (i < paths.len())
+            {
+                rest.push(paths[i])
+                i = i + 1
+            }
+            const index: Int64 = this.indexOf(paths[0])
+            this.closeAt(index, (ok: Bool) => this.closePathsNext(ok, rest, then))
+        }
+
+        /** Carries on with closePaths after one file. */
+        fn closePathsNext(ok: Bool, rest: List<String>, then: fnc(Bool) -> Nothing) -> Nothing
+        {
+            if (ok)
+            {
+                this.closePaths(rest, then)
+            }
+            else
+            {
+                then(false)
+            }
+        }
 
         /** Closes the current tab (asking when it has unsaved changes). */
         fn closeActive() -> Nothing

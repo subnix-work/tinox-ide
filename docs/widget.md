@@ -68,7 +68,9 @@ window ends the loop (`docs/bridge-core.md`); a main window asks first through `
 `widget.clicked {checked}`, `widget.textChanged {text}`, `widget.returnPressed`,
 `widget.currentChanged {index}` (combo box, tabs, stack), `widget.tabMoved {from, to}` (the user dragged a
 tab), `widget.closeRequested {index?, via?}` (window close button; tab close button with its index;
-`via: "middle"` when a tab was closed with the middle mouse button), `widget.dockVisibilityChanged {visible}`,
+`via: "middle"` when a tab was closed with the middle mouse button), `widget.tabContextMenuRequested {index, x, y}`
+(right click on the tab bar; `index` is the tab under the pointer, -1 on empty space; `x`, `y` global),
+`widget.dockVisibilityChanged {visible}`,
 `widget.splitterMoved {sizes}`, `widget.navKey {direction}` (`up`, `down`, `pageUp`, `pageDown` in a
 `QLineEdit` with `navKeys: true`, which then does not move its cursor), `widget.dismissed` (a popup was hidden).
 

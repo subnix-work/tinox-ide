@@ -134,6 +134,11 @@ msgctxt "@action"
 msgid "&Close"
 msgstr "Schl&ießen"
 
+#: src/tinox/ide/editor/Documents.tnx:106
+#, no-c-format
+msgid "&Close Tab"
+msgstr "&Reiter schließen"
+
 #: bridge/src/action/standard.cpp:251
 #, no-c-format
 msgctxt "@action"
@@ -313,7 +318,7 @@ msgstr "&Nächste Seite"
 msgid "&Next Problem"
 msgstr "&Nächstes Problem"
 
-#: src/tinox/ide/editor/Documents.tnx:104
+#: src/tinox/ide/editor/Documents.tnx:111
 #, no-c-format
 msgid "&Next Tab"
 msgstr "&Nächster Reiter"
@@ -356,7 +361,7 @@ msgstr "V&orherige Seite"
 msgid "&Previous Problem"
 msgstr "&Vorheriges Problem"
 
-#: src/tinox/ide/editor/Documents.tnx:105
+#: src/tinox/ide/editor/Documents.tnx:112
 #, no-c-format
 msgid "&Previous Tab"
 msgstr "&Vorheriger Reiter"
@@ -385,12 +390,12 @@ msgctxt "@action"
 msgid "&Refresh"
 msgstr "&Aktualisieren"
 
-#: src/tinox/ide/editor/Documents.tnx:100
+#: src/tinox/ide/editor/Documents.tnx:102
 #, no-c-format
 msgid "&Reload from Disk"
 msgstr "Von Festplatte neu &laden"
 
-#: src/tinox/ide/editor/Documents.tnx:103
+#: src/tinox/ide/editor/Documents.tnx:105
 #, no-c-format
 msgid "&Remove Split"
 msgstr "Teilung &entfernen"
@@ -627,8 +632,8 @@ msgstr "Umbenennung abbrechen"
 msgid "Cancel Search"
 msgstr "Suche abbrechen"
 
-#: src/tinox/ide/editor/Documents.tnx:304
-#: src/tinox/ide/editor/Documents.tnx:321
+#: src/tinox/ide/editor/Documents.tnx:313
+#: src/tinox/ide/editor/Documents.tnx:330
 msgid ""
 "Cannot open %1:\n"
 "%2"
@@ -637,8 +642,8 @@ msgstr ""
 "%2"
 
 #: src/tinox/ide/build/BuildService.tnx:702
-#: src/tinox/ide/editor/Documents.tnx:609
-#: src/tinox/ide/editor/Documents.tnx:681
+#: src/tinox/ide/editor/Documents.tnx:618
+#: src/tinox/ide/editor/Documents.tnx:690
 msgid ""
 "Cannot save %1:\n"
 "%2"
@@ -673,11 +678,21 @@ msgstr "Schließen"
 msgid "Close &brackets and quotes while typing"
 msgstr "&Klammern und Anführungszeichen beim Tippen schließen"
 
+#: src/tinox/ide/editor/Documents.tnx:107
+#, no-c-format
+msgid "Close &Other Tabs"
+msgstr "&Andere Reiter schließen"
+
+#: src/tinox/ide/editor/Documents.tnx:110
+#, no-c-format
+msgid "Close &Unmodified Tabs"
+msgstr "&Unveränderte Reiter schließen"
+
 #: bridge/src/editor/searchbar.cpp:51
 msgid "Close (Esc)"
 msgstr "Schließen (Esc)"
 
-#: src/tinox/ide/editor/Documents.tnx:99
+#: src/tinox/ide/editor/Documents.tnx:101
 #, no-c-format
 msgid "Close All &Files"
 msgstr "Alle &Dateien schließen"
@@ -691,6 +706,16 @@ msgstr "Dokument schließen"
 #, no-c-format
 msgid "Close Fol&der"
 msgstr "&Ordner schließen"
+
+#: src/tinox/ide/editor/Documents.tnx:109
+#, no-c-format
+msgid "Close Tabs to the &Left"
+msgstr "Reiter &links schließen"
+
+#: src/tinox/ide/editor/Documents.tnx:108
+#, no-c-format
+msgid "Close Tabs to the &Right"
+msgstr "Reiter rec&hts schließen"
 
 #: bridge/src/editor/searchbar.cpp:51 bridge/src/terminal/findbar.cpp:39
 msgid "Close the search bar"
@@ -951,13 +976,14 @@ msgctxt "@action"
 msgid "F&ull Screen Mode"
 msgstr "&Vollbildmodus"
 
-#: src/tinox/ide/editor/Documents.tnx:100 src/tinox/ide/editor/Documents.tnx:98
-#: src/tinox/ide/editor/Documents.tnx:99
+#: src/tinox/ide/editor/Documents.tnx:100
+#: src/tinox/ide/editor/Documents.tnx:101
+#: src/tinox/ide/editor/Documents.tnx:102
 #: src/tinox/ide/navigation/NavigationService.tnx:77
 msgid "File"
 msgstr "Datei"
 
-#: src/tinox/ide/editor/Documents.tnx:867
+#: src/tinox/ide/editor/Documents.tnx:966
 msgid "File Changed"
 msgstr "Datei geändert"
 
@@ -1325,8 +1351,8 @@ msgctxt "@info:tooltip"
 msgid "Open an existing document"
 msgstr "Ein vorhandenes Dokument öffnen"
 
-#: src/tinox/ide/editor/Documents.tnx:304
-#: src/tinox/ide/editor/Documents.tnx:321
+#: src/tinox/ide/editor/Documents.tnx:313
+#: src/tinox/ide/editor/Documents.tnx:330
 msgid "Open File"
 msgstr "Datei öffnen"
 
@@ -1481,7 +1507,7 @@ msgstr "Dokument aktualisieren"
 msgid "Regular expression"
 msgstr "Regulärer Ausdruck"
 
-#: src/tinox/ide/editor/Documents.tnx:909
+#: src/tinox/ide/editor/Documents.tnx:1008
 msgid "Reload"
 msgstr "Neu laden"
 
@@ -1620,7 +1646,7 @@ msgstr "E&instellungen"
 msgid "S&top Debugging"
 msgstr "Debuggen &beenden"
 
-#: src/tinox/ide/editor/Documents.tnx:609
+#: src/tinox/ide/editor/Documents.tnx:618
 msgid "Save"
 msgstr "Speichern"
 
@@ -1630,7 +1656,7 @@ msgctxt "@action"
 msgid "Save &As…"
 msgstr "Speichern &unter …"
 
-#: src/tinox/ide/editor/Documents.tnx:98
+#: src/tinox/ide/editor/Documents.tnx:100
 #, no-c-format
 msgid "Save A&ll"
 msgstr "&Alles speichern"
@@ -1639,9 +1665,9 @@ msgstr "&Alles speichern"
 msgid "Save all files before building"
 msgstr "Vor dem Erstellen alle Dateien speichern"
 
-#: src/tinox/ide/editor/Documents.tnx:656
-#: src/tinox/ide/editor/Documents.tnx:666
-#: src/tinox/ide/editor/Documents.tnx:681
+#: src/tinox/ide/editor/Documents.tnx:665
+#: src/tinox/ide/editor/Documents.tnx:675
+#: src/tinox/ide/editor/Documents.tnx:690
 msgid "Save As"
 msgstr "Speichern unter"
 
@@ -1829,12 +1855,12 @@ msgstr "Kleinerer Text"
 msgid "Source"
 msgstr "Quelle"
 
-#: src/tinox/ide/editor/Documents.tnx:102
+#: src/tinox/ide/editor/Documents.tnx:104
 #, no-c-format
 msgid "Split &Down"
 msgstr "Nach &unten teilen"
 
-#: src/tinox/ide/editor/Documents.tnx:101
+#: src/tinox/ide/editor/Documents.tnx:103
 #, no-c-format
 msgid "Split &Right"
 msgstr "Nach &rechts teilen"
@@ -1961,8 +1987,8 @@ msgstr "Umbenennung in allen Dateien rückgängig machen"
 msgid "Unfold All"
 msgstr "Alles ausklappen"
 
-#: src/tinox/ide/editor/Documents.tnx:1090
-#: src/tinox/ide/editor/Documents.tnx:719
+#: src/tinox/ide/editor/Documents.tnx:1189
+#: src/tinox/ide/editor/Documents.tnx:818
 msgid "Unsaved Changes"
 msgstr "Ungespeicherte Änderungen"
 

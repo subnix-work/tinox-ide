@@ -50,7 +50,8 @@ window.
 * `action.setContextMenu {target: widget, items}`: the widget's `ActionsContextMenu`.
 * `action.popup {items, x, y}`: shows a context menu of these items (action ids, `"-"`, sections,
   submenus as in `setMenuBar`) at a global screen position; it does not block, and choosing an entry
-  raises `action.triggered` like any other.
+  raises `action.triggered` like any other. `action.popupClosed` says that the menu is gone, with or without a
+  choice; it comes after the `action.triggered`.
 * `action.loadUi {target: window, file | xml}`: builds menus and toolbars from a KXmlGui
   description with this application's actions; once per window. Read are `MenuBar`, `ToolBar`, `Menu`,
   `text`, `Action`, `Separator` and `Title`; other elements are skipped. An unknown action, broken XML or a
