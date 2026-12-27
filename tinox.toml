@@ -1,8 +1,8 @@
 [package]
 compiler = "2.9.11"
 name = "tinox-ide"
-version = "0.1.7"
-description = "Native KDE Plasma IDE for the Tinox language, written in Tinox"
+version = "0.1.8"
+description = "Native IDE for the Tinox language, written in Tinox"
 entry = "src/Main.tnx"
 
 # JSON for commands and events.
@@ -11,7 +11,7 @@ group      = "tinox.core"
 artifactId = "json"
 version    = "1.1.13"
 
-# The C++ bridge to Qt and KDE Frameworks (bridge/). `make bridge` builds it.
+# The C++ bridge to Qt (bridge/). `make bridge` builds it.
 [native]
 libs     = ["tinoxkde"]
 lib_dirs = ["bridge/build/bin"]
