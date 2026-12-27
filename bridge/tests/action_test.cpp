@@ -314,6 +314,28 @@ static void testMenusToolbarsAndKeys(const QString &dir)
     });
     EXPECT(shown);
     EXPECT_EQ(waitFor("action.triggered", 1000).value(QStringLiteral("id")).toString(), QStringLiteral("build.run"));
+    EXPECT(!waitFor("action.popupClosed", 1000).isEmpty());
+    // the same with real keys: the choice comes first, then the end of the menu; Escape only ends it
+    for (const Qt::Key key : {Qt::Key_Return, Qt::Key_Escape}) {
+        EXPECT(ok(query(cmd("action.popup", Obj{{"items", strings({"build.run", "-", "view.wrap"})}, {"x", 20}, {"y", 30}}))));
+        drainEvents();
+        onUi([key] {
+            if (QWidget *menu = QApplication::activePopupWidget()) {
+                QTest::keyClick(menu, Qt::Key_Down);
+                QTest::keyClick(menu, key);
+            }
+        });
+        QStringList seen;
+        while (!seen.contains(QStringLiteral("action.popupClosed"))) {
+            const std::string next = tkde_next_event(1000);
+            if (next.empty()) {
+                break;
+            }
+            seen << parse(next.c_str()).value(QStringLiteral("type")).toString();
+        }
+        EXPECT_EQ(seen,
+                  key == Qt::Key_Return ? QStringList({"action.triggered", "action.popupClosed"}) : QStringList({"action.popupClosed"}));
+    }
     EXPECT_EQ(errorCode(query(cmd("action.popup", Obj{{"items", strings({"nope"})}, {"x", 1}, {"y", 1}}))), -1);
     EXPECT_EQ(errorCode(query(cmd("action.popup", Obj{{"items", strings({"build.run"})}}))), -1);
     // keep the window open: closing the last one ends the loop

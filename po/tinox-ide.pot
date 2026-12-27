@@ -127,6 +127,11 @@ msgctxt "@action"
 msgid "&Close"
 msgstr ""
 
+#: src/tinox/ide/editor/Documents.tnx:106
+#, no-c-format
+msgid "&Close Tab"
+msgstr ""
+
 #: bridge/src/action/standard.cpp:251
 #, no-c-format
 msgctxt "@action"
@@ -305,7 +310,7 @@ msgstr ""
 msgid "&Next Problem"
 msgstr ""
 
-#: src/tinox/ide/editor/Documents.tnx:104
+#: src/tinox/ide/editor/Documents.tnx:111
 #, no-c-format
 msgid "&Next Tab"
 msgstr ""
@@ -348,7 +353,7 @@ msgstr ""
 msgid "&Previous Problem"
 msgstr ""
 
-#: src/tinox/ide/editor/Documents.tnx:105
+#: src/tinox/ide/editor/Documents.tnx:112
 #, no-c-format
 msgid "&Previous Tab"
 msgstr ""
@@ -377,12 +382,12 @@ msgctxt "@action"
 msgid "&Refresh"
 msgstr ""
 
-#: src/tinox/ide/editor/Documents.tnx:100
+#: src/tinox/ide/editor/Documents.tnx:102
 #, no-c-format
 msgid "&Reload from Disk"
 msgstr ""
 
-#: src/tinox/ide/editor/Documents.tnx:103
+#: src/tinox/ide/editor/Documents.tnx:105
 #, no-c-format
 msgid "&Remove Split"
 msgstr ""
@@ -612,11 +617,11 @@ msgstr ""
 msgid "Cancel Search"
 msgstr ""
 
-#: src/tinox/ide/editor/Documents.tnx:304 src/tinox/ide/editor/Documents.tnx:321
+#: src/tinox/ide/editor/Documents.tnx:313 src/tinox/ide/editor/Documents.tnx:330
 msgid "Cannot open %1:\n%2"
 msgstr ""
 
-#: src/tinox/ide/build/BuildService.tnx:702 src/tinox/ide/editor/Documents.tnx:609 src/tinox/ide/editor/Documents.tnx:681
+#: src/tinox/ide/build/BuildService.tnx:702 src/tinox/ide/editor/Documents.tnx:618 src/tinox/ide/editor/Documents.tnx:690
 msgid "Cannot save %1:\n%2"
 msgstr ""
 
@@ -647,11 +652,21 @@ msgstr ""
 msgid "Close &brackets and quotes while typing"
 msgstr ""
 
+#: src/tinox/ide/editor/Documents.tnx:107
+#, no-c-format
+msgid "Close &Other Tabs"
+msgstr ""
+
+#: src/tinox/ide/editor/Documents.tnx:110
+#, no-c-format
+msgid "Close &Unmodified Tabs"
+msgstr ""
+
 #: bridge/src/editor/searchbar.cpp:51
 msgid "Close (Esc)"
 msgstr ""
 
-#: src/tinox/ide/editor/Documents.tnx:99
+#: src/tinox/ide/editor/Documents.tnx:101
 #, no-c-format
 msgid "Close All &Files"
 msgstr ""
@@ -664,6 +679,16 @@ msgstr ""
 #: src/tinox/ide/workspace/Workspace.tnx:129
 #, no-c-format
 msgid "Close Fol&der"
+msgstr ""
+
+#: src/tinox/ide/editor/Documents.tnx:109
+#, no-c-format
+msgid "Close Tabs to the &Left"
+msgstr ""
+
+#: src/tinox/ide/editor/Documents.tnx:108
+#, no-c-format
+msgid "Close Tabs to the &Right"
 msgstr ""
 
 #: bridge/src/editor/searchbar.cpp:51 bridge/src/terminal/findbar.cpp:39
@@ -917,11 +942,11 @@ msgctxt "@action"
 msgid "F&ull Screen Mode"
 msgstr ""
 
-#: src/tinox/ide/editor/Documents.tnx:100 src/tinox/ide/editor/Documents.tnx:98 src/tinox/ide/editor/Documents.tnx:99 src/tinox/ide/navigation/NavigationService.tnx:77
+#: src/tinox/ide/editor/Documents.tnx:100 src/tinox/ide/editor/Documents.tnx:101 src/tinox/ide/editor/Documents.tnx:102 src/tinox/ide/navigation/NavigationService.tnx:77
 msgid "File"
 msgstr ""
 
-#: src/tinox/ide/editor/Documents.tnx:867
+#: src/tinox/ide/editor/Documents.tnx:966
 msgid "File Changed"
 msgstr ""
 
@@ -1278,7 +1303,7 @@ msgctxt "@info:tooltip"
 msgid "Open an existing document"
 msgstr ""
 
-#: src/tinox/ide/editor/Documents.tnx:304 src/tinox/ide/editor/Documents.tnx:321
+#: src/tinox/ide/editor/Documents.tnx:313 src/tinox/ide/editor/Documents.tnx:330
 msgid "Open File"
 msgstr ""
 
@@ -1432,7 +1457,7 @@ msgstr ""
 msgid "Regular expression"
 msgstr ""
 
-#: src/tinox/ide/editor/Documents.tnx:909
+#: src/tinox/ide/editor/Documents.tnx:1008
 msgid "Reload"
 msgstr ""
 
@@ -1566,7 +1591,7 @@ msgstr ""
 msgid "S&top Debugging"
 msgstr ""
 
-#: src/tinox/ide/editor/Documents.tnx:609
+#: src/tinox/ide/editor/Documents.tnx:618
 msgid "Save"
 msgstr ""
 
@@ -1576,7 +1601,7 @@ msgctxt "@action"
 msgid "Save &As…"
 msgstr ""
 
-#: src/tinox/ide/editor/Documents.tnx:98
+#: src/tinox/ide/editor/Documents.tnx:100
 #, no-c-format
 msgid "Save A&ll"
 msgstr ""
@@ -1585,7 +1610,7 @@ msgstr ""
 msgid "Save all files before building"
 msgstr ""
 
-#: src/tinox/ide/editor/Documents.tnx:656 src/tinox/ide/editor/Documents.tnx:666 src/tinox/ide/editor/Documents.tnx:681
+#: src/tinox/ide/editor/Documents.tnx:665 src/tinox/ide/editor/Documents.tnx:675 src/tinox/ide/editor/Documents.tnx:690
 msgid "Save As"
 msgstr ""
 
@@ -1769,12 +1794,12 @@ msgstr ""
 msgid "Source"
 msgstr ""
 
-#: src/tinox/ide/editor/Documents.tnx:102
+#: src/tinox/ide/editor/Documents.tnx:104
 #, no-c-format
 msgid "Split &Down"
 msgstr ""
 
-#: src/tinox/ide/editor/Documents.tnx:101
+#: src/tinox/ide/editor/Documents.tnx:103
 #, no-c-format
 msgid "Split &Right"
 msgstr ""
@@ -1894,7 +1919,7 @@ msgstr ""
 msgid "Unfold All"
 msgstr ""
 
-#: src/tinox/ide/editor/Documents.tnx:1090 src/tinox/ide/editor/Documents.tnx:719
+#: src/tinox/ide/editor/Documents.tnx:1189 src/tinox/ide/editor/Documents.tnx:818
 msgid "Unsaved Changes"
 msgstr ""
 

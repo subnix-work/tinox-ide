@@ -14,6 +14,9 @@ The open files of the IDE: one tab per file in the editor area of the main windo
 * **Save** (`file_save`), **Save As** (`file_save_as`), **Save All** (`file.saveAll`), **Reload from Disk** (`file.reload`).
 * **Close** (`file_close`, the tab's close button, middle click), **Close All Files** (`file.closeAll`). A modified file asks
   *Save / Discard / Cancel*; Cancel stops a Close All.
+* **Tab menu** (right click on a tab): Close Tab, Close Other Tabs, Close Tabs to the Right / Left, Close Unmodified Tabs
+  (`tab.close`, `tab.closeOthers`, `tab.closeRight`, `tab.closeLeft`, `tab.closeUnmodified`) and Close All Files. Modified files
+  ask as usual; Cancel stops the rest.
 * **Tabs** can be dragged to reorder them (`widget.tabMoved`). A modified file shows a save icon on its tab, a file that
   vanished from disk a warning icon; the tool tip is the full path.
 * **Split** (`view.splitRight`, `view.splitDown`, `view.unsplit`): a second `EditorView` on the *same* `Document`, so both

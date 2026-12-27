@@ -166,6 +166,85 @@ class DocumentsTest
         return moved && closed && switched
     }
 
+    @Test("the tab menu closes the others, the tabs to the right or left, and asks for modified ones")
+    fn testTabMenu() -> Bool
+    {
+        const events: EventLoop = EventLoop::create()
+        const app: IdeApp = DocumentsTest::start(events)
+        const root: String = TempProject::create()
+        var paths: List<String> = []
+        var n: Int64 = 0
+        while (n < 5)
+        {
+            paths.push(TempProject::file(root, "f" + n.toString() + ".txt", "x"))
+            DocumentsTest::script(340 + n * 2, 341 + n * 2)
+            app.documents.open(paths[n])
+            n = n + 1
+        }
+        const editors: Int64 = app.window.mount.idOf("editors")
+        WorkspaceAppTest::drain()
+        DocumentsTest::event(events, "{\"type\":\"widget.tabContextMenuRequested\",\"target\":" + editors.toString() + ",\"key\":\"editors\",\"index\":2,\"x\":10,\"y\":20}")
+        const popped: String = WorkspaceAppTest::firstWith(WorkspaceAppTest::drain(), "action.popup")
+        const offered: Bool = popped.contains("tab.closeOthers") && popped.contains("tab.closeRight") && popped.contains("tab.closeLeft")
+        app.documents.closeRelative("right")
+        const right: Bool = app.documents.count() == 3 && app.documents.paths()[2] == paths[2]
+        DocumentsTest::event(events, "{\"type\":\"widget.tabContextMenuRequested\",\"target\":" + editors.toString() + ",\"key\":\"editors\",\"index\":2,\"x\":10,\"y\":20}")
+        app.documents.closeRelative("left")
+        const left: Bool = app.documents.count() == 1 && app.documents.paths()[0] == paths[2]
+        DocumentsTest::script(360, 361)
+        app.documents.open(paths[0])
+        DocumentsTest::script(362, 363)
+        app.documents.open(paths[1])
+        DocumentsTest::event(events, "{\"type\":\"editor.modifiedChanged\",\"target\":360,\"modified\":true}")
+        app.documents.closeRelative("unmodified")
+        const keptModified: Bool = app.documents.count() == 1 && app.documents.paths()[0] == paths[0]
+        TempProject::remove(root)
+        return offered && right && left && keptModified
+    }
+
+    @Test("a tab menu left without a choice does not change what the tab commands mean later")
+    fn testTabMenuDismissed() -> Bool
+    {
+        const events: EventLoop = EventLoop::create()
+        const app: IdeApp = DocumentsTest::start(events)
+        const root: String = TempProject::create()
+        const first: String = TempProject::file(root, "a.txt", "x")
+        const second: String = TempProject::file(root, "b.txt", "x")
+        DocumentsTest::script(340, 341)
+        app.documents.open(first)
+        DocumentsTest::script(342, 343)
+        app.documents.open(second)
+        const editors: Int64 = app.window.mount.idOf("editors")
+        DocumentsTest::event(events, "{\"type\":\"widget.tabContextMenuRequested\",\"target\":" + editors.toString() + ",\"key\":\"editors\",\"index\":0,\"x\":10,\"y\":20}")
+        DocumentsTest::event(events, "{\"type\":\"action.popupClosed\"}")
+        app.documents.closeRelative("self")
+        const kept: Bool = app.documents.count() == 1 && app.documents.paths()[0] == first
+        TempProject::remove(root)
+        return kept
+    }
+
+    @Test("Cancel for one modified file keeps it and the tabs after it")
+    fn testTabMenuCancel() -> Bool
+    {
+        const events: EventLoop = EventLoop::create()
+        const app: IdeApp = DocumentsTest::start(events)
+        const root: String = TempProject::create()
+        var n: Int64 = 0
+        while (n < 4)
+        {
+            DocumentsTest::script(340 + n * 2, 341 + n * 2)
+            app.documents.open(TempProject::file(root, "f" + n.toString() + ".txt", "x"))
+            n = n + 1
+        }
+        DocumentsTest::event(events, "{\"type\":\"editor.modifiedChanged\",\"target\":342,\"modified\":true}")
+        app.documents.closeRelative("others")
+        const asking: Bool = app.documents.count() == 3
+        DocumentsTest::answer(events, app, "cancel")
+        const kept: Bool = app.documents.count() == 3
+        TempProject::remove(root)
+        return asking && kept
+    }
+
     @Test("a split shows a second view of the same document and unsplit releases it")
     fn testSplit() -> Bool
     {

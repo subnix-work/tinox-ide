@@ -170,6 +170,12 @@ namespace tinox.ide.ui
             this.on(key, "widget.tabMoved", (ev: Event) => handler(ev.int("from"), ev.int("to")))
         }
 
+        /** The user right-clicked the tab bar of the tab widget `key`: `ev.int("index")` is the tab under the pointer (-1 for none), `x` and `y` the global position. */
+        fn onTabContextMenu(key: String, handler: fnc(Event) -> Nothing) -> Nothing
+        {
+            this.on(key, "widget.tabContextMenuRequested", handler)
+        }
+
         /** The arrow or page key `up`, `down`, `pageUp` or `pageDown` was pressed in a line edit with the `navKeys` prop. */
         fn onNavKey(key: String, handler: fnc(String) -> Nothing) -> Nothing
         {

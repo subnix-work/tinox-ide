@@ -379,6 +379,10 @@ static void testEvents()
     Obj middle = waitFor("widget.closeRequested", 1000);
     EXPECT_EQ(middle.value(QStringLiteral("index")).toInt(), 1);
     EXPECT_EQ(middle.value(QStringLiteral("via")).toString(), QStringLiteral("middle"));
+    act(nodeId(m, "tabs"), "tabContextMenu", 1);
+    Obj menu = waitFor("widget.tabContextMenuRequested", 1000);
+    EXPECT_EQ(menu.value(QStringLiteral("index")).toInt(), 1);
+    EXPECT_EQ(menu.value(QStringLiteral("key")).toString(), QStringLiteral("tabs"));
     query(cmd("widget.hide", Obj{{"target", double(id)}})); // a visible window that goes away would end the loop
     act(nodeId(m, "tabs"), "closeTab", 0);
     Obj closing = waitFor("widget.closeRequested", 1000);

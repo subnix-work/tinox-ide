@@ -953,6 +953,16 @@ void connectEvents(Bridge &bridge, Node &n)
             f.insert(QStringLiteral("to"), to);
             emitEvent("widget.tabMoved", f);
         });
+        // right click on the tab bar: the tab under the pointer (-1 on empty space) and the global position
+        tabs->tabBar()->setContextMenuPolicy(Qt::CustomContextMenu);
+        QObject::connect(tabs->tabBar(), &QWidget::customContextMenuRequested, tabs, [emitEvent, tabs](const QPoint &pos) {
+            QJsonObject f;
+            f.insert(QStringLiteral("index"), tabs->tabBar()->tabAt(pos));
+            const QPoint global = tabs->tabBar()->mapToGlobal(pos);
+            f.insert(QStringLiteral("x"), global.x());
+            f.insert(QStringLiteral("y"), global.y());
+            emitEvent("widget.tabContextMenuRequested", f);
+        });
         new MiddleClickClose(tabs->tabBar(), [tabs, emitEvent](int index) {
             if (tabs->tabsClosable()) {
                 QJsonObject f;
@@ -1706,6 +1716,11 @@ Reply debugAct(Bridge &b, const QJsonObject &cmd)
                                 Qt::NoModifier);
             QApplication::sendEvent(t->tabBar(), &press);
             QApplication::sendEvent(t->tabBar(), &release);
+            return Reply::success();
+        }
+    } else if (act == QLatin1String("tabContextMenu")) {
+        if (auto *t = qobject_cast<QTabWidget *>(w)) {
+            Q_EMIT t->tabBar()->customContextMenuRequested(t->tabBar()->tabRect(v.toInt()).center());
             return Reply::success();
         }
     } else if (act == QLatin1String("closeTab")) {
