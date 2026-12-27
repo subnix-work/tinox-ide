@@ -26,7 +26,7 @@ jobs:
       - name: Install and smoke-test the runtime application
         run: |
           flatpak install --user --noninteractive -y "$PWD/build/flatpak-repo" org.subnix.tinoxide
-          dbus-run-session -- flatpak run --env=QT_QPA_PLATFORM=offscreen --env=TKDE_NO_KCRASH=1 --env=TINOXIDE_SMOKE=1 org.subnix.tinoxide
+          dbus-run-session -- flatpak run --env=QT_QPA_PLATFORM=offscreen --env=TINOXIDE_SMOKE=1 org.subnix.tinoxide
       - name: Export bundle
         run: flatpak build-bundle build/flatpak-repo build/org.subnix.tinoxide.flatpak org.subnix.tinoxide
       - uses: actions/upload-artifact@v4

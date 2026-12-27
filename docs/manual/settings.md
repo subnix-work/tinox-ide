@@ -12,7 +12,7 @@ application-specific config directory.
 | Editor | Colour theme and format Tinox files before saving |
 | Language Server | tinox-lsp path/arguments and Tinox compiler path |
 | Build | Extra compiler arguments, save before build, show output on start |
-| Shortcuts | KDE shortcut configuration |
+| Shortcuts | Keyboard shortcuts of all actions |
 | Appearance | Show/hide toolbar |
 | Semantic Colours | Optional `#RRGGBB` overrides per semantic token type; empty follows the theme |
 

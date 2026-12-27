@@ -26,7 +26,8 @@
     "--socket=fallback-x11",
     "--device=dri",
     "--filesystem=host",
-    "--talk-name=org.freedesktop.Flatpak"
+    "--talk-name=org.freedesktop.Flatpak",
+    "--talk-name=org.freedesktop.Notifications"
   ],
   "cleanup": [
     "/include",
@@ -105,7 +106,7 @@
       "name": "tinox-ide",
       "buildsystem": "simple",
       "build-commands": [
-        "cmake -S bridge -B bridge/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DCMAKE_INSTALL_PREFIX=/app -DKDE_INSTALL_LIBDIR=lib -DTKDE_IDE_BINARY=/run/build/tinox-ide/build/tinox-ide",
+        "cmake -S bridge -B bridge/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DCMAKE_INSTALL_PREFIX=/app -DCMAKE_INSTALL_LIBDIR=lib -DTKDE_IDE_BINARY=/run/build/tinox-ide/build/tinox-ide",
         "cmake --build bridge/build -j2",
         "mkdir -p build",
         "tinox-build build -o build/tinox-ide",

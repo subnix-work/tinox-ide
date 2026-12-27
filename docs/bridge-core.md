@@ -1,6 +1,6 @@
 # The bridge core
 
-`libtinoxkde` (`bridge/`) is the only code that touches Qt and KDE Frameworks.
+`libtinoxkde` (`bridge/`) is the only code that touches Qt.
 This page describes how its core is built; the contract it implements is
 [abi.md](abi.md), its headless twin is [mock.md](mock.md).
 
@@ -45,19 +45,24 @@ side stops resolving (`TKDE_E_NOT_FOUND`) rather than dangling. `tkde_release`
 and `core.release` drop the entry and `deleteLater()` the object. Ids are never
 reused during a run.
 
-## KDE integration done at `tkde_init`
+## What `tkde_init` sets up
 
-`KAboutData` (name, version, MIT licence, desktop file name
-`org.subnix.tinoxide`), `KLocalizedString` domain `tinox-ide`, `KCrash`
-(disable with `TKDE_NO_KCRASH=1`). `QApplication` is created for the whole
+The name, version and desktop file name (`org.subnix.tinoxide`) of the
+application, the catalogs `tinox-ide` and Qt's own translations
+([i18n.md](i18n.md)). `QApplication` is created for the whole
 process lifetime. If no display is reachable the call fails with a message
 instead of letting Qt abort the process: set `WAYLAND_DISPLAY`/`DISPLAY`, or
 `QT_QPA_PLATFORM=offscreen` for headless runs.
 
-`core.singleInstance {"enabled": true}` (before `tkde_exec`) registers a unique
-`KDBusService`; a second start hands its arguments to the first, which gets a
-`core.activated` event. The reply says whether this process is the registered
-one.
+`core.singleInstance {"enabled": true}` takes the name `org.subnix.tinoxide` on
+the session bus and replies `{"registered", "handedOver"}`. The first process is
+the registered one. A later one hands its command line and working directory to
+it, which gets a `core.activated {arguments, workingDirectory}` event; the later
+one hears `handedOver: true` and is expected to end. Without a session bus both
+are false. The IDE does not use it yet.
+
+A crash is left to the system: `coredumpctl` lists it where systemd collects
+core dumps.
 
 ## Shutdown
 

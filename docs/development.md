@@ -8,12 +8,10 @@ tests the script itself and runs as part of `make test`.
 
 | Component | Minimum | Why |
 |---|---|---|
-| Qt 6 | 6.6 | Widgets, Core; the bridge targets Qt 6 only |
-| KDE Frameworks | 6.5 | CoreAddons, I18n, Crash, DBusAddons, Notifications |
-| extra-cmake-modules | 6.5 | `KDEInstallDirs`, `KDECMakeSettings`, `KDECompilerSettings` |
-| CMake | 3.20 | |
+| Qt 6 | 6.6 | Widgets, Quick, DBus; the bridge targets Qt 6 only |
+| CMake | 3.21 | |
 | `tinox` | 2.9.11 (see below) | `[native]` section, `extern fn` ABI, `--message-format=json` |
-| gettext | any | `msgfmt` compiles the translations (`po/`); without it they are skipped |
+| gettext | any | `msgfmt` compiles the translations (`po/`) |
 | gdb | 14 (optional) | `tinox dap` needs gdb's built-in DAP server |
 
 Linux only, like Tinox itself.
@@ -23,26 +21,22 @@ Linux only, like Tinox itself.
 **Arch Linux**
 
 ```sh
-sudo pacman -S --needed qt6-base qt6-declarative extra-cmake-modules \
-  kcoreaddons ki18n kcrash kdbusaddons knotifications \
-  breeze cmake ninja clang pkgconf gc gdb gettext
+sudo pacman -S --needed qt6-base qt6-declarative \
+  breeze-icons cmake ninja clang pkgconf gc gdb gettext
 ```
 
 **Debian / Ubuntu**
 
 ```sh
-sudo apt install qt6-base-dev qt6-declarative-dev extra-cmake-modules \
-  libkf6coreaddons-dev libkf6i18n-dev libkf6crash-dev libkf6dbusaddons-dev \
-  libkf6notifications-dev breeze cmake ninja-build clang pkg-config libgc-dev gdb gettext
+sudo apt install qt6-base-dev qt6-declarative-dev \
+  breeze-icon-theme cmake ninja-build clang pkg-config libgc-dev gdb gettext
 ```
 
 **Fedora**
 
 ```sh
-sudo dnf install qt6-qtbase-devel qt6-qtdeclarative-devel extra-cmake-modules \
-  kf6-kcoreaddons-devel kf6-ki18n-devel kf6-kcrash-devel kf6-kdbusaddons-devel \
-  kf6-knotifications-devel breeze cmake ninja-build clang pkgconf-pkg-config \
-  gc-devel gdb gettext
+sudo dnf install qt6-qtbase-devel qt6-qtdeclarative-devel \
+  breeze-icon-theme cmake ninja-build clang pkgconf-pkg-config gc-devel gdb gettext
 ```
 
 Package names follow each distribution's current naming; if one has moved, the

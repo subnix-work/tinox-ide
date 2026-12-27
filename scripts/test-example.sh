@@ -17,7 +17,7 @@ run() {
     local label=$1
     shift
     local errors
-    errors=$(env QT_QPA_PLATFORM=offscreen TKDE_NO_KCRASH=1 XDG_CONFIG_HOME="$sandbox/config" XDG_DATA_HOME="$sandbox/data" XDG_CACHE_HOME="$sandbox/cache" \
+    errors=$(env QT_QPA_PLATFORM=offscreen XDG_CONFIG_HOME="$sandbox/config" XDG_DATA_HOME="$sandbox/data" XDG_CACHE_HOME="$sandbox/cache" \
         "$@" timeout 120 "${TINOX:-tinox}" run ${RUN_FILE:-} 2>&1 >/dev/null) || {
         echo "$label failed: $errors" >&2
         exit 1
@@ -31,7 +31,7 @@ run() {
 
 RUN_FILE= run "the IDE" TINOXIDE_SMOKE=1
 # opening a project: this repository, which has a tinox.toml; it must take well under a second
-opened=$(env QT_QPA_PLATFORM=offscreen TKDE_NO_KCRASH=1 TINOXIDE_SMOKE=1 TINOXIDE_OPEN="$here" XDG_CONFIG_HOME="$sandbox/config" XDG_DATA_HOME="$sandbox/data" XDG_CACHE_HOME="$sandbox/cache" \
+opened=$(env QT_QPA_PLATFORM=offscreen TINOXIDE_SMOKE=1 TINOXIDE_OPEN="$here" XDG_CONFIG_HOME="$sandbox/config" XDG_DATA_HOME="$sandbox/data" XDG_CACHE_HOME="$sandbox/cache" \
     timeout 120 "${TINOX:-tinox}" run 2>&1 >/dev/null | grep 'opened project' || true)
 case "$opened" in
 *" in "*" ms"*) ms=${opened##* in }; ms=${ms% ms*}

@@ -11,15 +11,15 @@ namespace tinox.ide.app
      * What happens when something goes wrong that nobody handled: a command handler that threw,
      * an event handler that threw, a bus subscriber that threw, the logic task itself failing.
      * The error is logged (with where it happened), the status bar says so, and a desktop
-     * notification ("internalError" of tinoxide.notifyrc) shows a toast, so a failure is never
+     * notification ("internalError") shows a toast, so a failure is never
      * silent and never takes the IDE with it.
      *
      * install() hooks it up to the EventLoop and the bus; any module can also call report().
      * The toast is shown once per distinct message in a row, so an error that repeats in a loop
      * does not flood the desktop; every occurrence is still counted and logged.
      *
-     * A crash of the process itself (a segmentation fault in a library) is handled below
-     * Tinox: the bridge installs KDE's crash handler (KCrash, DrKonqi).
+     * A crash of the process itself (a segmentation fault in a library) is below
+     * Tinox: the system keeps a core dump (coredumpctl).
      */
     class ErrorReporter
     {

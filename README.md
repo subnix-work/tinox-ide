@@ -1,11 +1,10 @@
 # Tinox IDE
 
 A native Linux IDE for the [Tinox](https://github.com/subnix-work/tinox) language
-with real KDE Plasma components (Qt 6 Widgets, KDE Frameworks 6,
-Breeze) and the text editor of the Tinox Desktop — and the IDE itself is written in Tinox.
+built with Qt 6 Widgets and the text editor and terminal of the Tinox Desktop — and the IDE itself is written in Tinox.
 
 Tinox can call C functions (`extern fn`) but not C++, so a thin C++ library,
-the **bridge** (`libtinoxkde`), exposes Qt and KDE through a small C ABI. The
+the **bridge** (`libtinoxkde`), exposes Qt through a small C ABI. The
 IDE logic runs in Tinox on a spawned task while Qt's event loop owns the main
 thread; the two talk through queues. See [docs/adr](docs/adr) for the
 architecture, [docs/abi.md](docs/abi.md) for the C ABI, [docs/bridge-core.md](docs/bridge-core.md) for how the bridge works, [docs/bindings.md](docs/bindings.md) for its Tinox bindings and the [epic](https://github.com/subnix-work/tinox-ide/issues/1)
@@ -26,7 +25,7 @@ and the Tinox API at `build/api/index.html` (needs Python-Markdown).
 
 | Path | Contents |
 |---|---|
-| `bridge/` | C++ library `libtinoxkde` (CMake, ECM): the C ABI over Qt/KDE; `bridge/mock/` is its headless mock ([docs/mock.md](docs/mock.md)) |
+| `bridge/` | C++ library `libtinoxkde` (CMake): the C ABI over Qt; `bridge/mock/` is its headless mock ([docs/mock.md](docs/mock.md)) |
 | `src/` | The IDE, written in Tinox (`src/Main.tnx` is the entry point; `src/tinox/ide/kde/` are the bridge bindings) |
 | `tests/` | Tinox tests (`@Test`) |
 | `docs/` | Architecture decisions (`docs/adr`), the bridge ABI, manuals |
@@ -37,7 +36,7 @@ and the Tinox API at `build/api/index.html` (needs Python-Markdown).
 ## Building
 
 Needs the `tinox` compiler (a checkout of `subnix-work/tinox`, built with
-`cargo build --release`), `clang`, `cmake`, `ninja`, Qt 6 and KDE Frameworks 6
+`cargo build --release`), `clang`, `cmake`, `ninja`, `gettext` and the Qt 6
 development packages. `scripts/check-env.sh` tells you what is missing and how
 to install it.
 

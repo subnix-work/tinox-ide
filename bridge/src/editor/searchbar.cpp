@@ -1,6 +1,6 @@
 #include "searchbar.h"
 
-#include <KLocalizedString>
+#include "../i18n.h"
 
 #include <QCheckBox>
 #include <QGridLayout>

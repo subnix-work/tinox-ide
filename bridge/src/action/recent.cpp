@@ -1,6 +1,6 @@
 #include "recent.h"
 
-#include <KLocalizedString>
+#include "../i18n.h"
 
 #include <QDir>
 #include <QFileInfo>

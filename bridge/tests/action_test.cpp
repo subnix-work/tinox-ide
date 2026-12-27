@@ -491,7 +491,7 @@ int main(int argc, char **)
     gcInit();
     ::setenv("QT_QPA_PLATFORM", "offscreen", 0);
     ::setenv("TKDE_DEBUG_COMMANDS", "1", 1);
-    ::setenv("TKDE_NO_KCRASH", "1", 1);
+    ::setenv("DBUS_SESSION_BUS_ADDRESS", "unix:path=/nonexistent", 1); // never the desktop of who runs this
     QTemporaryDir dir;
     // private config and data homes: shortcuts must never be written to the user's files
     ::setenv("XDG_CONFIG_HOME", qPrintable(dir.path() + QStringLiteral("/config")), 1);

@@ -5,7 +5,7 @@
 #include "textview.h"
 #include "view.h"
 
-#include <KLocalizedString>
+#include "../i18n.h"
 
 #include <QApplication>
 #include <QDir>

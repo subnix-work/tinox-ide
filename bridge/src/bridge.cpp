@@ -11,17 +11,14 @@
 #include "widget/widget.h"
 
 #include "i18n.h"
-#include <KAboutData>
-#include <KCoreAddons>
-#include <KCrash>
-#include <KDBusService>
-#include <KLocalizedString>
+#include "instance.h"
 
 #include <QApplication>
 #include <QIcon>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QMetaObject>
+#include <QPalette>
 #include <QThread>
 
 #include <chrono>
@@ -137,17 +134,17 @@ size_t Bridge::objectCount() const
 
 // ------------------------------------------------------------------ lifecycle
 
-void Bridge::setupKde(const QString &appName, const QString &displayName)
+void Bridge::setupApplication(const QString &appName, const QString &displayName)
 {
-    KLocalizedString::setApplicationDomain("tinox-ide");
-    KAboutData about(appName, displayName, QStringLiteral(TINOX_IDE_VERSION), i18n("Native IDE for the Tinox language"), KAboutLicense::MIT,
-                     i18n("(c) 2026 Tino Gohl"));
-    about.setDesktopFileName(QStringLiteral("org.subnix.tinoxide"));
-    KAboutData::setApplicationData(about);
-    m_app->setWindowIcon(QIcon::fromTheme(QStringLiteral("org.subnix.tinoxide")));
-    if (!qEnvironmentVariableIsSet("TKDE_NO_KCRASH")) {
-        KCrash::initialize();
-    }
+    QApplication::setApplicationName(appName);
+    QApplication::setApplicationDisplayName(displayName);
+    QApplication::setApplicationVersion(QStringLiteral(TINOX_IDE_VERSION));
+    QApplication::setDesktopFileName(QStringLiteral("org.subnix.tinoxide"));
+    // for icons the theme of the desktop does not have; without one of its own there would be none at all
+    const bool dark = QApplication::palette().window().color().lightness() < 128;
+    QIcon::setFallbackThemeName(dark ? QStringLiteral("breeze-dark") : QStringLiteral("breeze"));
+    QApplication::setWindowIcon(QIcon::fromTheme(QStringLiteral("org.subnix.tinoxide")));
+    translation::setup(m_app);
 }
 
 int64_t Bridge::init(const QString &appName, const QString &displayName)
@@ -170,7 +167,7 @@ int64_t Bridge::init(const QString &appName, const QString &displayName)
     }
 
     m_app = new QApplication(g_argc, g_argv); // lives for the whole process
-    setupKde(appName, displayName);
+    setupApplication(appName, displayName);
     m_context = new QObject(m_app);
     m_debugCommands = qEnvironmentVariable("TKDE_DEBUG_COMMANDS") == QLatin1String("1");
     m_namespaces = {QStringLiteral("core")};
@@ -212,7 +209,7 @@ int64_t Bridge::exec()
     m_shutdown = true;
     m_running = false;
     destroyAllObjects();
-    m_service.reset();
+    m_instance.reset();
     m_events.close();
     return rc;
 }
@@ -455,7 +452,7 @@ void Bridge::registerCoreCommands()
         f.insert(QStringLiteral("abi"), TKDE_ABI_VERSION);
         f.insert(QStringLiteral("namespaces"), ns);
         f.insert(QStringLiteral("qt"), QString::fromUtf8(qVersion()));
-        f.insert(QStringLiteral("kf"), KCoreAddons::versionString());
+        f.insert(QStringLiteral("kf"), QString()); // no KDE Frameworks since ADR 0006; the field stays (docs/abi.md)
         return Reply::success(f);
     });
 
@@ -507,16 +504,13 @@ void Bridge::registerCoreCommands()
 
     // One running IDE per user: a second start hands its arguments to the first.
     registerCommand(QStringLiteral("core.singleInstance"), [this](const QJsonObject &cmd) {
-        if (m_running) {
-            return Reply::failure(TKDE_E_FAILED, QStringLiteral("core.singleInstance must be sent before tkde_exec"));
-        }
         if (!cmd.value(QStringLiteral("enabled")).toBool(true)) {
-            m_service.reset();
+            m_instance.reset();
             return Reply::success();
         }
-        if (!m_service) {
-            m_service = std::make_unique<KDBusService>(KDBusService::Unique | KDBusService::NoExitOnFailure, m_app);
-            QObject::connect(m_service.get(), &KDBusService::activateRequested, m_context,
+        if (!m_instance) {
+            m_instance = std::make_unique<Instance>(m_app->applicationName());
+            QObject::connect(m_instance.get(), &Instance::activated, m_context,
                              [this](const QStringList &arguments, const QString &workingDirectory) {
                                  QJsonObject f;
                                  f.insert(QStringLiteral("arguments"), QJsonArray::fromStringList(arguments));
@@ -525,7 +519,8 @@ void Bridge::registerCoreCommands()
                              });
         }
         QJsonObject f;
-        f.insert(QStringLiteral("registered"), m_service->isRegistered());
+        f.insert(QStringLiteral("registered"), m_instance->isRegistered());
+        f.insert(QStringLiteral("handedOver"), m_instance->isHandedOver());
         return Reply::success(f);
     });
 

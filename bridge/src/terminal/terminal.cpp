@@ -5,7 +5,7 @@
 #include "findbar.h"
 #include "tinoxkde.h"
 
-#include <KLocalizedString>
+#include "../i18n.h"
 
 #include <QDesktopServices>
 #include <QDir>

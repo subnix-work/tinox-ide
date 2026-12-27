@@ -503,10 +503,6 @@ msgctxt "@action"
 msgid "&Zoom…"
 msgstr ""
 
-#: bridge/src/bridge.cpp:144
-msgid "(c) 2026 Tino Gohl"
-msgstr ""
-
 #: bridge/src/editor/searchbar.cpp:145
 msgid "1 match"
 msgid_plural "%1 matches"
@@ -1198,10 +1194,6 @@ msgstr ""
 
 #: src/tinox/ide/debug/DebugService.tnx:96 src/tinox/ide/examples/ShellExample.tnx:58 src/tinox/ide/search/Picker.tnx:50
 msgid "Name"
-msgstr ""
-
-#: bridge/src/bridge.cpp:143
-msgid "Native IDE for the Tinox language"
 msgstr ""
 
 #: src/tinox/ide/navigation/NavigationService.tnx:86

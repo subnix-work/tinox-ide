@@ -1,6 +1,6 @@
 # Accessibility and KDE HIG review
 
-Issue #32. Qt Widgets and KDE Frameworks give most of this for free (focus rectangles, the AT-SPI bridge,
+Issue #32. Qt Widgets give most of this for free (focus rectangles, the AT-SPI bridge,
 palette-aware widgets, scalable icons); this page lists what the IDE adds on top and what is checked by a
 test. A box is ticked only when a test or a script in this repository shows it. Open items say what is
 missing and how to check them by hand. `[-]` marks an item that was deliberately not done (issue #32 was
@@ -62,7 +62,7 @@ closed without it); the manual procedure stays valid for anyone who wants to run
 - [-] Mnemonics are not unique across all menus: the File, View, Go and Build menus mix this IDE's actions with
   KDE standard ones, and several accelerators clash. Needs a pass over the whole menu bar.
 - [x] **Localisation**: the bridge translates the UI strings it is given and `Tr` the messages assembled at run time;
-  the catalogs are KDE's (`po/`, German included). `scripts/test-i18n.sh` runs the IDE under `LANGUAGE=de` and checks
+  the catalogs are gettext's (`po/`, German included). `scripts/test-i18n.sh` runs the IDE under `LANGUAGE=de` and checks
   commands, menus, widgets and assembled messages. Not everything is translated yet (log output, compiler messages);
   see [i18n.md](i18n.md). The message API Tinox itself should have is subnix-work/tinox#588.
 - [ ] A full review against the HIG pages (layouts, wording, dialog buttons) by a person.

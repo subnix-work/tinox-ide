@@ -512,10 +512,6 @@ msgctxt "@action"
 msgid "&Zoom…"
 msgstr "&Vergrößerung …"
 
-#: bridge/src/bridge.cpp:144
-msgid "(c) 2026 Tino Gohl"
-msgstr "(c) 2026 Tino Gohl"
-
 #: bridge/src/editor/searchbar.cpp:145
 msgid "1 match"
 msgid_plural "%1 matches"
@@ -1245,10 +1241,6 @@ msgstr "In den Papierkorb verschieben"
 #: src/tinox/ide/search/Picker.tnx:50
 msgid "Name"
 msgstr "Name"
-
-#: bridge/src/bridge.cpp:143
-msgid "Native IDE for the Tinox language"
-msgstr "Native IDE für die Sprache Tinox"
 
 #: src/tinox/ide/navigation/NavigationService.tnx:86
 #, no-c-format
@@ -2067,3 +2059,9 @@ msgstr "Skalieren um Seite in Fenster einzupassen"
 msgctxt "@info:tooltip"
 msgid "Zoom to fit page width in window"
 msgstr "Skalieren um Seitenbreite in Fenster einzupassen"
+
+#~ msgid "(c) 2026 Tino Gohl"
+#~ msgstr "(c) 2026 Tino Gohl"
+
+#~ msgid "Native IDE for the Tinox language"
+#~ msgstr "Native IDE für die Sprache Tinox"

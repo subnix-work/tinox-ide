@@ -1,7 +1,6 @@
 # libtinoxkde: the C ABI (version 1)
 
-The contract between the IDE (written in Tinox) and the C++ bridge that owns Qt
-and KDE Frameworks. The header is `bridge/include/tinoxkde.h`; this document is
+The contract between the IDE (written in Tinox) and the C++ bridge that owns Qt. The header is `bridge/include/tinoxkde.h`; this document is
 the specification behind it. The mock bridge (issue #16), the Tinox bindings
 (#17) and the real bridge (#8) are all written against it.
 
@@ -118,7 +117,7 @@ for the lost range: its `seq` is the first dropped `seq`, `last_seq` the last,
 | Message | Fields | Effect |
 |---|---|---|
 | command `core.ping` | `payload` (any) | reply `{"ok":true,"payload":<same>}`; round-trip test |
-| command `core.capabilities` | | reply `{"ok":true,"abi":1,"namespaces":["core","widget",...],"qt":"6.12.0","kf":"6.31.0"}` |
+| command `core.capabilities` | | reply `{"ok":true,"abi":1,"namespaces":["core","widget",...],"qt":"6.12.0","kf":""}` |
 | command `core.release` | `target` | releases the object |
 | command `core.quit` | `code` (default 0) | ends `tkde_exec` with that exit code |
 | command `core.log` | `level`, `message` | writes to the bridge's log category |

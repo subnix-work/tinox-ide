@@ -9,7 +9,7 @@ return to the IDE when the blocked operation is complete.
 ## Bootstrap once
 
 Follow [development](development.md) to install a matching compiler/core/runtime,
-tinox-lsp, clang and Qt/KDE dependencies. Then run:
+tinox-lsp, clang and Qt dependencies. Then run:
 
 ```sh
 make check-env

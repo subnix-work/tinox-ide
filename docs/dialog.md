@@ -94,15 +94,14 @@ what another program changed in the file meanwhile is kept, and so are comments.
 
 KDE's tools (`kreadconfig6`, `kwriteconfig6`) read and write these files too.
 
-## `notify`: KNotification
+## `notify`: desktop notifications
 
-`notify.send {event, title?, text?, icon?, urgency?, actions?, component?}` posts a notification
-for an event defined in `resources/notifications/tinoxide.notifyrc` (`buildFinished`,
-`buildFailed`, `testsFinished`, `testsFailed`, `languageServerCrashed`; installed to
-`$XDG_DATA_HOME/knotifications6/` by `scripts/install-resources.sh`). `urgency` is low, normal,
-high or critical. `actions: [{id, text}]` become buttons; a click raises `notify.action {id,
-action}`, dismissal `notify.closed {id}`. The component defaults to `tinoxide`, which is what lets
-users configure each event in System Settings.
+`notify.send {event, title?, text?, icon?, urgency?, actions?}` shows a notification through
+`org.freedesktop.Notifications`. `event` says what has happened and chooses the icon when none is given
+(`buildFinished`, `buildFailed`, `testsFinished`, `testsFailed`, `languageServerCrashed`, `internalError`; any other
+name is fine). `urgency` is low, normal, high (as normal, the desktops know three) or critical. `text` is plain text.
+`actions: [{id, text}]` become buttons; a click raises `notify.action {id, action}`, the end of the notification
+`notify.closed {id}`, also when the desktop could not show it. `component` is accepted and no longer means anything.
 
 ## Notes
 

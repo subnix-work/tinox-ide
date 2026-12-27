@@ -2,3 +2,9 @@
 # fontconfig keeps font patterns it hands out while Qt lays out text (seen in the fuzzer, which draws a lot of text)
 leak:FcFontMatch
 leak:FcFontRenderPrepare
+# Qt's cache of loaded fonts. It lives as long as the application object, which the bridge never destroys, and is
+# no longer reachable when the check runs at exit
+leak:QFontDatabasePrivate::load
+leak:QFontCache::
+leak:QFontEngine::harfbuzzFace
+leak:QTextEngine::shapeTextWithHarfbuzzNG

@@ -11,7 +11,7 @@ src/tinox/ide/kde/            the bindings to the bridge (Bridge, Command, Event
 src/tinox/ide/ui/             typed widgets, actions, models, editor wrappers                      [ui-api.md]
 src/tinox/ide/app/            this document: bus, store, commands, logging, errors, main window
 src/tinox/ide/IdeApp.tnx      the composition root: creates the parts above and the feature modules, connects them
-src/tinox/ide/settings/       typed access to the user's KConfig (Settings); live preferences and configuration dialog
+src/tinox/ide/settings/       typed access to the user's settings files (Settings); live preferences and configuration dialog
 src/tinox/ide/workspace/      project folder, tinox.toml model, file tree, file operations, watching, git status   [workspace.md]
 src/tinox/ide/editor/         open documents, tabs, dirty tracking, session restore
 src/tinox/ide/lsp/            language server client and its features
@@ -36,7 +36,7 @@ service. Keep that ownership wiring visible when adding cross-feature behaviour.
 | `Store` | The one application state: named text values (`getBool`, `getInt`, `toggle`). `set` announces `state.<key>` and `state.changed` on the bus, only when the value changed. |
 | `IdeCommand`, `CommandRegistry` | Every command: id, title, icon, default shortcut, category, enabled predicate, handler. Registering mirrors it to the bridge as an action. Menus, shortcuts and the palette all run commands through `registry.run()`. |
 | `Logger` | Levels (`TINOXIDE_LOG`), a ring of recent lines, `log.line` on the bus (the Output panel), warnings/errors forwarded to the Qt log. |
-| `ErrorReporter` | Unhandled errors (command handler, event handler, bus subscriber, the logic task): logged, shown in the status line and as a desktop toast (`internalError` in `tinoxide.notifyrc`). |
+| `ErrorReporter` | Unhandled errors (command handler, event handler, bus subscriber, the logic task): logged, shown in the status line and as a desktop toast (`internalError`). |
 | `MainWindow` | The window as a function of the store: menu bar, tool bar, project dock, problems/output dock, editor tabs, status bar. |
 | `Preferences`, `SettingsDialog` (`tinox.ide.settings`) | Preferences with defaults and checks, applied live; see `docs/settings.md`. |
 | `Navigation`, `FindInFiles` (`tinox.ide.search`) | Quick open, command palette, find/replace in files; see `docs/search.md`. |
@@ -85,8 +85,8 @@ class WorkspaceModule
 * Errors in command handlers, event handlers and bus subscribers do not stop the IDE: they become a log line,
   a status message and (once per distinct message in a row) a toast.
 * The logic task failing reports through the same path and then ends the Qt loop.
-* A crash of the process itself is below Tinox: the bridge installs KDE's crash handler (KCrash/DrKonqi)
-  unless `TKDE_NO_KCRASH` is set.
+* A crash of the process itself is below Tinox: the system keeps a core dump
+  (`coredumpctl`).
 
 ## Testing
 

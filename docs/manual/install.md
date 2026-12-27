@@ -1,7 +1,7 @@
 # Install and start
 
-Tinox IDE needs Linux, Qt 6 and KDE Frameworks 6. Plasma is a natural fit, but the
-application can run on another Linux desktop when its dependencies are installed.
+Tinox IDE needs Linux and Qt 6. It runs on any desktop; icons the theme of the
+desktop lacks come from the Breeze icons, when they are installed.
 
 ## Choose an installation
 
@@ -10,7 +10,7 @@ revision requirements for each option:
 
 | Option | Installation | Development tools |
 |---|---|---|
-| Arch Linux | Run `makepkg -si` in `packaging/` | Install Tinox and tinox-lsp separately; the package declares the KDE dependencies |
+| Arch Linux | Run `makepkg -si` in `packaging/` | Install Tinox and tinox-lsp separately; the package declares the dependencies |
 | Flatpak | Build/install `packaging/org.subnix.tinoxide.json`, or install a CI bundle | Install Tinox, tinox-lsp, clang and libgc development files on the host |
 | Source checkout | Follow [development.md](../development.md), then `make check-env` and `make ide` | Use a compatible compiler, core sources and runtime from the same Tinox checkout |
 

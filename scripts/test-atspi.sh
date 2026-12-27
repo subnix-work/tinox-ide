@@ -18,7 +18,7 @@ trap 'touch "$sandbox/done"; kill $app 2>/dev/null || true; rm -rf "$sandbox"' E
 cd "$here"
 printf 'class Main\n{\n}\n' > "$sandbox/Main.tnx"
 printf '[package]\ncompiler = "2.9.11"\nname = "a11y-test"\nversion = "0.1.0"\nentry = "Main.tnx"\n' > "$sandbox/tinox.toml"
-env QT_QPA_PLATFORM=xcb TKDE_DEBUG_COMMANDS=1 TKDE_NO_KCRASH=1 QT_LINUX_ACCESSIBILITY_ALWAYS_ON=1 \
+env QT_QPA_PLATFORM=xcb TKDE_DEBUG_COMMANDS=1 QT_LINUX_ACCESSIBILITY_ALWAYS_ON=1 \
     XDG_CONFIG_HOME="$sandbox/config" XDG_DATA_HOME="$sandbox/data" XDG_CACHE_HOME="$sandbox/cache" \
     TINOX_A11Y_ROOT="$sandbox" TINOX_A11Y_HOLD="$sandbox/done" \
     "${TINOX:-tinox}" run tests/fixtures/accessibility/Main.tnx > "$log" 2>&1 &
