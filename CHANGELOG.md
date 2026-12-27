@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.8
+
+The IDE no longer needs KDE Frameworks, KTextEditor or Konsole, only Qt 6 (docs/adr/0006-without-kde.md). The editor and the
+terminal are the components of the Tinox Desktop; settings, shortcuts, menus, notifications, translations and the single
+instance are its own. Settings stay in the same file (`tinoxiderc`).
+
+New: right click on a tab closes the others, those to the right or left, or the unmodified ones.
+
+Packages: drop the KDE dependencies; needed are `qt6-base`, `qt6-declarative`, `breeze-icons` and `gc`.
+
 ## 0.1.7
 
 Built with Tinox 2.9.11: the manifest, the manual's example and the test fixtures name compiler 2.9.11, the `tinox.core.json` dependency is 1.1.13, the Flatpak builds the 2.9.11 toolchain, and the environment check and the documentation require Tinox 2.9.11. No functional changes.
