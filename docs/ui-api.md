@@ -121,8 +121,8 @@ URI. These helpers are shared with the [LSP client library](lsp-client.md).
 
 ## Terminal: `Terminal`
 
-`Terminal::create(events, directory, "auto")` loads Konsole or a read-only ANSI
-console. Embed `terminal.id()` with `Ui::embed`; `sendText`, `setTitle`,
+`Terminal::create(events, directory, "auto")` starts the user's shell, or a read-only ANSI
+console if that fails. Embed `terminal.id()` with `Ui::embed`; `sendText`, `setTitle`,
 `setDirectory`, `onFinished` and `release` control its lifetime. See
 [terminal.md](terminal.md) for the bridge protocol and fallback behaviour.
 

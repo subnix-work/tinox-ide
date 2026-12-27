@@ -833,8 +833,10 @@ void place(Node &parent, Node &child, int index)
     } else if (auto *tabs = qobject_cast<QTabWidget *>(pw)) {
         tabs->insertTab(index, w, QString());
         describeTab(tabs, index, child.place);
+        return; // shows the current page and hides the others itself
     } else if (auto *stack = qobject_cast<QStackedWidget *>(pw)) {
         stack->insertWidget(index, w);
+        return;
     } else if (auto *toolbar = qobject_cast<QToolBar *>(pw)) {
         toolbar->addWidget(w);
     } else if (auto *status = qobject_cast<QStatusBar *>(pw)) {

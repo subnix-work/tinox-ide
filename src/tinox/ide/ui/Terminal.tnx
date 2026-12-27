@@ -8,15 +8,17 @@ import tinox.ide.kde.EventLoop
 
 namespace tinox.ide.ui
 {
-    /** An embedded Konsole shell, or a read-only ANSI output console when Konsole is unavailable. */
+    /** An embedded shell, or a read-only ANSI output console when none can be started. */
     class Terminal
     {
         /** The loop delivering process completion. */
         var events: EventLoop
         /** The stable widget id, also usable with Ui.embed. */
         var terminalId: Int64
-        /** Either konsole or console. */
+        /** Either terminal or console. */
         var backend: String
+        /** Why there is only a console, "" otherwise. */
+        var reason: String
         /** Called when the shell exits. */
         var finishedHandler: fnc(Event) -> Nothing
 
@@ -24,7 +26,7 @@ namespace tinox.ide.ui
         fnc create(events: EventLoop, directory: String, backend: String) -> Terminal
         {
             const reply: JsonValue = Bridge::query(Command::named("terminal.create").str("directory", directory).str("backend", backend).build())
-            const terminal: Terminal = Terminal { events: events, terminalId: reply.getField("id").getInt(), backend: reply.getField("backend").getString(), finishedHandler: (ev: Event) => Action::ignore() }
+            const terminal: Terminal = Terminal { events: events, terminalId: reply.getField("id").getInt(), backend: reply.getField("backend").getString(), reason: reply.getField("reason").getString(), finishedHandler: (ev: Event) => Action::ignore() }
             events.onTarget(terminal.terminalId, (ev: Event) => terminal.deliver(ev))
             return terminal
         }
@@ -62,7 +64,7 @@ namespace tinox.ide.ui
             Bridge::query(Command::named("terminal.setDirectory").target(this.terminalId).str("directory", directory).build())
         }
 
-        /** Calls the handler when the shell finishes; Konsole does not expose its exit status. */
+        /** Calls the handler when the shell finishes; the event has its exit code in "code". */
         fn onFinished(handler: fnc(Event) -> Nothing) -> Nothing
         {
             this.finishedHandler = handler

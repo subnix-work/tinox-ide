@@ -46,12 +46,15 @@ class TerminalTest
         const root: String = TempProject::create()
         app.store.set("workspace.path", root)
         const id: Int64 = MockBridge::createObject()
-        MockBridge::onCommand("terminal.create", "{\"id\":" + id.toString() + ",\"backend\":\"konsole\"}", "")
+        MockBridge::onCommand("terminal.create", "{\"id\":" + id.toString() + ",\"backend\":\"terminal\"}", "")
         MockBridge::onCommand("terminal.setDirectory", "", "")
+        // The bridge lists embedded objects among the nodes; the terminal must get its events all the same.
+        MockBridge::onCommand("widget.update", "{\"root\":50,\"nodes\":{\"main\":50,\"terminalSession" + id.toString() + "\":" + id.toString() + "}}", "")
         app.registry.execute("view.terminal")
         const opened: List<String> = IdeAppTest::commands()
         const directory: Bool = IdeAppTest::firstWith(opened, "\"cmd\":\"terminal.create\"").contains(root)
         const shown: Bool = app.store.getInt("ui.bottomTab") == app.terminal.tabIndex && app.store.getBool("ui.bottomVisible")
+        const focused: Bool = IdeAppTest::firstWith(opened, "\"cmd\":\"widget.focus\"") != ""
         app.bus.publish("workspace.opened", "{\"path\":\"/tmp\"}")
         const changed: Bool = IdeAppTest::firstWith(IdeAppTest::commands(), "\"cmd\":\"terminal.setDirectory\"").contains("/tmp")
         MockBridge::onCommand("terminal.setDirectory", "{\"ok\":false,\"error\":{\"code\":-6,\"message\":\"terminal is busy\"}}", "")
@@ -61,11 +64,11 @@ class TerminalTest
         app.events.pump(100)
         const finished: Bool = app.terminal.finished && app.terminal.message.contains("Shell finished")
         const next: Int64 = MockBridge::createObject()
-        MockBridge::onCommand("terminal.create", "{\"id\":" + next.toString() + ",\"backend\":\"console\"}", "")
+        MockBridge::onCommand("terminal.create", "{\"id\":" + next.toString() + ",\"backend\":\"console\",\"reason\":\"no shell\"}", "")
         app.registry.execute("view.terminal")
-        const restarted: Bool = app.terminal.terminal.id() == next && !app.terminal.finished && app.terminal.message.contains("Read-only")
+        const restarted: Bool = app.terminal.terminal.id() == next && !app.terminal.finished && app.terminal.message.contains("no shell") && app.terminal.message.contains("Read-only")
         app.terminal.terminal.release()
         TempProject::remove(root)
-        return lazy && directory && shown && changed && busy && finished && restarted
+        return lazy && directory && shown && focused && changed && busy && finished && restarted
     }
 }

@@ -35,7 +35,7 @@ changes unless explicitly overridden.
 | Save is cancelled with a formatting error | Fix syntax/formatter errors or switch off format-on-save, then save again |
 | Run uses older code | Save explicitly, wait for modified markers to clear, then Run and inspect Build Problems |
 | A selected test runs other methods | The current selection runs the whole containing file |
-| Terminal is read-only | Install Konsole for a native package, or use a host terminal |
+| Terminal is read-only | The shell in `$SHELL` could not be started; the reason is shown above |
 | Flatpak cannot find a tool | Install it on the host session's PATH; keep the default tool names so the packaged wrappers are used |
 
 Before resetting settings, close the IDE and make a copy of `tinoxiderc`. Removing

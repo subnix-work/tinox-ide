@@ -138,7 +138,7 @@ msgstr ""
 msgid "&Continue"
 msgstr ""
 
-#: bridge/src/editor/textview.cpp:258
+#: bridge/src/editor/textview.cpp:258 bridge/src/terminal/terminal.cpp:74
 #, no-c-format
 msgid "&Copy"
 msgstr ""
@@ -321,7 +321,7 @@ msgstr ""
 msgid "&Organize Imports"
 msgstr ""
 
-#: bridge/src/editor/textview.cpp:259
+#: bridge/src/editor/textview.cpp:259 bridge/src/terminal/terminal.cpp:76
 #, no-c-format
 msgid "&Paste"
 msgstr ""
@@ -633,6 +633,10 @@ msgctxt "@info:tooltip"
 msgid "Check spelling in document"
 msgstr ""
 
+#: bridge/src/terminal/terminal.cpp:80
+msgid "Clear"
+msgstr ""
+
 #: bridge/src/action/standard.cpp:290
 msgctxt "@info:tooltip"
 msgid "Clear"
@@ -666,7 +670,7 @@ msgstr ""
 msgid "Close Fol&der"
 msgstr ""
 
-#: bridge/src/editor/searchbar.cpp:51
+#: bridge/src/editor/searchbar.cpp:51 bridge/src/terminal/findbar.cpp:39
 msgid "Close the search bar"
 msgstr ""
 
@@ -929,7 +933,7 @@ msgstr ""
 msgid "Files"
 msgstr ""
 
-#: bridge/src/editor/searchbar.cpp:54 bridge/src/editor/searchbar.cpp:55
+#: bridge/src/editor/searchbar.cpp:54 bridge/src/editor/searchbar.cpp:55 bridge/src/terminal/findbar.cpp:21 bridge/src/terminal/findbar.cpp:22
 msgid "Find"
 msgstr ""
 
@@ -1228,7 +1232,7 @@ msgstr ""
 msgid "New Folder"
 msgstr ""
 
-#: bridge/src/editor/searchbar.cpp:50 bridge/src/editor/textview.cpp:233
+#: bridge/src/editor/searchbar.cpp:50 bridge/src/editor/textview.cpp:233 bridge/src/terminal/findbar.cpp:37
 msgid "Next match"
 msgstr ""
 
@@ -1244,7 +1248,7 @@ msgstr ""
 msgid "No folder open"
 msgstr ""
 
-#: bridge/src/editor/searchbar.cpp:144
+#: bridge/src/editor/searchbar.cpp:144 bridge/src/terminal/findbar.cpp:61
 msgid "Not found"
 msgstr ""
 
@@ -1259,7 +1263,7 @@ msgctxt "@action"
 msgid "Open &Recent"
 msgstr ""
 
-#: src/tinox/ide/terminal/TerminalPanel.tnx:38
+#: src/tinox/ide/terminal/TerminalPanel.tnx:39
 #, no-c-format
 msgid "Open &Terminal"
 msgstr ""
@@ -1302,8 +1306,12 @@ msgstr ""
 msgid "Open or select a Tinox file to discover its tests"
 msgstr ""
 
-#: src/tinox/ide/terminal/TerminalPanel.tnx:121
+#: src/tinox/ide/terminal/TerminalPanel.tnx:131
 msgid "Open Terminal"
+msgstr ""
+
+#: src/tinox/ide/terminal/TerminalPanel.tnx:37
+msgid "Open Terminal to start a shell"
 msgstr ""
 
 #: src/tinox/ide/workspace/Workspace.tnx:271
@@ -1322,16 +1330,25 @@ msgstr ""
 msgid "Page"
 msgstr ""
 
+#: bridge/src/terminal/terminal.cpp:92
+msgctxt "button: paste the text"
+msgid "Paste"
+msgstr ""
+
 #: bridge/src/action/standard.cpp:90
 msgctxt "@info:tooltip"
 msgid "Paste clipboard content"
+msgstr ""
+
+#: bridge/src/terminal/terminal.cpp:87
+msgid "Paste several lines?"
 msgstr ""
 
 #: src/tinox/ide/navigation/NavigationService.tnx:77
 msgid "Position"
 msgstr ""
 
-#: bridge/src/editor/searchbar.cpp:49 bridge/src/editor/textview.cpp:234
+#: bridge/src/editor/searchbar.cpp:49 bridge/src/editor/textview.cpp:234 bridge/src/terminal/findbar.cpp:36
 msgid "Previous match"
 msgstr ""
 
@@ -1607,7 +1624,7 @@ msgstr ""
 msgid "Search results"
 msgstr ""
 
-#: bridge/src/editor/textview.cpp:260
+#: bridge/src/editor/textview.cpp:260 bridge/src/terminal/terminal.cpp:77
 #, no-c-format
 msgid "Select &All"
 msgstr ""
@@ -1661,6 +1678,10 @@ msgstr ""
 
 #: src/tinox/ide/examples/ShellExample.tnx:101
 msgid "Shell example"
+msgstr ""
+
+#: src/tinox/ide/terminal/TerminalPanel.tnx:122
+msgid "Shell finished. Open Terminal to start a new shell."
 msgstr ""
 
 #: bridge/src/action/shortcuts.cpp:71
@@ -1802,8 +1823,12 @@ msgstr ""
 msgid "Symbol / Edit"
 msgstr ""
 
-#: src/tinox/ide/terminal/TerminalPanel.tnx:119
+#: bridge/src/terminal/terminal.cpp:177 bridge/src/terminal/terminal.cpp:48 src/tinox/ide/terminal/TerminalPanel.tnx:129
 msgid "Terminal"
+msgstr ""
+
+#: src/tinox/ide/terminal/TerminalPanel.tnx:112
+msgid "Terminal directory unchanged: %1"
 msgstr ""
 
 #: src/tinox/ide/build/TestExplorer.tnx:48
@@ -1816,6 +1841,14 @@ msgstr ""
 
 #: src/tinox/ide/build/BuildService.tnx:302 src/tinox/ide/build/BuildService.tnx:93
 msgid "Tests"
+msgstr ""
+
+#: bridge/src/terminal/terminal.cpp:88
+msgid "The program in the terminal runs every line at once, without asking again."
+msgstr ""
+
+#: src/tinox/ide/terminal/TerminalPanel.tnx:97
+msgid "The shell could not be started: %1. Read-only output console."
 msgstr ""
 
 #: src/tinox/ide/debug/DebugService.tnx:96

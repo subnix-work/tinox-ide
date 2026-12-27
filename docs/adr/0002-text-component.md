@@ -6,7 +6,7 @@ Status: accepted. Replaces the choice of KTextEditor and KSyntaxHighlighting in
 ## Decision
 
 The editor is the text component of the [Tinox Desktop](https://github.com/subnix-work/tinox-tdx)
-(`text/`, Qt only). `bridge/text` is a copy of it, taken with `scripts/update-text.sh`, so that the
+(`text/`, Qt only). `bridge/text` is a copy of it, taken with `scripts/update-tdx.sh`, so that the
 IDE builds offline and from a release archive. The `editor` namespace of the bridge keeps its
 commands and events; the Tinox side did not change.
 

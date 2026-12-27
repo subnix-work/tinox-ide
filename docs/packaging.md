@@ -61,7 +61,7 @@ cd packaging
 makepkg -si
 ```
 
-The package provides/conflicts with `tinox-ide`. Konsole, Breeze and ripgrep are
+The package provides/conflicts with `tinox-ide`. Breeze and ripgrep are
 optional. Tinox plus clang are needed to build/run user programs; the language
 server is needed for language assistance. To test another Git repository,
 set `TINOX_IDE_SOURCE=/absolute/path/to/repository` before `makepkg`.
@@ -116,8 +116,7 @@ not ephemeral `/app` or `/run` paths. Stdio and exit codes are passed through,
 so LSP framing and build diagnostics work as for a native installation.
 The Flatpak therefore grants host filesystem, network and host-command access;
 it is an IDE integration package, not a security boundary for untrusted projects.
-The KDE runtime does not bundle Konsole's KPart, so the terminal uses its fallback
-console. Native packaging supports the interactive Konsole terminal.
+The terminal runs a shell inside of the sandbox; `flatpak-spawn --host` starts programs of the host from there.
 
 The Packaging workflow builds the Flatpak on PRs and main, starts the installed
 application offscreen against the runtime, and uploads a `.flatpak` bundle.

@@ -77,9 +77,9 @@ compile once per test method, so a large suite can take several minutes.
 
 ## Terminal
 
-`F4` opens Terminal. With Konsole's KPart installed it provides an interactive
-shell in the project folder. Without that plugin (including the current Flatpak),
-the tab is a read-only output console and cannot execute shell commands. Use a
-host terminal for dependency installation, Git and Make commands in that case.
+`F4` opens Terminal. It is your shell in the project folder, for
+dependency installation, Git and Make commands. Ctrl+Shift+C and Ctrl+Shift+V copy and
+paste, Ctrl+Shift+F searches; [all keys](../terminal.md). In the Flatpak it is a shell inside of the
+sandbox: start tools of the host with `flatpak-spawn --host`.
 
 The internal task/output details are documented in [build.md](../build.md).

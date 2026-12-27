@@ -1,46 +1,104 @@
 #include "terminal.h"
+#include "../../terminal/widget.h" // the text component has a widget.h, too
 #include "../bridge.h"
 #include "../widget/ansidecoder.h"
+#include "findbar.h"
 #include "tinoxkde.h"
 
-#include <KParts/ReadOnlyPart>
-#include <KPluginFactory>
-#include <KPluginMetaData>
-#include <kde_terminal_interface.h>
+#include <KLocalizedString>
 
+#include <QDesktopServices>
 #include <QDir>
 #include <QFontDatabase>
 #include <QJsonArray>
+#include <QMenu>
+#include <QMessageBox>
 #include <QPlainTextEdit>
+#include <QPushButton>
 #include <QTextBlock>
 #include <QTextCursor>
 #include <QTextFragment>
+#include <QUrl>
 #include <QVBoxLayout>
 
 namespace tkde::terminal
 {
 namespace
 {
-// The container outlives a Konsole session so a redraw never embeds a dead id.
+// The container stays when the shell ends, with what it printed last, so a redraw never embeds a dead id.
 class Terminal : public QWidget
 {
 public:
-    QPointer<KParts::ReadOnlyPart> part;
+    tdxterm::TerminalWidget *shell = nullptr;
     QPlainTextEdit *console = nullptr;
     QString directory;
     AnsiDecoder decoder;
     bool closing = false;
     bool finished = false;
 
-    ~Terminal() override
+    void append(const QString &text) { decoder.append(console, text); }
+
+    /// Connects the terminal to its menu, the search bar and the questions it asks.
+    void furnish(QVBoxLayout *layout)
     {
-        closing = true;
-        delete part.data();
+        auto *bar = new FindBar(shell->session(), this);
+        layout->addWidget(shell, 1);
+        layout->addWidget(bar);
+        setFocusProxy(shell);
+        shell->setAccessibleName(i18n("Terminal"));
+        connect(bar, &FindBar::closed, shell, qOverload<>(&QWidget::setFocus));
+        connect(shell, &tdxterm::TerminalWidget::searchWanted, bar, &FindBar::open);
+        connect(shell, &tdxterm::TerminalWidget::contextMenuWanted, this, [this, bar](const QPoint &at) { openMenu(at, bar); });
+        connect(shell, &tdxterm::TerminalWidget::pasteDoubtful, this, [this](const QString &text) { askPaste(text); });
+        connect(shell, &tdxterm::TerminalWidget::linkChosen, this, [](const QString &address) {
+            // Programs can print any address. Files are left out: opening one could run it.
+            const QUrl url(address, QUrl::StrictMode);
+            if (QStringList{QStringLiteral("https"), QStringLiteral("http"), QStringLiteral("ftp"), QStringLiteral("mailto")}.contains(
+                    url.scheme())) {
+                QDesktopServices::openUrl(url);
+            }
+        });
     }
 
-    TerminalInterface *interface() const { return part ? qobject_cast<TerminalInterface *>(part.data()) : nullptr; }
+private:
+    void openMenu(const QPoint &at, FindBar *bar)
+    {
+        auto *menu = new QMenu(this);
+        menu->setAttribute(Qt::WA_DeleteOnClose);
+        const auto add = [&](const QString &title, const QString &icon, const QKeySequence &keys, bool on, auto run) {
+            QAction *action = menu->addAction(QIcon::fromTheme(icon), title, shell, run);
+            action->setShortcut(keys); // only shown; the terminal takes the key itself
+            action->setEnabled(on);
+        };
+        using Qt::CTRL, Qt::SHIFT;
+        add(i18n("&Copy"), QStringLiteral("edit-copy"), CTRL | SHIFT | Qt::Key_C, shell->session()->hasSelection(),
+            [this] { shell->copy(); });
+        add(i18n("&Paste"), QStringLiteral("edit-paste"), CTRL | SHIFT | Qt::Key_V, !finished, [this] { shell->paste(); });
+        add(i18n("Select &All"), QStringLiteral("edit-select-all"), CTRL | SHIFT | Qt::Key_A, true, [this] { shell->selectAll(); });
+        menu->addSeparator();
+        add(i18n("Find"), QStringLiteral("edit-find"), CTRL | SHIFT | Qt::Key_F, true, [bar] { bar->open(); });
+        add(i18n("Clear"), QStringLiteral("edit-clear-all"), CTRL | SHIFT | Qt::Key_K, true, [this] { shell->clear(); });
+        menu->popup(at);
+    }
 
-    void append(const QString &text) { decoder.append(console, text); }
+    void askPaste(const QString &text)
+    {
+        auto *box =
+            new QMessageBox(QMessageBox::Warning, i18n("Paste several lines?"),
+                            i18n("The program in the terminal runs every line at once, without asking again."), QMessageBox::Cancel, this);
+        box->setAttribute(Qt::WA_DeleteOnClose);
+        box->setTextFormat(Qt::PlainText);
+        box->setInformativeText(text.size() > 600 ? text.left(600) + QStringLiteral(" …") : text);
+        QPushButton *yes = box->addButton(i18nc("button: paste the text", "Paste"), QMessageBox::AcceptRole);
+        box->setDefaultButton(QMessageBox::Cancel);
+        connect(box, &QMessageBox::finished, shell, [this, box, yes, text] {
+            if (box->clickedButton() == static_cast<QAbstractButton *>(yes)) {
+                shell->pasteText(text);
+            }
+            shell->setFocus();
+        });
+        box->open();
+    }
 };
 
 Reply invalid(const QString &message)
@@ -73,6 +131,17 @@ Reply create(Bridge &b, const QJsonObject &cmd)
     if (backend != QLatin1String("auto") && backend != QLatin1String("console")) {
         return invalid(QStringLiteral("backend must be auto or console"));
     }
+    const QJsonValue program = cmd.value(QStringLiteral("command"));
+    if (!program.isUndefined() && !program.isArray()) {
+        return invalid(QStringLiteral("command must be an array of strings"));
+    }
+    QStringList command;
+    for (const QJsonValue word : program.toArray()) {
+        if (!word.isString() || word.toString().isEmpty()) {
+            return invalid(QStringLiteral("command must be an array of strings"));
+        }
+        command.append(word.toString());
+    }
     const QString directory = cmd.value(QStringLiteral("directory")).toString(QDir::homePath());
     if (!validDirectory(directory)) {
         return invalid(QStringLiteral("directory must be an existing absolute directory without control characters"));
@@ -84,35 +153,31 @@ Reply create(Bridge &b, const QJsonObject &cmd)
     layout->setContentsMargins(0, 0, 0, 0);
     QString reason;
     if (backend == QLatin1String("auto")) {
-        const auto result =
-            KPluginFactory::instantiatePlugin<KParts::ReadOnlyPart>(KPluginMetaData(QStringLiteral("kf6/parts/konsolepart")), t);
-        t->part = result.plugin;
-        reason = result.errorString;
-        if (t->part && !t->interface()) {
-            delete t->part.data();
-            reason = QStringLiteral("Konsole part has no TerminalInterface");
+        t->shell = new tdxterm::TerminalWidget(10000, t);
+        if (!t->shell->session()->start({command, directory, {}}, reason)) {
+            delete std::exchange(t->shell, nullptr);
         }
     }
     const int64_t id = b.registerObject(t);
-    if (t->part) {
-        layout->addWidget(t->part->widget());
-        QObject::connect(t->part, &QObject::destroyed, t, [&b, t, id] {
+    if (t->shell) {
+        t->furnish(layout);
+        QObject::connect(t->shell->session(), &tdxterm::Session::ended, t, [&b, t, id](int code) {
+            t->finished = true;
             if (!t->closing) {
-                t->finished = true;
-                b.emitEvent(QStringLiteral("terminal.finished"), {}, id);
+                b.emitEvent(QStringLiteral("terminal.finished"), {{QStringLiteral("code"), code}}, id);
             }
         });
-        t->interface()->showShellInDir(directory);
     } else {
         t->console = new QPlainTextEdit(t);
         t->console->setReadOnly(true);
         t->console->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
         t->console->setMaximumBlockCount(10000);
         layout->addWidget(t->console);
-        t->console->setPlaceholderText(QStringLiteral("Konsole is unavailable. Read-only output console."));
+        t->setFocusProxy(t->console);
+        t->console->setAccessibleName(i18n("Terminal"));
     }
     return Reply::success({{QStringLiteral("id"), double(id)},
-                           {QStringLiteral("backend"), t->part ? QStringLiteral("konsole") : QStringLiteral("console")},
+                           {QStringLiteral("backend"), t->shell ? QStringLiteral("terminal") : QStringLiteral("console")},
                            {QStringLiteral("reason"), reason}});
 }
 } // namespace
@@ -135,7 +200,7 @@ void registerCommands(Bridge &b)
             if (verb == QLatin1String("info")) {
                 return Reply::success({{QStringLiteral("directory"), t->directory},
                                        {QStringLiteral("title"), t->windowTitle()},
-                                       {QStringLiteral("backend"), t->console ? QStringLiteral("console") : QStringLiteral("konsole")},
+                                       {QStringLiteral("backend"), t->console ? QStringLiteral("console") : QStringLiteral("terminal")},
                                        {QStringLiteral("finished"), t->finished}});
             }
             const QString key = verb == QLatin1String("setDirectory") ? QStringLiteral("directory")
@@ -151,19 +216,19 @@ void registerCommands(Bridge &b)
                 if (!validDirectory(value)) {
                     return invalid(QStringLiteral("directory must be an existing absolute directory without control characters"));
                 }
-                if (auto *iface = t->interface()) {
-                    if (iface->foregroundProcessId() != -1) {
+                if (t->shell && !t->finished) {
+                    if (!t->shell->session()->foreground().isEmpty()) {
                         return Reply::failure(TKDE_E_FAILED, QStringLiteral("terminal is busy; directory was not changed"));
                     }
                     QString quoted = value;
                     quoted.replace(QLatin1Char('\''), QStringLiteral("'\\''"));
-                    iface->sendInput(QStringLiteral("\x05\x15 cd -- '") + quoted + QStringLiteral("'\n"));
+                    t->shell->session()->write("\x05\x15 cd -- '" + quoted.toUtf8() + "'\r");
                 }
                 t->directory = value;
             } else if (t->console) {
                 t->append(value);
-            } else if (auto *iface = t->interface()) {
-                iface->sendInput(value);
+            } else if (!t->finished) {
+                t->shell->session()->write(value.toUtf8());
             } else {
                 return Reply::failure(TKDE_E_FAILED, QStringLiteral("terminal process has finished"));
             }
@@ -173,8 +238,13 @@ void registerCommands(Bridge &b)
     if (b.debugCommandsEnabled()) {
         b.registerCommand(QStringLiteral("terminal.debug.dump"), [&b](const QJsonObject &cmd) {
             auto *t = dynamic_cast<Terminal *>(b.object(cmd.value(QStringLiteral("target")).toInteger()));
-            if (!t || !t->console) {
-                return Reply::failure(TKDE_E_NOT_FOUND, QStringLiteral("not a console"));
+            if (!t) {
+                return Reply::failure(TKDE_E_NOT_FOUND, QStringLiteral("unknown terminal"));
+            }
+            if (t->shell) {
+                const tdxterm::Session *session = t->shell->session();
+                return Reply::success(
+                    {{QStringLiteral("text"), session->textBetween({session->oldest(), 0}, {session->end() - 1, session->columns()})}});
             }
             QJsonArray runs;
             for (QTextBlock block = t->console->document()->begin(); block.isValid(); block = block.next()) {

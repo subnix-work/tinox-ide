@@ -63,5 +63,5 @@ Restore the quote and save before running again. Live language-server diagnostic
 appear separately in Problems and in the editor.
 
 When adding dependencies to a project, install them with `tinox install` before
-building. Use the interactive terminal if Konsole is installed, or a host terminal.
+building. Use the terminal (F4).
 Continue with [editing](editor.md) and [build/run/test](build-run-test.md).

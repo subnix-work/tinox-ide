@@ -5,6 +5,7 @@ import tinox.ide.app.CommandContext
 import tinox.ide.app.IdeCommand
 import tinox.ide.app.MainWindow
 import tinox.ide.app.Store
+import tinox.ide.app.Tr
 import tinox.ide.kde.Bridge
 import tinox.ide.kde.Event
 import tinox.ide.kde.EventLoop
@@ -33,7 +34,7 @@ namespace tinox.ide.terminal
         /** Installs the tab and its View command before the window starts. */
         fnc install(window: MainWindow) -> TerminalPanel
         {
-            const panel: TerminalPanel = TerminalPanel { window: window, terminal: Terminal { events: window.events, terminalId: 0, backend: "", finishedHandler: (ev: Event) => EventLoop::ignore() }, started: false, finished: false, tabIndex: window.bottomPanels.len() + 2, message: "Open Terminal to start a shell" }
+            const panel: TerminalPanel = TerminalPanel { window: window, terminal: Terminal { events: window.events, terminalId: 0, backend: "", reason: "", finishedHandler: (ev: Event) => EventLoop::ignore() }, started: false, finished: false, tabIndex: window.bottomPanels.len() + 2, message: Tr::t("Open Terminal to start a shell") }
             window.addBottomPanel((s: Store) => panel.describe())
             window.registry.register(IdeCommand::create("view.terminal", "Open &Terminal").icon("utilities-terminal").shortcut("F4").category("View").run((c: CommandContext) => panel.show()))
             window.addViewMenu(["view.terminal"])
@@ -73,14 +74,27 @@ namespace tinox.ide.terminal
                 this.started = true
                 this.finished = false
                 this.terminal.onFinished((ev: Event) => this.exited())
-                this.message = ""
-                if (this.terminal.backend == "console")
-                {
-                    this.message = "Konsole is unavailable. Read-only output console."
-                }
+                this.message = this.consoleMessage()
                 this.window.render()
             }
             this.window.showBottomTab(this.tabIndex)
+            this.window.mount.focus(this.embedKey())
+        }
+
+        /** The key of the embedded terminal; a new shell gets a new one. */
+        fn embedKey() -> String
+        {
+            return "terminalSession" + this.terminal.id().toString()
+        }
+
+        /** Says why nothing can be typed when only the output console is there. */
+        fn consoleMessage() -> String
+        {
+            if (this.terminal.backend != "console")
+            {
+                return ""
+            }
+            return Tr::f("The shell could not be started: %1. Read-only output console.", [this.terminal.reason])
         }
 
         /** Keeps the terminal in the current workspace without sending input to a running program. */
@@ -91,15 +105,11 @@ namespace tinox.ide.terminal
                 try
                 {
                     this.terminal.setDirectory(directory)
-                    this.message = ""
-                    if (this.terminal.backend == "console")
-                    {
-                        this.message = "Konsole is unavailable. Read-only output console."
-                    }
+                    this.message = this.consoleMessage()
                 }
                 catch (e: String)
                 {
-                    this.message = "Terminal directory unchanged: " + e
+                    this.message = Tr::f("Terminal directory unchanged: %1", [e])
                 }
                 this.window.render()
             }
@@ -109,7 +119,7 @@ namespace tinox.ide.terminal
         fn exited() -> Nothing
         {
             this.finished = true
-            this.message = "Shell finished. Open Terminal to start a new shell."
+            this.message = Tr::t("Shell finished. Open Terminal to start a new shell.")
             this.window.render()
         }
 
@@ -121,7 +131,7 @@ namespace tinox.ide.terminal
                 .add(Ui::button("terminalStart", "Open Terminal").visible(!this.started || this.finished))
             if (this.started)
             {
-                panel = panel.add(Ui::embed("terminalSession" + this.terminal.id().toString(), this.terminal.id()).stretch(1))
+                panel = panel.add(Ui::embed(this.embedKey(), this.terminal.id()).stretch(1))
             }
             return panel
         }
