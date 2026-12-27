@@ -67,7 +67,7 @@ start of a task). The same decoder serves the terminal's read-only fallback cons
 
 The status bar shows `Build running…` (store key `build.activity`) while a task runs; the commands
 that start a task are disabled until it ends. When it ends, `notify.send` raises `buildFinished`,
-`buildFailed`, `testsFinished` or `testsFailed` (`resources/notifications/tinoxide.notifyrc`);
+`buildFailed`, `testsFinished` or `testsFailed`;
 stopping a task sends nothing.
 
 ## Diagnostics

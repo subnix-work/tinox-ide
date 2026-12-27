@@ -1,6 +1,6 @@
 #include "standard.h"
 
-#include <KLocalizedString>
+#include "../i18n.h"
 
 #include <QGuiApplication>
 

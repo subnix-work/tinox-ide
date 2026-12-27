@@ -4,6 +4,7 @@
 
 #include "driver.h"
 
+#include <QCoreApplication>
 #include <QDir>
 #include <QTemporaryDir>
 
@@ -100,6 +101,16 @@ static void testTranslateCommand()
     EXPECT_EQ(translate(Obj{{"text", "Zzz %1 file"}, {"plural", "Zzz %1 files"}, {"n", 5}}), QStringLiteral("Zzz 5 Dateien"));
     // no entry: the English text, with the arguments filled in
     EXPECT_EQ(translate(Obj{{"text", "No entry for %1"}, {"args", QJsonArray{"x"}}}), QStringLiteral("No entry for x"));
+    // the count is written as the language does it; an argument is not searched for placeholders
+    EXPECT_EQ(translate(Obj{{"text", "Zzz %1 file"}, {"plural", "Zzz %1 files"}, {"n", 12345}}), QStringLiteral("Zzz 12.345 Dateien"));
+    EXPECT_EQ(translate(Obj{{"text", "Zzz saved %1 of %2"}, {"args", QJsonArray{"%2", "100 %"}}}),
+              QStringLiteral("Zzz 100 %: %2 gespeichert"));
+    EXPECT_EQ(translate(Obj{{"text", "50 % of %1, %2, %10"}, {"args", QJsonArray{"x"}}}), QStringLiteral("50 % of x, %2, %10"));
+    // a context the catalog does not know: the English text without it
+    EXPECT_EQ(translate(Obj{{"text", "Zzz Same"}, {"context", "nowhere"}}), QStringLiteral("Zzz Same"));
+    EXPECT_EQ(translate(Obj{{"text", "one %1"}, {"plural", "many %1"}, {"n", 2}, {"context", "nowhere"}}), QStringLiteral("many 2"));
+    // Qt's own texts
+    EXPECT_EQ(QCoreApplication::translate("QPlatformTheme", "Cancel"), QStringLiteral("Abbrechen"));
     // bad requests are rejected, not guessed at
     EXPECT_EQ(translate(Obj{{"text", ""}}), QStringLiteral("<error>"));
     EXPECT_EQ(translate(Obj{{"text", "a"}, {"plural", "b"}}), QStringLiteral("<error>"));
@@ -122,7 +133,7 @@ int main()
     gcInit();
     ::setenv("QT_QPA_PLATFORM", "offscreen", 0);
     ::setenv("TKDE_DEBUG_COMMANDS", "1", 1);
-    ::setenv("TKDE_NO_KCRASH", "1", 1);
+    ::setenv("DBUS_SESSION_BUS_ADDRESS", "unix:path=/nonexistent", 1); // never the desktop of who runs this
     // the catalog is found through the data directories, the language through LANGUAGE
     ::setenv("XDG_DATA_DIRS", TKDE_I18N_SHARE, 1);
     ::setenv("LANGUAGE", "de", 1);

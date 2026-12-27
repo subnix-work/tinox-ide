@@ -42,7 +42,6 @@ extern "C" int LLVMFuzzerInitialize(int *, char ***)
     ::setenv("XDG_CACHE_HOME", (root + "/cache").c_str(), 1);
     ::setenv("XDG_RUNTIME_DIR", root.c_str(), 1);
     ::setenv("QT_QPA_PLATFORM", "offscreen", 1);
-    ::setenv("TKDE_NO_KCRASH", "1", 1);
     ::setenv("DBUS_SESSION_BUS_ADDRESS", "disabled:", 1); // no notifications or config broadcasts out of the fuzzer
     if (chdir(root.c_str()) != 0) {
         return 1;

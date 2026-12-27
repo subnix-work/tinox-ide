@@ -106,7 +106,7 @@ install-resources:
 # Stage with DESTDIR=/path; never run the compiler as root.
 install:
 	test -x $(OUT)
-	cmake -S bridge -B $(BUILD_DIR) -DCMAKE_INSTALL_PREFIX=$(PREFIX) -DKDE_INSTALL_LIBDIR=$(LIBDIR) -DTKDE_IDE_BINARY=$(CURDIR)/$(OUT)
+	cmake -S bridge -B $(BUILD_DIR) -DCMAKE_INSTALL_PREFIX=$(PREFIX) -DCMAKE_INSTALL_LIBDIR=$(LIBDIR) -DTKDE_IDE_BINARY=$(CURDIR)/$(OUT)
 	cmake --install $(BUILD_DIR)
 
 test-packaging: ide

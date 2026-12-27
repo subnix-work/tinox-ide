@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # Propagate GUI smoke failures and reject stderr beyond the application's normal INFO lines.
 set -eu
+# the tests read English; an installed IDE brings its translations
+export LANGUAGE=en
+# never the session bus of who runs this: the IDE would show notifications on that desktop
+export DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent
 smoke_label=$1
 shift
 smoke_errors=$(mktemp)

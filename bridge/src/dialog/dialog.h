@@ -17,7 +17,7 @@ void registerCommands(Bridge &bridge);
 } // namespace config
 namespace notify
 {
-/// Registers `notify.*` (KNotification). UI thread.
+/// Registers `notify.*` (org.freedesktop.Notifications). UI thread.
 void registerCommands(Bridge &bridge);
 } // namespace notify
 } // namespace tkde

@@ -1,14 +1,14 @@
 # Project conventions
 
-Native KDE Plasma IDE for Tinox, written in Tinox, with a C++ bridge to
-Qt 6 / KF6. Plan and status: the epic (issue #1). Architecture: docs/adr.
+Native desktop IDE for Tinox, written in Tinox, with a C++ bridge to
+Qt 6 (no KDE Frameworks, docs/adr/0006-without-kde.md). Plan and status: the epic (issue #1). Architecture: docs/adr.
 
 ## Where things go
 
 * Language / compiler / runtime / stdlib / tinox-lsp problems are issues in
   `subnix-work/tinox`, not here. Work around nothing silently: open the issue
   and reference it.
-* `bridge/` is C++ (CMake + ECM); `src/` and `tests/` are Tinox.
+* `bridge/` is C++ (CMake); `src/` and `tests/` are Tinox.
 
 ## Build and test
 

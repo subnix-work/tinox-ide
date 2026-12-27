@@ -25,7 +25,7 @@ make test-packaging
 `install` requires an already built executable; it never invokes the Tinox compiler
 as root. It installs the executable, real bridge (not the mock), C header, licenses,
 desktop entry, scalable icon, AppStream metadata, syntax/MIME definitions and
-notification events. There is no application XMLGUI rc file: menus and toolbars
+translations. There is no application XMLGUI rc file: menus and toolbars
 are created through bridge commands. The installed binary's RPATH is relative to
 its own location and the configured library directory; the build copy is unchanged.
 Do not copy the development binary on its own: its original RPATH points into
@@ -68,7 +68,7 @@ set `TINOX_IDE_SOURCE=/absolute/path/to/repository` before `makepkg`.
 
 ## Flatpak
 
-`packaging/org.subnix.tinoxide.json` targets the KDE 6.10 runtime and x86_64
+`packaging/org.subnix.tinoxide.json` targets the KDE 6.10 runtime (for its Qt) and x86_64
 (the upstream Tinox release currently has only an x86_64 binary). Install
 `flatpak-builder`, then:
 

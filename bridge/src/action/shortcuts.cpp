@@ -1,6 +1,6 @@
 #include "shortcuts.h"
 
-#include <KLocalizedString>
+#include "../i18n.h"
 
 #include <QDialogButtonBox>
 #include <QFormLayout>

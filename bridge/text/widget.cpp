@@ -58,7 +58,12 @@ public:
         QAccessible::State state = QAccessibleWidget::state();
         state.multiLine = true;
         state.selectableText = true;
-        (m_scene->view->property("readOnly").toBool() ? state.readOnly : state.editable) = true;
+        // not one expression: clang cannot compile a choice between two bit-fields
+        if (m_scene->view->property("readOnly").toBool()) {
+            state.readOnly = true;
+        } else {
+            state.editable = true;
+        }
         return state;
     }
 

@@ -25,12 +25,13 @@
 
 class QApplication;
 class QObject;
-class KDBusService;
 
 Q_DECLARE_LOGGING_CATEGORY(lcBridge)
 
 namespace tkde
 {
+class Instance;
+
 /// Outcome of a command: `{"ok":true, ...fields}` or `{"ok":false,"error":{code,message}}`.
 struct Reply {
     bool ok = true;
@@ -103,12 +104,12 @@ private:
     void registerCoreCommands();
     int64_t releaseOnUi(int64_t id);
     void destroyAllObjects();
-    void setupKde(const QString &appName, const QString &displayName);
+    void setupApplication(const QString &appName, const QString &displayName);
 
     tkde::EventQueue m_events;
     QApplication *m_app = nullptr;
     QObject *m_context = nullptr; // lives in the UI thread; queued calls target it
-    std::unique_ptr<KDBusService> m_service;
+    std::unique_ptr<Instance> m_instance;
 
     std::atomic<bool> m_inited{false};
     std::atomic<bool> m_running{false};

@@ -2,13 +2,12 @@
 pkgname=tinox-ide-git
 pkgver=0.1.0.r0
 pkgrel=1
-pkgdesc='Native KDE development environment for the Tinox language'
+pkgdesc='Native development environment for the Tinox language'
 arch=('x86_64')
 url='https://github.com/subnix-work/tinox-ide'
 license=('MIT' 'Apache-2.0')
-depends=('qt6-base' 'qt6-declarative' 'kcoreaddons' 'ki18n' 'kcrash' 'kdbusaddons'
-         'knotifications' 'gc')
-makedepends=('git' 'cmake' 'ninja' 'extra-cmake-modules' 'clang' 'patchelf' 'pkgconf')
+depends=('qt6-base' 'qt6-declarative' 'breeze-icons' 'gc')
+makedepends=('git' 'cmake' 'ninja' 'gettext' 'clang' 'patchelf' 'pkgconf')
 optdepends=('breeze: KDE widget style'
             'ripgrep: project search' 'clang: compile Tinox applications')
 provides=('tinox-ide')

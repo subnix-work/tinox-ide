@@ -26,3 +26,9 @@ deadlock:libdbus-1.so
 # The action test simulates key presses with QTest; QWindowSystemInterface hands its event
 # objects over inside the uninstrumented libQt6Gui, where TSan only sees the allocator calls.
 race:libQt6Gui.so
+
+# The bus test reads what a notification server of its own was told: Qt's shared strings and lists, made inside the
+# uninstrumented libQt6DBus. libQt6Test's watchdog thread and its main thread share a condition variable.
+race:libQt6DBus.so
+race:Desktop::Shown
+race:libQt6Test.so

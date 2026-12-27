@@ -15,7 +15,8 @@ for path in share/applications/org.subnix.tinoxide.desktop \
     share/metainfo/org.subnix.tinoxide.metainfo.xml \
     share/icons/hicolor/scalable/apps/org.subnix.tinoxide.svg \
     share/org.kde.syntax-highlighting/syntax/tinox.xml \
-    share/mime/packages/org.subnix.tinoxide.xml share/knotifications6/tinoxide.notifyrc; do
+    share/mime/packages/org.subnix.tinoxide.xml \
+    share/locale/de/LC_MESSAGES/tinox-ide.mo; do
     test -s "$prefix/$path"
 done
 test ! -e "$prefix/lib/libtinoxkde-mock.so"
@@ -32,7 +33,7 @@ export XDG_DATA_DIRS="$prefix/share:/usr/local/share:/usr/share"
 cd "$sandbox"
 for argument in 'project with spaces/Example.tnx' 'project with spaces/tinox.toml'; do
     config="$sandbox/config-$(basename "$argument")"
-    env QT_QPA_PLATFORM=offscreen TKDE_NO_KCRASH=1 TINOXIDE_SMOKE=1 \
+    env QT_QPA_PLATFORM=offscreen TINOXIDE_SMOKE=1 \
         XDG_CONFIG_HOME="$config" XDG_DATA_HOME="$sandbox/data" XDG_CACHE_HOME="$sandbox/cache" \
         "$here/scripts/test-gui-smoke.sh" 'installed IDE' timeout 30 "$prefix/bin/tinox-ide" "$argument"
     grep -Fq "$sandbox/project with spaces" "$config/tinoxiderc"

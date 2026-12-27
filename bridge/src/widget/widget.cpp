@@ -793,11 +793,6 @@ void applyLayoutSpec(Node &n, const QJsonObject &spec)
 
 // ---- placing children into their parent
 
-QWidget *widgetOf(const std::unique_ptr<Node> &c)
-{
-    return c->widget.data();
-}
-
 void describeTab(QTabWidget *tabs, int index, const QJsonObject &place)
 {
     const QJsonObject tab = place.value(QStringLiteral("tab")).toObject();

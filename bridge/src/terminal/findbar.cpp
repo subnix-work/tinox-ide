@@ -1,6 +1,6 @@
 #include "findbar.h"
 
-#include <KLocalizedString>
+#include "../i18n.h"
 
 #include <QHBoxLayout>
 #include <QKeyEvent>

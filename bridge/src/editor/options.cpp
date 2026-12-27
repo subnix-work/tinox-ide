@@ -3,7 +3,7 @@
 #include "../config/file.h"
 #include "textview.h"
 
-#include <KLocalizedString>
+#include "../i18n.h"
 
 #include <QApplication>
 #include <QCheckBox>

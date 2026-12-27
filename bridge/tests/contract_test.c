@@ -185,7 +185,7 @@ int main(void)
     GC_INIT();
     GC_allow_register_threads();
     setenv("QT_QPA_PLATFORM", "offscreen", 0); /* the real bridge needs a platform; the mock ignores it */
-    setenv("TKDE_NO_KCRASH", "1", 1);
+    setenv("DBUS_SESSION_BUS_ADDRESS", "unix:path=/nonexistent", 1); // never the desktop of who runs this
 
     CHECK(tkde_abi_version() == TKDE_ABI_VERSION);
     CHECK(TKDE_ABI_VERSION == 1);

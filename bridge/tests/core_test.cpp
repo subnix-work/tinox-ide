@@ -77,7 +77,7 @@ static void driver()
     EXPECT_CONTAINS(caps, "\"core\"");
     EXPECT_CONTAINS(caps, "\"editor\"");
     EXPECT_CONTAINS(caps, "\"qt\":\"6.");
-    EXPECT_CONTAINS(caps, "\"kf\":\"6.");
+    EXPECT_CONTAINS(caps, "\"kf\":\"\"");
 
     EXPECT_CONTAINS(tkde_query("{\"cmd\":\"nope.nothing\"}"), "\"code\":-6");
     EXPECT_CONTAINS(tkde_query("{\"nocmd\":1}"), "\"code\":-1");
@@ -170,7 +170,7 @@ int main()
     gcInit();
     ::setenv("QT_QPA_PLATFORM", "offscreen", 0);
     ::setenv("TKDE_DEBUG_COMMANDS", "1", 1);
-    ::setenv("TKDE_NO_KCRASH", "1", 1);
+    ::setenv("DBUS_SESSION_BUS_ADDRESS", "unix:path=/nonexistent", 1); // never the desktop of who runs this
 
     // before init
     EXPECT(tkde_post("{\"cmd\":\"core.ping\"}") == TKDE_E_NOT_INITIALIZED);

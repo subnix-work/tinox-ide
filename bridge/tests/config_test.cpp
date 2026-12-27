@@ -201,20 +201,6 @@ private Q_SLOTS:
         QVERIFY(QFileInfo(link).isSymLink());
         QCOMPARE(get(target), "[A]\nx=2\n");
     }
-
-    /// The event definitions the IDE ships.
-    void notifyrc()
-    {
-        const auto rc = File::open(QStringLiteral(TKDE_RESOURCES_DIR "/notifications/tinoxide.notifyrc"));
-        for (const char *event : {"buildFinished", "buildFailed", "testsFinished", "testsFailed", "languageServerCrashed"}) {
-            const Group g = rc->group(u"Event/"_s + QString::fromLatin1(event));
-            QVERIFY(g.exists());
-            QVERIFY(!g.read(u"Name"_s, QString()).isEmpty());
-            QVERIFY(!g.read(u"Comment"_s, QString()).isEmpty());
-            QCOMPARE(g.read(u"Action"_s, QString()), u"Popup"_s);
-        }
-        QCOMPARE(rc->group(u"Global"_s).read(u"Name"_s, QString()), u"Tinox IDE"_s);
-    }
 };
 
 QTEST_GUILESS_MAIN(ConfigTest)

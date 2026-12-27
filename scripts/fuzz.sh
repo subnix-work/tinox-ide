@@ -19,6 +19,7 @@ work="$here/build/fuzz-corpus"
 artifacts="$here/build/fuzz-artifacts"
 mkdir -p "$work" "$artifacts"
 
+export DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent # not the desktop of who runs this
 export ASAN_OPTIONS=detect_leaks=1:abort_on_error=0:detect_stack_use_after_return=0
 export LSAN_OPTIONS="suppressions=$here/bridge/tests/lsan.supp:print_suppressions=0"
 export UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1

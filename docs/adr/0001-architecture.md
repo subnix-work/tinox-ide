@@ -25,6 +25,8 @@ Constraints:
 
 ### 1. UI technology: Qt 6 Widgets with KDE Frameworks 6
 
+(KDE Frameworks are gone since [ADR 0006](0006-without-kde.md); Qt Widgets stay.)
+
 Widgets plus KXmlGui, KTextEditor, KConfig, KIO, KNotifications and
 KSyntaxHighlighting. Reasons:
 

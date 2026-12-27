@@ -1,6 +1,6 @@
 # Architecture map
 
-The IDE is Tinox application logic above a C++ Qt/KDE bridge. Qt owns the process
+The IDE is Tinox application logic above a C++ Qt bridge. Qt owns the process
 main thread; the Tinox logic task submits commands and consumes events. Long-running
 work uses background tasks and queues. No Qt callback enters Tinox.
 
@@ -11,12 +11,12 @@ app: commands → store → declarative UI; bus between modules
                      ↓
 ui + kde: typed widgets, documents, commands and event loop
                      ↓  additive C ABI / JSON command and event queues
-bridge: Qt 6 / KDE Frameworks 6 / TDX text component on the main thread
+bridge: Qt 6 / TDX text and terminal components on the main thread
 ```
 
 | Layer | Read | Source / generated API entry points |
 |---|---|---|
-| Decisions | [ADR 0001](adr/0001-architecture.md), [spike findings](adr/0001-spike-findings.md), [ADR 0002](adr/0002-text-component.md) | Threading and go/no-go evidence |
+| Decisions | [ADR 0001](adr/0001-architecture.md), [spike findings](adr/0001-spike-findings.md), [ADR 0002](adr/0002-text-component.md), [ADR 0006](adr/0006-without-kde.md) | Threading and go/no-go evidence |
 | Bridge | [C ABI](abi.md), [bridge core](bridge-core.md), [editor protocol](editor.md) | `bridge/include/tinoxkde.h`, `bridge/src/`; ABI v1 is additive-only |
 | Bindings | [Tinox bindings](bindings.md), [typed UI](ui-api.md), [mock](mock.md) | `Bridge`, `Command`, `EventLoop`, `Document`, `EditorView`, `Mount` |
 | Core | [IDE core](ide-core.md), [documents](documents.md), [workspace](workspace.md) | `IdeApp`, `MainWindow`, `Store`, `EventBus`, `CommandRegistry`, `Documents` |

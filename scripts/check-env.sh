@@ -6,8 +6,7 @@
 set -u
 
 MIN_QT=6.6
-MIN_KF=6.5
-MIN_CMAKE=3.20
+MIN_CMAKE=3.21
 MIN_TINOX=2.9.11
 
 QUIET=0
@@ -39,12 +38,7 @@ pkg() {
     case "$distro:$1" in
         arch:qt6-base) echo qt6-base ;;               debian:qt6-base) echo qt6-base-dev ;;               fedora:qt6-base) echo qt6-qtbase-devel ;;
         arch:qt6-declarative) echo qt6-declarative ;; debian:qt6-declarative) echo qt6-declarative-dev ;; fedora:qt6-declarative) echo qt6-qtdeclarative-devel ;;
-        arch:ecm) echo extra-cmake-modules ;;         debian:ecm) echo extra-cmake-modules ;;            fedora:ecm) echo extra-cmake-modules ;;
-        arch:CoreAddons) echo kcoreaddons ;;          debian:CoreAddons) echo libkf6coreaddons-dev ;;    fedora:CoreAddons) echo kf6-kcoreaddons-devel ;;
-        arch:I18n) echo ki18n ;;                      debian:I18n) echo libkf6i18n-dev ;;                fedora:I18n) echo kf6-ki18n-devel ;;
-        arch:Crash) echo kcrash ;;                    debian:Crash) echo libkf6crash-dev ;;              fedora:Crash) echo kf6-kcrash-devel ;;
-        arch:DBusAddons) echo kdbusaddons ;;          debian:DBusAddons) echo libkf6dbusaddons-dev ;;    fedora:DBusAddons) echo kf6-kdbusaddons-devel ;;
-        arch:Notifications) echo knotifications ;;    debian:Notifications) echo libkf6notifications-dev ;; fedora:Notifications) echo kf6-knotifications-devel ;;
+        arch:gettext) echo gettext ;;                 debian:gettext) echo gettext ;;                    fedora:gettext) echo gettext ;;
         arch:cmake) echo cmake ;;                     debian:cmake) echo cmake ;;                        fedora:cmake) echo cmake ;;
         arch:ninja) echo ninja ;;                     debian:ninja) echo ninja-build ;;                  fedora:ninja) echo ninja-build ;;
         arch:clang) echo clang ;;                     debian:clang) echo clang ;;                        fedora:clang) echo clang ;;
@@ -78,6 +72,7 @@ need_tool cmake cmake
 need_tool ninja ninja
 need_tool clang clang
 need_tool pkg-config pkgconf
+need_tool msgfmt gettext
 if command -v cmake >/dev/null 2>&1; then
     v=$(cmake --version | head -n1 | awk '{print $3}')
     if version_ge "$v" "$MIN_CMAKE"; then ok "cmake $v (>= $MIN_CMAKE)"; else bad "cmake $v is older than $MIN_CMAKE"; fi
@@ -116,8 +111,7 @@ trap 'rm -rf -- "$tmp"' EXIT
 cmake_has() { # label, min version, find_package arguments...
     local label=$1 minv=$2 logical=$3; shift 3
     mkdir -p "$tmp/p"
-    # same prelude as bridge/CMakeLists.txt: KF6 packages need the ECM module path
-    printf 'cmake_minimum_required(VERSION 3.20)\nproject(envcheck LANGUAGES CXX)\nfind_package(ECM %s NO_MODULE)\nif(ECM_FOUND)\n  set(CMAKE_MODULE_PATH ${ECM_MODULE_PATH})\nendif()\nfind_package(%s REQUIRED)\n' "$MIN_KF" "$*" >"$tmp/p/CMakeLists.txt"
+    printf 'cmake_minimum_required(VERSION 3.21)\nproject(envcheck LANGUAGES CXX)\nfind_package(%s REQUIRED)\n' "$*" >"$tmp/p/CMakeLists.txt"
     if cmake -S "$tmp/p" -B "$tmp/p/build" >"$tmp/log" 2>&1; then
         ok "$label"
     else
@@ -127,12 +121,8 @@ cmake_has() { # label, min version, find_package arguments...
     rm -rf "$tmp/p"
 }
 if command -v cmake >/dev/null 2>&1; then
-    cmake_has "ECM >= $MIN_KF" "$MIN_KF" ecm ECM "$MIN_KF" NO_MODULE
-    cmake_has "Qt6 >= $MIN_QT (Core, Widgets, Test)" "$MIN_QT" qt6-base Qt6 "$MIN_QT" COMPONENTS Core Widgets Test
+    cmake_has "Qt6 >= $MIN_QT (Core, Widgets, DBus, Test)" "$MIN_QT" qt6-base Qt6 "$MIN_QT" COMPONENTS Core Widgets DBus Test
     cmake_has "Qt6 >= $MIN_QT (Quick, QuickWidgets)" "$MIN_QT" qt6-declarative Qt6 "$MIN_QT" COMPONENTS Quick QuickWidgets
-    for comp in CoreAddons I18n Crash DBusAddons Notifications; do
-        cmake_has "KF6 $comp >= $MIN_KF" "$MIN_KF" "$comp" KF6 "$MIN_KF" COMPONENTS "$comp"
-    done
 fi
 
 section "Runtime"
