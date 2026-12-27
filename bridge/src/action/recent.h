@@ -2,14 +2,14 @@
 #ifndef TINOXKDE_ACTION_RECENT_H
 #define TINOXKDE_ACTION_RECENT_H
 
+#include "../config/file.h"
+
 #include <QAction>
 #include <QList>
 #include <QMenu>
 #include <QUrl>
 
 #include <memory>
-
-class KConfigGroup;
 
 namespace tkde::action
 {
@@ -28,9 +28,9 @@ public:
     /// Newest first.
     QList<QUrl> urls() const;
 
-    /// Entries File1, Name1, File2, ... with 1 the oldest. Local files that are gone are left out.
-    void read(const KConfigGroup &group);
-    void write(KConfigGroup group) const;
+    /// The caller syncs the file after write(). Entries File1, Name1, File2, ... with 1 the oldest. Local files that are gone are left out.
+    void read(const config::Group &group);
+    void write(config::Group group) const;
 
 Q_SIGNALS:
     void selected(const QUrl &url);

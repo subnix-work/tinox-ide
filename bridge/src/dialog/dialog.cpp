@@ -5,10 +5,6 @@
 #include "configutil.h"
 #include "tinoxkde.h"
 
-#include <KMessageBox>
-#include <KPageDialog>
-#include <KPageWidgetItem>
-
 #include <QAbstractButton>
 #include <QCheckBox>
 #include <QComboBox>
@@ -23,11 +19,14 @@
 #include <QJsonArray>
 #include <QLabel>
 #include <QLineEdit>
+#include <QListWidget>
 #include <QMessageBox>
 #include <QProgressDialog>
 #include <QPushButton>
 #include <QSpinBox>
+#include <QStackedWidget>
 #include <QUrl>
+#include <QVBoxLayout>
 
 #include <functional>
 #include <map>
@@ -176,6 +175,13 @@ Reply openDirectory(Bridge &b, const QJsonObject &cmd)
 
 // ---- message boxes
 
+/// The answers to "Do not ask again", stored as KMessageBox does: yes and no as true and false, a
+/// "Continue" as false (do not show).
+struct Answers {
+    config::File::Ptr file = config::File::open();
+    config::Group group = file->group(QStringLiteral("Notification Messages"));
+};
+
 struct Choice {
     QString id;
     QString text;
@@ -238,30 +244,31 @@ Reply message(Bridge &b, const QJsonObject &cmd)
                    {qs("no"), QString(), QMessageBox::NoRole, QMessageBox::No},
                    {qs("cancel"), QString(), QMessageBox::RejectRole, QMessageBox::Cancel}};
     } else if (kind == QLatin1String("continueCancel")) {
-        choices = {{qs("continue"), QStringLiteral("Continue"), QMessageBox::AcceptRole},
+        choices = {{qs("continue"), i18n("Continue"), QMessageBox::AcceptRole},
                    {qs("cancel"), QString(), QMessageBox::RejectRole, QMessageBox::Cancel}};
     } else {
         choices = {{qs("ok"), QString(), QMessageBox::AcceptRole, QMessageBox::Ok}};
     }
     const QJsonValue req = cmd.contains(QStringLiteral("req")) ? cmd.value(QStringLiteral("req")) : QJsonValue(QJsonValue::Undefined);
-    const QString again = cmd.value(QStringLiteral("dontAskAgain")).toString(); // KMessageBox's key
+    const QString again = cmd.value(QStringLiteral("dontAskAgain")).toString(); // the key of the answer
     const bool twoActions = kind == QLatin1String("yesNo") || kind == QLatin1String("question");
     // a question the user asked never to see again is answered from the config
     if (!again.isEmpty() && !cmd.contains(QStringLiteral("buttons"))) {
         QJsonObject f = resultFields(req, 0);
         f.insert(QStringLiteral("suppressed"), true);
+        const Answers answers;
         if (twoActions) {
-            KMessageBox::ButtonCode saved;
-            if (!KMessageBox::shouldBeShownTwoActions(again, saved)) {
-                f.insert(QStringLiteral("button"), saved == KMessageBox::PrimaryAction ? QStringLiteral("yes") : QStringLiteral("no"));
-                f.insert(QStringLiteral("accepted"), saved == KMessageBox::PrimaryAction);
+            if (answers.group.has(again)) {
+                const bool yes = answers.group.read(again, true);
+                f.insert(QStringLiteral("button"), yes ? QStringLiteral("yes") : QStringLiteral("no"));
+                f.insert(QStringLiteral("accepted"), yes);
                 f.insert(QStringLiteral("dontAskAgain"), true);
                 b.emitEvent(QStringLiteral("dialog.result"), f);
                 QJsonObject r;
                 r.insert(QStringLiteral("suppressed"), true);
                 return Reply::success(r);
             }
-        } else if (kind == QLatin1String("continueCancel") && !KMessageBox::shouldBeShownContinue(again)) {
+        } else if (kind == QLatin1String("continueCancel") && !answers.group.read(again, true)) {
             f.insert(QStringLiteral("button"), QStringLiteral("continue"));
             f.insert(QStringLiteral("accepted"), true);
             f.insert(QStringLiteral("dontAskAgain"), true);
@@ -316,7 +323,7 @@ Reply message(Bridge &b, const QJsonObject &cmd)
     }
     QCheckBox *check = nullptr;
     if (!again.isEmpty() && !cmd.contains(QStringLiteral("buttons")) && (twoActions || kind == QLatin1String("continueCancel"))) {
-        check = new QCheckBox(QStringLiteral("Do not ask again"), box);
+        check = new QCheckBox(i18n("Do not ask again"), box);
         box->setCheckBox(check);
     }
     const int64_t id = b.registerObject(box);
@@ -325,11 +332,11 @@ Reply message(Bridge &b, const QJsonObject &cmd)
         const auto it = ids.find(clicked);
         const QString button = it == ids.end() ? QStringLiteral("cancel") : it->second; // closed with the window button or Escape
         const bool dontAsk = check && check->isChecked();
-        if (dontAsk && twoActions && (button == QLatin1String("yes") || button == QLatin1String("no"))) {
-            KMessageBox::saveDontShowAgainTwoActions(again, button == QLatin1String("yes") ? KMessageBox::PrimaryAction
-                                                                                           : KMessageBox::SecondaryAction);
-        } else if (dontAsk && button == QLatin1String("continue")) {
-            KMessageBox::saveDontShowAgainContinue(again);
+        const bool yes = button == QLatin1String("yes");
+        if (dontAsk && (twoActions ? yes || button == QLatin1String("no") : button == QLatin1String("continue"))) {
+            Answers answers;
+            answers.group.write(again, twoActions && yes);
+            answers.file->sync();
         }
         QJsonObject f = resultFields(req, id);
         f.insert(QStringLiteral("button"), button);
@@ -343,10 +350,14 @@ Reply message(Bridge &b, const QJsonObject &cmd)
 
 Reply resetDontAskAgain(Bridge &, const QJsonObject &cmd)
 {
+    Answers answers;
     if (cmd.contains(QStringLiteral("key"))) {
-        KMessageBox::enableMessage(cmd.value(QStringLiteral("key")).toString());
+        answers.group.remove(cmd.value(QStringLiteral("key")).toString());
     } else {
-        KMessageBox::enableAllMessages();
+        answers.group.removeAll();
+    }
+    if (!answers.file->sync()) {
+        return Reply::failure(TKDE_E_FAILED, QStringLiteral("could not write %1").arg(answers.file->name()));
     }
     return Reply::success();
 }
@@ -423,7 +434,7 @@ Reply progressOpen(Bridge &b, const QJsonObject &cmd)
         return fail;
     }
     const bool cancelable = cmd.value(QStringLiteral("cancelable")).toBool(true);
-    auto *dlg = new QProgressDialog(cmd.value(QStringLiteral("text")).toString(), cancelable ? QStringLiteral("Cancel") : QString(),
+    auto *dlg = new QProgressDialog(cmd.value(QStringLiteral("text")).toString(), cancelable ? i18n("Cancel") : QString(),
                                     cmd.value(QStringLiteral("min")).toInt(0), cmd.value(QStringLiteral("max")).toInt(0), parent);
     if (!cancelable) {
         dlg->setCancelButton(nullptr);
@@ -549,15 +560,41 @@ void setValue(Field &f, const QJsonValue &v)
     }
 }
 
-class SettingsDialog : public KPageDialog
+/// Pages on the left, the fields of the chosen one on the right.
+class SettingsDialog : public QDialog
 {
     Q_OBJECT
 public:
-    SettingsDialog(Bridge &b, QWidget *parent, const QString &file) : KPageDialog(parent), m_bridge(b), m_config(config::openConfig(file))
+    SettingsDialog(Bridge &b, QWidget *parent, const QString &file)
+        : QDialog(parent), m_bridge(b), m_config(config::File::open(file)), m_list(new QListWidget), m_stack(new QStackedWidget),
+          m_box(new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Apply | QDialogButtonBox::Cancel |
+                                     QDialogButtonBox::RestoreDefaults))
     {
+        m_list->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Expanding);
+        m_list->setSizeAdjustPolicy(QAbstractScrollArea::AdjustToContents);
+        m_list->setAccessibleName(i18n("Settings pages"));
+        auto *layout = new QVBoxLayout(this);
+        auto *body = new QHBoxLayout;
+        body->addWidget(m_list);
+        body->addWidget(m_stack, 1);
+        layout->addLayout(body, 1);
+        layout->addWidget(m_box);
+        connect(m_list, &QListWidget::currentRowChanged, m_stack, &QStackedWidget::setCurrentIndex);
+        connect(m_box, &QDialogButtonBox::accepted, this, &QDialog::accept);
+        connect(m_box, &QDialogButtonBox::rejected, this, &QDialog::reject);
     }
 
-    QDialogButtonBox *box() { return buttonBox(); } // KPageDialog keeps it protected
+    QDialogButtonBox *box() const { return m_box; }
+
+    void addPage(QWidget *page, const QString &id, const QString &title, const QString &icon)
+    {
+        page->setObjectName(id);
+        m_stack->addWidget(page);
+        new QListWidgetItem(icon.isEmpty() ? QIcon() : QIcon::fromTheme(icon), title, m_list);
+        if (m_list->count() == 1) {
+            m_list->setCurrentRow(0);
+        }
+    }
 
     std::vector<Field> fields;
     int64_t id = 0;
@@ -567,8 +604,8 @@ public:
     void load()
     {
         for (Field &f : fields) {
-            const KConfigGroup g = config::groupOf(m_config, f.group);
-            setValue(f, g.hasKey(f.key)
+            const config::Group g = config::groupOf(m_config, f.group);
+            setValue(f, g.has(f.key)
                             ? config::toJson(g, f.key, f.type == QLatin1String("choice") ? QStringLiteral("string") : f.type, f.def)
                             : f.def);
         }
@@ -586,18 +623,18 @@ public:
     {
         QJsonObject changes;
         for (Field &f : fields) {
-            KConfigGroup g = config::groupOf(m_config, f.group);
+            config::Group g = config::groupOf(m_config, f.group);
             const QString type = f.type == QLatin1String("choice") ? QStringLiteral("string") : f.type;
             const QJsonValue now = valueOf(f);
             const QJsonValue stored = config::toJson(g, f.key, type, f.def);
-            if (g.hasKey(f.key) && stored == now) {
+            if (g.has(f.key) && stored == now) {
                 continue;
             }
-            if (!g.hasKey(f.key) && now == f.def) {
+            if (!g.has(f.key) && now == f.def) {
                 continue;
             }
             QString error;
-            g.writeEntry(f.key, config::fromJson(now, type, error));
+            config::writeValue(g, f.key, config::fromJson(now, type, error));
             changes.insert(f.group + QLatin1Char('/') + f.key, now);
         }
         m_config->sync();
@@ -619,7 +656,10 @@ public:
 
 private:
     Bridge &m_bridge;
-    KSharedConfigPtr m_config;
+    config::File::Ptr m_config;
+    QListWidget *m_list;
+    QStackedWidget *m_stack;
+    QDialogButtonBox *m_box;
 };
 
 Reply settings(Bridge &b, const QJsonObject &cmd)
@@ -682,9 +722,7 @@ Reply settings(Bridge &b, const QJsonObject &cmd)
     auto *dlg = new SettingsDialog(b, parent, cmd.value(QStringLiteral("file")).toString());
     dlg->setAttribute(Qt::WA_DeleteOnClose);
     dlg->setAttribute(Qt::WA_QuitOnClose, false); // closing a dialog is never "the last window closed"
-    dlg->setFaceType(KPageDialog::List);
     dlg->setWindowTitle(tr(cmd.value(QStringLiteral("title")).toString(QStringLiteral("Settings"))));
-    dlg->setStandardButtons(QDialogButtonBox::Ok | QDialogButtonBox::Apply | QDialogButtonBox::Cancel | QDialogButtonBox::RestoreDefaults);
     for (const QJsonValue &pv : pagesValue.toArray()) {
         const QJsonObject p = pv.toObject();
         auto *page = new QWidget;
@@ -734,11 +772,8 @@ Reply settings(Bridge &b, const QJsonObject &cmd)
             f.widget->setObjectName(f.group + QLatin1Char('/') + f.key);
             dlg->fields.push_back(f);
         }
-        KPageWidgetItem *item = dlg->addPage(page, p.value(QStringLiteral("title")).toString());
-        item->setObjectName(p.value(QStringLiteral("id")).toString());
-        if (p.contains(QStringLiteral("icon"))) {
-            item->setIcon(QIcon::fromTheme(p.value(QStringLiteral("icon")).toString()));
-        }
+        dlg->addPage(page, p.value(QStringLiteral("id")).toString(), tr(p.value(QStringLiteral("title")).toString()),
+                     p.value(QStringLiteral("icon")).toString());
     }
     dlg->load();
     dlg->setWindowModality(parent ? Qt::WindowModal : Qt::ApplicationModal);

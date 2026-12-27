@@ -1,10 +1,9 @@
 #include "options.h"
 
+#include "../config/file.h"
 #include "textview.h"
 
-#include <KConfigGroup>
 #include <KLocalizedString>
-#include <KSharedConfig>
 
 #include <QApplication>
 #include <QCheckBox>
@@ -21,9 +20,9 @@ namespace tkde::editor
 {
 namespace
 {
-KConfigGroup group()
+config::Group group()
 {
-    return KSharedConfig::openConfig()->group(u"Text View"_s);
+    return config::File::open()->group(u"Text View"_s);
 }
 } // namespace
 
@@ -36,29 +35,30 @@ Options &Options::current()
 {
     static Options options = [] {
         const Options standard;
-        const KConfigGroup from = group();
-        return Options{.fontSize = from.readEntry("fontSize", 0),
-                       .wrap = from.readEntry("wrap", standard.wrap),
-                       .lineNumbers = from.readEntry("lineNumbers", standard.lineNumbers),
-                       .folding = from.readEntry("folding", standard.folding),
-                       .closeBrackets = from.readEntry("closeBrackets", standard.closeBrackets),
-                       .useSpaces = from.readEntry("useSpaces", standard.useSpaces),
-                       .tabWidth = qBound(1, from.readEntry("tabWidth", standard.tabWidth), 16)};
+        const config::Group from = group();
+        return Options{.fontSize = from.read(u"fontSize"_s, 0),
+                       .wrap = from.read(u"wrap"_s, standard.wrap),
+                       .lineNumbers = from.read(u"lineNumbers"_s, standard.lineNumbers),
+                       .folding = from.read(u"folding"_s, standard.folding),
+                       .closeBrackets = from.read(u"closeBrackets"_s, standard.closeBrackets),
+                       .useSpaces = from.read(u"useSpaces"_s, standard.useSpaces),
+                       .tabWidth = qBound(1, from.read(u"tabWidth"_s, standard.tabWidth), 16)};
     }();
     return options;
 }
 
 void Options::write() const
 {
-    KConfigGroup to = group();
-    to.writeEntry("fontSize", fontSize);
-    to.writeEntry("wrap", wrap);
-    to.writeEntry("lineNumbers", lineNumbers);
-    to.writeEntry("folding", folding);
-    to.writeEntry("closeBrackets", closeBrackets);
-    to.writeEntry("useSpaces", useSpaces);
-    to.writeEntry("tabWidth", tabWidth);
-    KSharedConfig::openConfig()->sync();
+    const config::File::Ptr file = config::File::open();
+    config::Group to = file->group(u"Text View"_s);
+    to.write(u"fontSize"_s, fontSize);
+    to.write(u"wrap"_s, wrap);
+    to.write(u"lineNumbers"_s, lineNumbers);
+    to.write(u"folding"_s, folding);
+    to.write(u"closeBrackets"_s, closeBrackets);
+    to.write(u"useSpaces"_s, useSpaces);
+    to.write(u"tabWidth"_s, tabWidth);
+    file->sync();
     const QWidgetList all = QApplication::allWidgets();
     for (QWidget *widget : all) {
         if (auto *view = qobject_cast<TextView *>(widget)) {

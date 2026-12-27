@@ -12,7 +12,7 @@ void registerCommands(Bridge &bridge);
 } // namespace dialog
 namespace config
 {
-/// Registers `config.*` (KConfig by group and key, watcher). UI thread.
+/// Registers `config.*` (settings files by group and key, watcher). UI thread.
 void registerCommands(Bridge &bridge);
 } // namespace config
 namespace notify

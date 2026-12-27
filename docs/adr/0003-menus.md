@@ -19,4 +19,4 @@ the entries KDE wrote, so nothing is lost on an update.
 
 ## Still there
 
-KParts, used for the embedded terminal, links KXmlGui itself. The library goes away with that step.
+KParts, used for the embedded terminal, links KXmlGui itself, so the library goes away only with that step.

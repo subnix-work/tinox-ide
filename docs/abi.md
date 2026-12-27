@@ -143,7 +143,7 @@ Until then the namespace is not in `core.capabilities`.
 | `widget` | #9 | **implemented**, see [widget.md](widget.md): declarative widget tree, layouts, docks, tabs, widget events |
 | `action` | #10 | **implemented**, see [action.md](action.md): actions, menus, toolbars, shortcuts, command palette backend |
 | `model` | #11 | **implemented**, see [model.md](model.md): item models for trees, lists and tables with lazy children, proxies, selection, drag and drop |
-| `dialog`, `config`, `notify` | #13 | **implemented**, see [dialog.md](dialog.md): file/message/input/progress/settings dialogs, KConfig by group and key, notifications |
+| `dialog`, `config`, `notify` | #13 | **implemented**, see [dialog.md](dialog.md): file/message/input/progress/settings dialogs, settings files by group and key, notifications |
 | `term` | #14 | embedded terminal |
 
 ## 5. Lifecycle and shutdown

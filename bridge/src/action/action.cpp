@@ -1,14 +1,12 @@
 #include "action.h"
 
 #include "../bridge.h"
+#include "../config/file.h"
 #include "../i18n.h"
 #include "recent.h"
 #include "shortcuts.h"
 #include "standard.h"
 #include "tinoxkde.h"
-
-#include <KConfigGroup>
-#include <KSharedConfig>
 
 #include <QAction>
 #include <QActionGroup>
@@ -81,17 +79,16 @@ public:
         });
     }
 
-    KConfigGroup configGroup() const
-    {
-        KSharedConfigPtr config = m_file.isEmpty() ? KSharedConfig::openConfig() : KSharedConfig::openConfig(m_file, KConfig::SimpleConfig);
-        return KConfigGroup(config, m_group);
-    }
+    config::Group configGroup() const { return config::File::open(m_file)->group(m_group); }
 
     /// Recent files live next to the shortcuts, in the group RecentFiles of the same file.
-    KConfigGroup recentGroup() const
+    config::Group recentGroup() const { return config::File::open(m_file)->group(QStringLiteral("RecentFiles")); }
+
+    void saveRecent(const RecentFiles *recent) const
     {
-        KSharedConfigPtr config = m_file.isEmpty() ? KSharedConfig::openConfig() : KSharedConfig::openConfig(m_file, KConfig::SimpleConfig);
-        return KConfigGroup(config, QStringLiteral("RecentFiles"));
+        const config::File::Ptr file = config::File::open(m_file);
+        recent->write(file->group(QStringLiteral("RecentFiles")));
+        file->sync();
     }
 
     void configure(const QString &file, const QString &group)
@@ -104,9 +101,9 @@ public:
     /// What the user chose, else the default. An entry is `name=Ctrl+R; F5` or `name=none`.
     void readShortcuts()
     {
-        const KConfigGroup g = configGroup();
+        const config::Group g = configGroup();
         for (QAction *a : std::as_const(m_all)) {
-            const QString entry = g.readEntry(a->objectName(), QString());
+            const QString entry = g.read(a->objectName(), QString());
             if (entry.isEmpty()) {
                 a->setShortcuts(defaultShortcuts(a));
             } else if (entry == QLatin1String("none")) {
@@ -120,17 +117,18 @@ public:
     /// Only what differs from the default is stored, so a new default reaches users who never changed it.
     void saveShortcuts(const QList<QAction *> &changed)
     {
-        KConfigGroup g = configGroup();
+        const config::File::Ptr file = config::File::open(m_file);
+        config::Group g = file->group(m_group);
         for (QAction *a : changed) {
             const QList<QKeySequence> now = a->shortcuts();
             if (now == defaultShortcuts(a)) {
-                g.deleteEntry(a->objectName());
+                g.remove(a->objectName());
             } else {
-                g.writeEntry(a->objectName(),
-                             now.isEmpty() ? QStringLiteral("none") : QKeySequence::listToString(now, QKeySequence::PortableText));
+                g.write(a->objectName(),
+                        now.isEmpty() ? QStringLiteral("none") : QKeySequence::listToString(now, QKeySequence::PortableText));
             }
         }
-        g.sync();
+        file->sync();
     }
 
     std::map<QString, QActionGroup *> groups;
@@ -381,7 +379,7 @@ Reply define(Bridge &, const QJsonObject &cmd)
                     recent->setIcon(QIcon::fromTheme(standard.icon));
                     recent->setToolTip(standard.toolTip);
                     recent->read(g_actions->recentGroup());
-                    QObject::connect(recent, &RecentFiles::cleared, g_actions, [recent] { recent->write(g_actions->recentGroup()); });
+                    QObject::connect(recent, &RecentFiles::cleared, g_actions, [recent] { g_actions->saveRecent(recent); });
                     QObject::connect(recent, &RecentFiles::selected, g_actions, [id = d.id](const QUrl &url) {
                         QJsonObject f;
                         f.insert(QStringLiteral("id"), id);
@@ -549,7 +547,7 @@ Reply recentAdd(Bridge &, const QJsonObject &cmd)
     }
     const QUrl url = QUrl::fromUserInput(text, QString(), QUrl::AssumeLocalFile);
     r->add(url, cmd.value(QStringLiteral("name")).toString());
-    r->write(g_actions->recentGroup());
+    g_actions->saveRecent(r);
     return Reply::success();
 }
 
@@ -577,7 +575,7 @@ Reply recentClear(Bridge &, const QJsonObject &cmd)
         return fail;
     }
     r->clear();
-    r->write(g_actions->recentGroup());
+    g_actions->saveRecent(r);
     return Reply::success();
 }
 
